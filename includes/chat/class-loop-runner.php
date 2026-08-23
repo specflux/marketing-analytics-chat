@@ -24,6 +24,7 @@
 namespace Specflux_Marketing_Analytics\Chat;
 
 use WP_Error;
+use Specflux_Marketing_Analytics\Utils\Logger;
 use WordPress\AiClient\Messages\DTO\Message;
 use WordPress\AiClient\Messages\DTO\MessagePart;
 use WordPress\AiClient\Messages\DTO\UserMessage;
