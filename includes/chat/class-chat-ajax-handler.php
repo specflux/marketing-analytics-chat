@@ -160,112 +160,88 @@ class Chat_Ajax_Handler {
 			$this->chat_manager->update_conversation_title( $conversation_id, $new_title );
 		}
 
-		// Get AI response.
-		$ai_response_result = $this->get_ai_response( $conversation_id, $message );
+		// SenroFlux stage-1 spike: run the resumable multi-round loop instead of
+		// the single-round get_ai_response()/handle_tool_calls() pair. The loop
+		// starts on a fresh conversation and RESUMES itself when a previous
+		// request parked on an Agent Safety approval.
+		$loop_tools = $this->mcp_client->list_tools();
+		if ( is_wp_error( $loop_tools ) ) {
+			$loop_tools = array();
+		}
+		$loop_tools = $this->filter_tools( $loop_tools );
 
-		if ( is_wp_error( $ai_response_result ) ) {
+		$mac_provider = $this->get_llm_provider();
+		if ( ! $mac_provider instanceof WP_AI_Provider ) {
 			wp_send_json_error(
-				array( 'message' => $ai_response_result->get_error_message() ),
+				array( 'message' => __( 'AI provider unavailable.', 'specflux-marketing-analytics-chat' ) ),
 				500
 			);
 		}
 
-		$ai_response = $ai_response_result['content'];
-		$tool_calls  = $ai_response_result['tool_calls'] ?? null;
-		$usage       = $ai_response_result['usage'] ?? null;
+		$loop_runner = new Loop_Runner( $mac_provider, $this->mcp_client );
+		$loop_result = $loop_runner->start_or_resume( $conversation_id, $message, $loop_tools );
 
-		// Add assistant response to database.
-		if ( $tool_calls ) {
-			$assistant_message_id = $this->chat_manager->add_tool_message(
-				$conversation_id,
-				$tool_calls,
-				$ai_response
-			);
-		} else {
-			$assistant_message_id = $this->chat_manager->add_message(
-				$conversation_id,
-				'assistant',
-				$ai_response,
-				$usage ? array( 'usage' => $usage ) : array()
-			);
-		}
-
-		if ( ! $assistant_message_id ) {
+		if ( is_wp_error( $loop_result ) ) {
 			wp_send_json_error(
-				array( 'message' => __( 'Failed to save AI response', 'specflux-marketing-analytics-chat' ) ),
+				array( 'message' => $loop_result->get_error_message() ),
 				500
 			);
 		}
 
-		// Collect all assistant messages to return to frontend.
-		$all_messages = array();
+		$loop_status = $loop_result['status'];
 
-		// Add initial AI response if it has content.
-		if ( ! empty( $ai_response ) ) {
-			$all_messages[] = array(
-				'role'       => 'assistant',
-				'content'    => $ai_response,
-				'usage'      => $usage,
-				'tool_calls' => $tool_calls,
+		if ( 'paused' === $loop_status ) {
+			$paused_content = sprintf(
+				/* translators: 1: tool name, 2: approval id */
+				__( '⏸ Paused: "%1$s" is irreversible and needs human approval (approval %2$s). Approve it under Tools → Pending Agent Actions, then send any message here to continue.', 'specflux-marketing-analytics-chat' ),
+				$loop_result['tool_name'],
+				$loop_result['approval_id']
+			);
+
+			wp_send_json_success(
+				array(
+					'content'       => $paused_content,
+					'messages'      => array(
+						array(
+							'role'    => 'assistant',
+							'content' => $paused_content,
+						),
+					),
+					'new_title'     => $new_title,
+					'usage'         => null,
+					'loop_status'   => 'paused',
+					'approval_id'   => $loop_result['approval_id'],
+					'approval_tool' => $loop_result['tool_name'],
+					'rounds'        => $loop_result['rounds'],
+					'message'       => __( 'Loop parked on approval', 'specflux-marketing-analytics-chat' ),
+				)
 			);
 		}
 
-		// Track failed tools for retry functionality.
-		$failed_tools = array();
+		// Completed: persist the final assistant turn so the conversation
+		// transcript keeps working like before.
+		$final_content = (string) $loop_result['content'];
+		$this->chat_manager->add_message(
+			$conversation_id,
+			'assistant',
+			$final_content,
+			array()
+		);
 
-		// If there were tool calls, execute them and get a final response.
-		if ( $tool_calls ) {
-			$final_response = $this->handle_tool_calls( $conversation_id, $tool_calls, $usage );
-			if ( ! is_wp_error( $final_response ) ) {
-				// Add the final response as a separate message.
-				$all_messages[] = array(
-					'role'    => 'assistant',
-					'content' => $final_response['content'],
-					'usage'   => $final_response['usage'],
-				);
-				// Update main response vars for backward compatibility.
-				$ai_response = $final_response['content'];
-				$usage       = $final_response['usage'];
-				// Track any tools that failed during execution.
-				$failed_tools = $final_response['failed_tools'] ?? array();
-			} else {
-				// Tool execution failed - add error message so frontend can display it.
-				$error_content = sprintf(
-					/* translators: %s: Error message */
-					__( 'I tried to use tools to answer your question, but encountered an error: %s', 'specflux-marketing-analytics-chat' ),
-					$final_response->get_error_message()
-				);
-				$all_messages[] = array(
-					'role'     => 'assistant',
-					'content'  => $error_content,
-					'is_error' => true,
-				);
-				$ai_response    = $error_content;
-			}
-		}
-
-		// Build failed tools list for the error message (if any tools failed).
-		$failed_tools_for_response = array();
-		if ( ! empty( $failed_tools ) ) {
-			foreach ( $failed_tools as $ft ) {
-				$failed_tools_for_response[] = array(
-					'name'      => $ft['name'],
-					'error'     => $ft['error'],
-					'arguments' => $ft['arguments'],
-				);
-			}
-		}
-
-		// Return success with AI response(s).
 		wp_send_json_success(
 			array(
-				'content'       => $ai_response, // Final/main content for backward compat.
-				'messages'      => $all_messages, // All messages for proper UI update.
-				'new_title'     => $new_title,
-				'usage'         => $usage,
-				'tool_metadata' => $ai_response_result['tool_metadata'] ?? null,
-				'failed_tools'  => $failed_tools_for_response, // Tools that failed for retry.
-				'message'       => __( 'Message sent successfully', 'specflux-marketing-analytics-chat' ),
+				'content'     => $final_content,
+				'messages'    => array(
+					array(
+						'role'    => 'assistant',
+						'content' => $final_content,
+					),
+				),
+				'new_title'   => $new_title,
+				'usage'       => null,
+				'loop_status' => 'completed',
+				'rounds'      => $loop_result['rounds'],
+				'message'     => __( 'Message sent successfully', 'specflux-marketing-analytics-chat' ),
 			)
 		);
 	}

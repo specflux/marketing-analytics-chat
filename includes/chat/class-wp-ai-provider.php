@@ -239,6 +239,72 @@ class WP_AI_Provider implements LLM_Provider_Interface {
 	}
 
 	/**
+	 * Send already-built AI Client Message objects through the prompt builder.
+	 *
+	 * SenroFlux stage-1 spike companion to send_message(): the resumable loop
+	 * owns its history as Message DTOs (persisted via toArray()), so it hands
+	 * them straight back without re-deriving them from plugin table rows.
+	 *
+	 * @param list<\WordPress\AiClient\Messages\DTO\Message> $messages Message DTOs.
+	 * @param array                                          $tools    Available MCP tools.
+	 * @param array                                          $options  Additional options.
+	 * @return array|WP_Error ['message' => ModelMessage, 'usage' => array] or WP_Error.
+	 */
+	public function send_message_objects( array $messages, array $tools = array(), array $options = array() ) {
+		if ( ! $this->is_configured() ) {
+			return new WP_Error(
+				'provider_not_configured',
+				__( 'The WordPress AI Client is not configured. Add a provider under Settings > Connectors.', 'specflux-marketing-analytics-chat' )
+			);
+		}
+
+		$system = ! empty( $options['system'] ) ? $options['system'] : $this->get_default_system_message();
+
+		try {
+			$builder = wp_ai_client_prompt( $messages )
+				->using_system_instruction( $system )
+				->using_max_tokens( (int) ( $options['max_tokens'] ?? $this->max_tokens ) );
+
+			$declarations = $this->convert_tools_format( $tools );
+			if ( ! empty( $declarations ) ) {
+				$builder = $builder->using_function_declarations( ...$declarations );
+			}
+
+			$result = $builder->generate_text_result();
+		} catch ( \Throwable $e ) {
+			Logger::debug( 'WP AI Client: request failed: ' . $e->getMessage() );
+			return new WP_Error(
+				'api_request_failed',
+				sprintf(
+					/* translators: %s: Error message */
+					__( 'WordPress AI Client request failed: %s', 'specflux-marketing-analytics-chat' ),
+					$e->getMessage()
+				)
+			);
+		}
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$usage = array();
+		try {
+			$token_usage = $result->getTokenUsage();
+			$usage       = array(
+				'input_tokens'  => $token_usage->getPromptTokens(),
+				'output_tokens' => $token_usage->getCompletionTokens(),
+			);
+		} catch ( \Throwable $e ) {
+			Logger::debug( 'WP AI Client: token usage unavailable: ' . $e->getMessage() );
+		}
+
+		return array(
+			'message' => $result->toMessage(),
+			'usage'   => $usage,
+		);
+	}
+
+	/**
 	 * Convert MCP tools to AI Client function declarations
 	 *
 	 * Uses the same wpab__ naming convention as the core AI Client uses for
