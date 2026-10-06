@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Specflux_Marketing_Analytics\Credentials\OAuth_Handler;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Utils\Permission_Manager;
+use Specflux_Marketing_Analytics\Admin\Pro_Promo;
 
 // This template is reached through Admin::render_connections_page(), which
 // already gates on the plugin capability. The check is repeated here so that the
@@ -199,6 +200,11 @@ $clarity_connected = $credential_manager->has_credentials( 'clarity' );
 		<a href="?page=specflux-mac-connections&tab=gsc" class="nav-tab <?php echo esc_attr( 'gsc' === $active_tab ? 'nav-tab-active' : '' ); ?>">
 			<?php esc_html_e( 'Google Search Console', 'specflux-marketing-analytics-chat' ); ?>
 		</a>
+		<?php if ( Pro_Promo::should_show_promos() ) : ?>
+		<a href="?page=specflux-mac-connections&tab=more-platforms" class="nav-tab <?php echo esc_attr( 'more-platforms' === $active_tab ? 'nav-tab-active' : '' ); ?>">
+			<?php esc_html_e( 'More platforms', 'specflux-marketing-analytics-chat' ); ?>
+		</a>
+		<?php endif; ?>
 		<?php
 		/**
 		 * Allow pro add-on to add additional connection tabs.
@@ -569,6 +575,29 @@ $clarity_connected = $credential_manager->has_credentials( 'clarity' );
 							</p>
 						</form>
 					<?php endif; ?>
+				</div>
+				<?php
+				break;
+
+			case 'more-platforms':
+				if ( ! Pro_Promo::should_show_promos() ) {
+					break;
+				}
+				?>
+				<div class="connection-panel smac-more-platforms">
+					<h3><?php esc_html_e( 'More platforms', 'specflux-marketing-analytics-chat' ); ?></h3>
+					<div class="smac-pro-cards">
+						<?php foreach ( Pro_Promo::get_platform_cards() as $mac_card ) : ?>
+							<div class="smac-pro-card">
+								<h4><?php echo esc_html( $mac_card['title'] ); ?></h4>
+								<p><?php echo esc_html( $mac_card['description'] ); ?></p>
+								<p class="smac-pro-card-meta">
+									<span class="smac-pro-label"><?php esc_html_e( 'Available in Pro', 'specflux-marketing-analytics-chat' ); ?></span>
+									<a href="<?php echo esc_url( Pro_Promo::get_url( 'connections-tab' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'specflux-marketing-analytics-chat' ); ?></a>
+								</p>
+							</div>
+						<?php endforeach; ?>
+					</div>
 				</div>
 				<?php
 				break;

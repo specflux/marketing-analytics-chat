@@ -38,6 +38,19 @@ Connecting Google Analytics 4 and Search Console takes one click: sign in with G
 * **Smart Caching** - Reduce API calls with intelligent caching
 * **Cross-Platform Analysis** - Compare data across all connected platforms
 
+= Pro add-on =
+
+An optional Pro add-on extends the plugin with:
+
+* **Meta Business Suite** - Facebook and Instagram insights
+* **DataForSEO** - Keyword, SERP ranking, and backlink data
+* **WooCommerce revenue attribution** - Revenue by traffic source
+* **SEO quick wins** - Prioritized opportunities with estimated impact
+* **AI insights and anomaly alerts** - Automated analysis and notifications
+* **White-label client reports** - Branded, client-ready exports
+
+See what Pro adds: https://www.specflux.com/pro/?utm_source=plugin&utm_medium=readme
+
 = How It Works =
 
 1. Connect your analytics platforms via OAuth or API keys
@@ -189,6 +202,10 @@ No. Click "Connect with Google" on the Connections screen and sign in through Sp
 The plugin itself is free. However, you may need API access for:
 * Google Analytics and Search Console - Free with Google Cloud account
 * Microsoft Clarity - Free
+
+= Is there a paid version? =
+
+Yes. This plugin is complete on its own and stays free. An optional Pro add-on adds Meta Business Suite, DataForSEO, WooCommerce revenue attribution, SEO quick wins, AI insights and anomaly alerts, and white-label client reports. Details: https://www.specflux.com/pro/?utm_source=plugin&utm_medium=readme
 
 = Is my data secure? =
 

@@ -657,8 +657,25 @@ if ( ! function_exists( 'apply_filters' ) ) {
 	 * @return mixed
 	 */
 	function apply_filters( $hook_name, $value, ...$args ) {
-		// In tests, just return the value unfiltered
+		// Tests may force a value via $GLOBALS['mock_filter_overrides'][ $hook_name ].
+		if ( isset( $GLOBALS['mock_filter_overrides'] ) && array_key_exists( $hook_name, $GLOBALS['mock_filter_overrides'] ) ) {
+			return $GLOBALS['mock_filter_overrides'][ $hook_name ];
+		}
 		return $value;
+	}
+}
+
+if ( ! function_exists( 'get_user_meta' ) ) {
+	function get_user_meta( $user_id, $key = '', $single = false ) {
+		$value = $GLOBALS['mock_user_meta'][ $user_id ][ $key ] ?? '';
+		return $single ? $value : array( $value );
+	}
+}
+
+if ( ! function_exists( 'update_user_meta' ) ) {
+	function update_user_meta( $user_id, $key, $value ) {
+		$GLOBALS['mock_user_meta'][ $user_id ][ $key ] = $value;
+		return true;
 	}
 }
 

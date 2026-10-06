@@ -1635,3 +1635,48 @@ input:checked + .slider:before {
 	}
 }
 
+
+/* Pro promo surfaces */
+.smac-pro-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: var(--smac-space-lg);
+	margin-top: var(--smac-space-lg);
+}
+
+.smac-pro-card {
+	background: var(--smac-surface);
+	border: 1px solid var(--smac-border);
+	border-radius: 4px;
+	padding: var(--smac-space-lg);
+}
+
+.smac-pro-card h4 {
+	margin-top: 0;
+}
+
+.smac-pro-card-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 0;
+}
+
+.smac-pro-label {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: var(--smac-text-muted);
+}
+
+.smac-pro-line {
+	position: relative;
+	margin: var(--smac-space-lg) 0 0;
+	padding-right: 30px;
+	color: var(--smac-text-muted);
+}
+
+.smac-abilities-pro-toggle {
+	margin-left: var(--smac-space-lg);
+}

@@ -4,7 +4,7 @@ This is the **free WordPress.org plugin** for Specflux Marketing Analytics Chat.
 
 ## Scope
 
-This folder is a standalone WordPress plugin distributed on WordPress.org. It must NOT contain any premium features, license checks, or references to the pro add-on.
+This folder is a standalone WordPress plugin distributed on WordPress.org. It must NOT contain any premium features or license checks. Free may name Pro and link to specflux.com from its own screens and readme only. Never: license code, a price, a tier name, an admin notice, a blocked or greyed workflow, or a mention outside the plugin's pages.
 
 ## Structure
 
@@ -71,6 +71,7 @@ do_action( 'specflux_mac_connections_tab_content', $tab ); // connections.php
 do_action( 'specflux_mac_settings_tabs', $tab );          // settings.php
 do_action( 'specflux_mac_settings_tab_content', $tab );   // settings.php
 do_action( 'specflux_mac_register_ajax_handlers' );       // class-ajax-handler.php
+apply_filters( 'specflux_mac_show_pro_promos', true );    // Pro_Promo::should_show_promos(); Pro returns false to hide promo surfaces
 ```
 
 ## Key Rules

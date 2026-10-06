@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Specflux_Marketing_Analytics\Admin\Pro_Promo;
+
 /**
  * Build the abilities list.
  *
@@ -129,6 +131,11 @@ if ( empty( $mac_abilities ) ) {
 	);
 }
 
+$mac_show_pro = Pro_Promo::should_show_promos();
+if ( $mac_show_pro ) {
+	$mac_abilities = array_merge( $mac_abilities, Pro_Promo::get_curated_abilities() );
+}
+
 $mac_mcp_endpoint = rest_url( 'mcp/mcp-adapter-default-server' );
 ?>
 
@@ -155,7 +162,25 @@ $mac_mcp_endpoint = rest_url( 'mcp/mcp-adapter-default-server' );
 		<button type="button" class="smac-abilities-filter-btn" data-filter="cross-platform">
 			<?php esc_html_e( 'Cross-Platform', 'specflux-marketing-analytics-chat' ); ?>
 		</button>
+		<?php if ( $mac_show_pro ) : ?>
+		<label class="smac-abilities-pro-toggle">
+			<input type="checkbox" id="smac-show-pro-abilities" />
+			<?php esc_html_e( 'Show Pro abilities', 'specflux-marketing-analytics-chat' ); ?>
+		</label>
+		<?php endif; ?>
 	</div>
+
+	<?php if ( $mac_show_pro ) : ?>
+	<p class="smac-abilities-pro-note" id="smac-pro-abilities-note" style="display:none;">
+		<?php
+		printf(
+			/* translators: %s: link to the Pro page */
+			esc_html__( 'These abilities come with the Pro add-on. %s', 'specflux-marketing-analytics-chat' ),
+			'<a href="' . esc_url( Pro_Promo::get_url( 'abilities-catalog' ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See what Pro adds.', 'specflux-marketing-analytics-chat' ) . '</a>'
+		);
+		?>
+	</p>
+	<?php endif; ?>
 
 	<!-- Abilities grid -->
 	<div class="smac-abilities-grid">
@@ -165,16 +190,22 @@ $mac_mcp_endpoint = rest_url( 'mcp/mcp-adapter-default-server' );
 			$mac_tier     = isset( $mac_ability['tier'] ) ? $mac_ability['tier'] : 'free';
 			$mac_icon     = isset( $mac_ability['icon'] ) ? $mac_ability['icon'] : 'dashicons-admin-generic';
 			?>
-			<div class="smac-ability-card" data-category="<?php echo esc_attr( $mac_category ); ?>">
+			<div class="smac-ability-card" data-category="<?php echo esc_attr( $mac_category ); ?>"<?php echo 'pro' === $mac_category ? ' style="display:none;"' : ''; ?>>
 				<div class="smac-ability-icon">
 					<span class="dashicons <?php echo esc_attr( $mac_icon ); ?>"></span>
 				</div>
 				<h3><?php echo esc_html( $mac_ability['name'] ); ?></h3>
 				<p><?php echo esc_html( $mac_ability['description'] ); ?></p>
 				<div class="smac-ability-meta">
-					<span class="smac-ability-status free">
-						<?php esc_html_e( 'Free', 'specflux-marketing-analytics-chat' ); ?>
-					</span>
+					<?php if ( 'pro' === $mac_category ) : ?>
+						<span class="smac-ability-status premium">
+							<?php esc_html_e( 'Pro', 'specflux-marketing-analytics-chat' ); ?>
+						</span>
+					<?php else : ?>
+						<span class="smac-ability-status free">
+							<?php esc_html_e( 'Free', 'specflux-marketing-analytics-chat' ); ?>
+						</span>
+					<?php endif; ?>
 					<code><?php echo esc_html( $mac_ability['slug'] ); ?></code>
 				</div>
 			</div>

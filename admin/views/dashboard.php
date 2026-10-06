@@ -371,6 +371,13 @@ $gsc_connected      = $credential_manager->has_credentials( 'gsc' );
 				<?php esc_html_e( ' for analyses you run frequently', 'specflux-marketing-analytics-chat' ); ?>
 			</li>
 		</ol>
+		<?php if ( \Specflux_Marketing_Analytics\Admin\Pro_Promo::should_show_dashboard_line() ) : ?>
+			<p class="smac-pro-line">
+				<?php esc_html_e( 'Need Meta, WooCommerce attribution, or client-ready reports?', 'specflux-marketing-analytics-chat' ); ?>
+				<a href="<?php echo esc_url( \Specflux_Marketing_Analytics\Admin\Pro_Promo::get_url( 'dashboard' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'See what Pro adds.', 'specflux-marketing-analytics-chat' ); ?></a>
+				<button type="button" class="notice-dismiss smac-pro-line-dismiss"><span class="screen-reader-text"><?php esc_html_e( 'Dismiss this message.', 'specflux-marketing-analytics-chat' ); ?></span></button>
+			</p>
+		<?php endif; ?>
 	</div>
 
 	<!-- Advanced: External AI Assistants -->

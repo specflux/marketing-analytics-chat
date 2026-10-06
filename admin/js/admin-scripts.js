@@ -545,6 +545,17 @@
 	 * "Maybe later" (and the native WP dismiss "x") snoozes the prompt;
 	 * "Already did / don't ask again" hides it permanently.
 	 */
+	function initProLineDismiss() {
+		$('.smac-pro-line-dismiss').on('click', function() {
+			$.post(specfluxMacAdmin.ajaxUrl, {
+				action: 'specflux_mac_dismiss_pro_promo',
+				nonce: specfluxMacAdmin.nonce
+			});
+
+			$(this).closest('.smac-pro-line').remove();
+		});
+	}
+
 	function initReviewNotice() {
 		var $notice = $('.smac-review-notice');
 
@@ -591,6 +602,7 @@
 		initCredentialValidation();
 		initGoogleConnect();
 		initReviewNotice();
+		initProLineDismiss();
 	});
 
 })(jQuery);

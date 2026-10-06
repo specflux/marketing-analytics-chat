@@ -72,6 +72,9 @@ class Plugin {
 	private function define_review_prompt_hooks() {
 		$review_prompt = new Admin\Review_Prompt();
 		$review_prompt->init();
+
+		$pro_promo = new Admin\Pro_Promo();
+		$pro_promo->init();
 	}
 
 	/**
