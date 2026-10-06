@@ -11,6 +11,7 @@
 namespace Specflux_Marketing_Analytics\Abilities;
 
 use Specflux_Marketing_Analytics\Admin\Post_Stats;
+use Specflux_Marketing_Analytics\Admin\Pro_Promo;
 use Specflux_Marketing_Analytics\API_Clients\GSC_Client;
 use Specflux_Marketing_Analytics\Content\Content_Inventory;
 use Specflux_Marketing_Analytics\Content\Seo_Issue_Detector;
@@ -488,7 +489,7 @@ class Content_Abilities {
 
 				$result = ( new Seo_Issue_Detector() )->detect( $rows, $max_issues );
 
-				return array(
+				$output = array(
 					'period'            => $this->describe_analytics_period() . ' Content filtered by ' . $this->describe_publish_period( $args ) . '.',
 					'seo_plugin'        => '' === $plugin ? null : $this->reader->get_label( $plugin ),
 					'note'              => '' === $plugin ? 'No supported SEO plugin is active; only analytics-based checks (CTR) ran. SEO titles and descriptions were not checked; installing one of Yoast SEO, Rank Math, All in One SEO or SEOPress enables those checks.' : '',
@@ -504,6 +505,13 @@ class Content_Abilities {
 					'template_note'     => 'Titles and descriptions containing template variables are not length-checked.',
 					'issues'            => $result['issues'],
 				);
+
+				$pro_note = Pro_Promo::get_seo_issues_note( (array) $result['counts'] );
+				if ( '' !== $pro_note ) {
+					$output['pro_note'] = $pro_note;
+				}
+
+				return $output;
 			}
 		);
 	}

@@ -448,6 +448,21 @@ class ContentAbilitiesTest extends TestCase {
 		$this->assertSame( 2, $data['pages_scanned'] );
 		$this->assertStringContainsString( 'last 28 days', $data['period'] );
 		$this->assertSame( 'high', $data['issues'][0]['severity'] );
+
+		// A missing meta description is a title/description issue, so the Pro note is present.
+		$this->assertArrayHasKey( 'pro_note', $data );
+		$this->assertStringContainsString( 'Specflux Marketing Analytics Chat Pro', $data['pro_note'] );
+		$this->assertStringContainsString( 'https://www.specflux.com/pro/', $data['pro_note'] );
+
+		// Pro (or any site) turning promos off removes the note.
+		$GLOBALS['mock_filter_overrides'] = array( 'specflux_mac_show_pro_promos' => false );
+		try {
+			$data = $this->decode( $this->abilities( $inventory, $stats, $reader, $gsc )->execute_find_seo_issues( array() ) );
+		} finally {
+			$GLOBALS['mock_filter_overrides'] = array();
+		}
+		$this->assertArrayNotHasKey( 'pro_note', $data );
+		$this->assertNotEmpty( $data['issues'] );
 	}
 
 	/**
@@ -463,6 +478,7 @@ class ContentAbilitiesTest extends TestCase {
 
 		$this->assertStringContainsString( 'skipped', $data['queries_check'] );
 		$this->assertStringContainsString( 'No supported SEO plugin', $data['note'] );
+		$this->assertArrayNotHasKey( 'pro_note', $data );
 	}
 
 	/**

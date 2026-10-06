@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use Specflux_Marketing_Analytics\Admin\Pro_Promo;
 use Specflux_Marketing_Analytics\Credentials\Connection_Tester;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
 
@@ -65,6 +66,13 @@ if ( 'api_key' === $generic_auth && ! empty( $generic_required ) ) {
 
 	<?php if ( '' !== $panel_definition['description'] ) : ?>
 		<p><?php echo esc_html( $panel_definition['description'] ); ?></p>
+	<?php endif; ?>
+
+	<?php if ( 'wpcontent' === $generic_slug && Pro_Promo::should_show_promos() ) : ?>
+		<p class="description smac-pro-line">
+			<?php echo esc_html( Pro_Promo::get_seo_sentence() ); ?>
+			<a href="<?php echo esc_url( Pro_Promo::get_url( 'seo-panel' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Learn more', 'specflux-marketing-analytics-chat' ); ?></a>
+		</p>
 	<?php endif; ?>
 
 	<?php if ( 'api_key' === $generic_auth ) : ?>

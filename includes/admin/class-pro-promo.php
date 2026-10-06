@@ -59,11 +59,64 @@ class Pro_Promo {
 	/**
 	 * Build the Pro page URL for a surface.
 	 *
-	 * @param string $surface One of connections-tab, abilities-catalog, dashboard, readme.
+	 * @param string $surface One of connections-tab, abilities-catalog, dashboard, readme, chat, seo-panel.
 	 * @return string
 	 */
 	public static function get_url( $surface ) {
 		return self::PRO_URL . '?utm_source=plugin&utm_medium=' . rawurlencode( $surface );
+	}
+
+	/**
+	 * SEO issue types that concern titles and meta descriptions.
+	 *
+	 * @var string[]
+	 */
+	public const SEO_TEXT_ISSUES = array(
+		'missing_seo_title',
+		'title_too_long',
+		'duplicate_seo_title',
+		'missing_meta_description',
+		'description_too_long',
+		'description_too_short',
+	);
+
+	/**
+	 * One-sentence Pro mention for SEO title and description issues.
+	 *
+	 * @param string $surface Surface slug for the utm_medium parameter.
+	 * @return string
+	 */
+	public static function get_seo_note( $surface ) {
+		return self::get_seo_sentence() . ' ' . self::get_url( $surface );
+	}
+
+	/**
+	 * The Pro mention for SEO titles and descriptions, without a URL.
+	 *
+	 * @return string
+	 */
+	public static function get_seo_sentence() {
+		return __( 'Specflux Marketing Analytics Chat Pro can rewrite SEO titles and descriptions and apply them with one click.', 'specflux-marketing-analytics-chat' );
+	}
+
+	/**
+	 * The Pro note for a find-seo-issues result, or an empty string.
+	 *
+	 * Empty when promos are disabled or no title or description issue was found.
+	 *
+	 * @param array $counts_by_type Issue type => count.
+	 * @return string
+	 */
+	public static function get_seo_issues_note( array $counts_by_type ) {
+		if ( ! self::should_show_promos() ) {
+			return '';
+		}
+		foreach ( self::SEO_TEXT_ISSUES as $type ) {
+			if ( ! empty( $counts_by_type[ $type ] ) ) {
+				return self::get_seo_note( 'chat' );
+			}
+		}
+		return '';
 	}
 
 	/**

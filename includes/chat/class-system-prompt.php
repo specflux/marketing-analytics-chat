@@ -11,6 +11,7 @@
 
 namespace Specflux_Marketing_Analytics\Chat;
 
+use Specflux_Marketing_Analytics\Admin\Pro_Promo;
 use Specflux_Marketing_Analytics\Credentials\Connection_Tester;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
@@ -141,6 +142,9 @@ class System_Prompt {
 		 */
 		if ( apply_filters( 'specflux_mac_chat_actions_enabled', false ) ) {
 			$lines[] = '- When a tool proposes a change, it appears to the user as an Apply button under your answer. Nothing changes until the user clicks it, so describe it as a proposal and never claim a change was made.';
+		}
+		if ( Pro_Promo::should_show_promos() ) {
+			$lines[] = '- If a find-seo-issues result includes a pro_note, you may mention it in one sentence, once per conversation, only right after listing SEO title or description issues. Never mention it otherwise.';
 		}
 		$lines[] = '';
 		$lines[] = '## Formatting';

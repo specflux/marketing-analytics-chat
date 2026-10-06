@@ -161,4 +161,35 @@ class ProPromoTest extends TestCase {
 		);
 		$this->assertContains( 'wp_ajax_specflux_mac_dismiss_pro_promo', $hooks );
 	}
+
+	public function test_seo_note_only_for_title_or_description_issues(): void {
+		$this->assertSame( '', Pro_Promo::get_seo_issues_note( array() ) );
+		$this->assertSame( '', Pro_Promo::get_seo_issues_note( array( 'missing_focus_keyword' => 3, 'noindex_with_traffic' => 1 ) ) );
+
+		foreach ( Pro_Promo::SEO_TEXT_ISSUES as $type ) {
+			$note = Pro_Promo::get_seo_issues_note( array( $type => 1 ) );
+			$this->assertStringContainsString( 'rewrite SEO titles and descriptions', $note, $type );
+			$this->assertStringContainsString( 'https://www.specflux.com/pro/?utm_source=plugin&utm_medium=chat', $note );
+		}
+	}
+
+	public function test_seo_note_hidden_when_filter_false(): void {
+		$GLOBALS['mock_filter_overrides']['specflux_mac_show_pro_promos'] = false;
+
+		$this->assertSame( '', Pro_Promo::get_seo_issues_note( array( 'missing_seo_title' => 2 ) ) );
+	}
+
+	public function test_system_prompt_rule_follows_the_filter(): void {
+		$prompt = ( new \Specflux_Marketing_Analytics\Chat\System_Prompt() )->build();
+		$this->assertStringContainsString( 'pro_note', $prompt );
+		$this->assertStringContainsString( 'once per conversation', $prompt );
+
+		$GLOBALS['mock_filter_overrides']['specflux_mac_show_pro_promos'] = false;
+		$prompt = ( new \Specflux_Marketing_Analytics\Chat\System_Prompt() )->build();
+		$this->assertStringNotContainsString( 'pro_note', $prompt );
+	}
+
+	public function test_content_seo_panel_line_is_gated(): void {
+		$this->assertStringContainsString( 'Pro_Promo::should_show_promos()', $this->view_source( 'connections/generic.php' ) );
+	}
 }
