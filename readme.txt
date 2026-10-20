@@ -4,7 +4,7 @@ Donate link: https://www.specflux.com/
 Tags: google analytics, search console, microsoft clarity, ai chat, mcp
 Requires at least: 7.0
 Tested up to: 7.0
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -215,6 +215,10 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 
 == Changelog ==
 
+= 0.4.1 - 2026-10-20 =
+* Fixed: On a server running PHP older than 8.1 the plugin stopped the whole site with an error; it now stays inactive and shows a notice asking for a PHP upgrade
+* Fixed: The plugin looked up the logged-in user before WordPress had set it up, which could break login or API token plugins and crashed one site running another MCP connector
+
 = 0.4.0 - 2026-10-06 =
 * Added: After you connect Google, the Connections screen picks the Search Console site and Google Analytics 4 property for this site on its own when there is exactly one clear match. When there is no clear match it opens the list with the closest match selected, and you can switch at any time with "Change Site" / "Change Property"
 * Fixed: Disconnecting Google Analytics 4 or Search Console now also clears the saved property or site, so reconnecting starts fresh
@@ -299,6 +303,9 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 * Smart caching system
 
 == Upgrade Notice ==
+
+= 0.4.1 =
+Fixes two ways the plugin could take a whole site down: on PHP older than 8.1, and alongside login, API token or other MCP plugins.
 
 = 0.4.0 =
 Connecting Google now picks the right Search Console site and Google Analytics 4 property automatically when there is one clear match, and fixes three analytics abilities that returned errors.
