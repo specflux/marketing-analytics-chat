@@ -894,7 +894,7 @@ if ( isset( $_POST['save_email_settings'] ) && current_user_can( 'manage_options
 										'value'       => '1',
 										'checked'     => (bool) get_option( Source_Capture::OPTION_ENABLED, 1 ),
 										'label'       => __( 'Record where visitors came from', 'specflux-marketing-analytics-chat' ),
-										'description' => __( 'Sets an anonymous first-party cookie (no identifier, 30 minutes after the last page view) and saves the source on new Easy Digital Downloads orders, GiveWP donations and form entries. Respects the WP Consent API when a consent plugin is active.', 'specflux-marketing-analytics-chat' ),
+										'description' => __( 'Sets an anonymous first-party cookie (no identifier, 30 minutes after the last page view) and saves the source on new Easy Digital Downloads orders, SureCart checkouts, GiveWP donations and form entries. Respects the WP Consent API when a consent plugin is active.', 'specflux-marketing-analytics-chat' ),
 									)
 								);
 								?>

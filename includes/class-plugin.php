@@ -28,6 +28,7 @@ class Plugin {
 	 */
 	public function __construct() {
 		$this->load_dependencies();
+		( new Site_Installer() )->register_hooks();
 		$this->define_admin_hooks();
 		$this->define_ajax_hooks();
 		$this->define_post_stats_hooks();
@@ -36,6 +37,7 @@ class Plugin {
 		( new Content\Forms_Platform() )->register_hooks();
 		( new Commerce\Woo_Platform() )->register_hooks();
 		( new Commerce\Edd_Platform() )->register_hooks();
+		( new Commerce\Surecart_Platform() )->register_hooks();
 		( new Donations\Givewp_Platform() )->register_hooks();
 		( new Content\Local_Analytics_Platform() )->register_hooks();
 		$this->define_review_prompt_hooks();

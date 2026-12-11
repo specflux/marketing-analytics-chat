@@ -14,6 +14,8 @@
 
 namespace Specflux_Marketing_Analytics\Attribution;
 
+use Specflux_Marketing_Analytics\Commerce;
+
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
@@ -222,6 +224,10 @@ class Source_Capture {
 
 		$text = '<h2>' . esc_html__( 'Visit source cookie', 'specflux-marketing-analytics-chat' ) . '</h2><p>' .
 			esc_html__( 'When you visit this site we may set a first-party cookie named specflux_mac_src. It holds how you arrived (for example the campaign tag in the link or the referring site), the type and medium of that source, and the page path you landed on. It contains no identifier, name, email address or IP address, and it expires 30 minutes after your last page view. If you place an order, make a donation or submit a form, the same details are saved with that record so the site owner can see which channel it came from. No data is sent to third parties.', 'specflux-marketing-analytics-chat' ) . '</p>';
+
+		if ( Commerce\Surecart_Sales_Reader::is_available() ) {
+			$text .= '<p>' . esc_html__( 'Exception for SureCart: it keeps orders in its own cloud, so for a SureCart checkout the same details are also saved on that checkout in the store\'s SureCart account, which already holds the order. Nothing else is sent to SureCart or anyone else.', 'specflux-marketing-analytics-chat' ) . '</p>';
+		}
 
 		wp_add_privacy_policy_content( 'Specflux Marketing Analytics Chat', wp_kses_post( wpautop( $text, false ) ) );
 	}

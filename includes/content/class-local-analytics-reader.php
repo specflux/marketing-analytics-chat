@@ -232,7 +232,7 @@ class Local_Analytics_Reader {
 	}
 
 	/**
-	 * Traffic totals, change vs the previous period and a zero-filled daily series.
+	 * Traffic totals, change vs the previous period and a daily series. Past days with no record are zero; today is partial and never zero-filled.
 	 *
 	 * @param array $range Range from build_range().
 	 * @return array
@@ -248,10 +248,22 @@ class Local_Analytics_Reader {
 		foreach ( $adapter->daily( $range ) as $row ) {
 			$by_date[ $row['date'] ] = $row;
 		}
-		$series = array();
-		$cursor = new \DateTimeImmutable( $range['start'], wp_timezone() );
+		// Today is still being recorded, so a missing row is "not in yet", never a real zero.
+		$today   = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' );
+		$partial = array();
+		$series  = array();
+		$cursor  = new \DateTimeImmutable( $range['start'], wp_timezone() );
 		for ( $i = 0; $i < $range['days']; $i++ ) {
-			$key      = $cursor->modify( '+' . $i . ' days' )->format( 'Y-m-d' );
+			$key = $cursor->modify( '+' . $i . ' days' )->format( 'Y-m-d' );
+
+			if ( $key === $today ) {
+				$partial[] = $key;
+				if ( isset( $by_date[ $key ] ) ) {
+					$series[] = $by_date[ $key ] + array( 'partial' => true );
+				}
+				continue;
+			}
+
 			$series[] = isset( $by_date[ $key ] )
 				? $by_date[ $key ]
 				: array(
@@ -274,6 +286,7 @@ class Local_Analytics_Reader {
 				'sessions'  => null === $totals['sessions'] ? null : self::percent_change( (int) $prev['sessions'], (int) $totals['sessions'] ),
 			),
 			'daily'           => $series,
+			'partial_dates'   => $partial,
 		);
 	}
 

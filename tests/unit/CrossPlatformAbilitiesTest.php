@@ -210,4 +210,65 @@ class CrossPlatformAbilitiesTest extends TestCase {
 		$this->assertStringContainsString( '## Key Takeaways', $markdown );
 		$this->assertStringContainsString( '| sessions |', $markdown );
 	}
+
+	/**
+	 * Call a private method on the abilities instance.
+	 *
+	 * @param string $method Method name.
+	 * @param array  $args   Arguments.
+	 * @return mixed
+	 */
+	private function call_private( string $method, array $args ) {
+		$ref = new \ReflectionMethod( $this->abilities, $method );
+		$ref->setAccessible( true );
+		return $ref->invokeArgs( $this->abilities, $args );
+	}
+
+	/**
+	 * A GA4 report with no totals and no row yields nulls, never invented zeros.
+	 */
+	public function test_compare_periods_ga4_without_data_is_null_not_zero(): void {
+		$empty  = array(
+			'rows'   => array(),
+			'totals' => array(),
+		);
+		$result = $this->call_private( 'calculate_period_comparison', array( $empty, $empty, 'ga4' ) );
+
+		$this->assertNull( $result['sessions']['period_a'] );
+		$this->assertNull( $result['sessions']['period_b'] );
+		$this->assertNull( $result['sessions']['percentage_change'] );
+		$this->assertArrayHasKey( 'note', $result['sessions'] );
+	}
+
+	/**
+	 * Requested GA4 totals are compared with real figures.
+	 */
+	public function test_compare_periods_ga4_uses_totals(): void {
+		$a      = array( 'totals' => array( 'sessions' => '100', 'bounceRate' => '0.5' ) );
+		$b      = array( 'totals' => array( 'sessions' => '150', 'bounceRate' => '0.4' ) );
+		$result = $this->call_private( 'calculate_period_comparison', array( $a, $b, 'ga4' ) );
+
+		$this->assertSame( 100.0, $result['sessions']['period_a'] );
+		$this->assertSame( 150.0, $result['sessions']['period_b'] );
+		$this->assertSame( 50.0, $result['sessions']['percentage_change'] );
+		// A metric GA4 did not return stays null.
+		$this->assertNull( $result['activeUsers']['period_a'] );
+	}
+
+	/**
+	 * A dimensionless GA4 report returns one aggregated row, used as-is (rates are never summed).
+	 */
+	public function test_compare_periods_ga4_falls_back_to_single_row(): void {
+		$a      = array( 'rows' => array( array( 'sessions' => '10', 'bounceRate' => '0.6' ) ) );
+		$b      = array( 'rows' => array( array( 'sessions' => '20', 'bounceRate' => '0.3' ) ) );
+		$result = $this->call_private( 'calculate_period_comparison', array( $a, $b, 'ga4' ) );
+
+		$this->assertSame( 0.6, $result['bounceRate']['period_a'] );
+		$this->assertSame( 100.0, $result['sessions']['percentage_change'] );
+
+		// Several rows are ambiguous for a rate: no figure rather than a sum.
+		$multi  = array( 'rows' => array( array( 'sessions' => '1' ), array( 'sessions' => '2' ) ) );
+		$result = $this->call_private( 'calculate_period_comparison', array( $multi, $multi, 'ga4' ) );
+		$this->assertNull( $result['sessions']['period_a'] );
+	}
 }

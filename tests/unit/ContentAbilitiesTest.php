@@ -273,6 +273,18 @@ class ContentAbilitiesTest extends TestCase {
 	}
 
 	/**
+	 * Plain permalinks keep their query string so each post has its own path, not "/".
+	 */
+	public function test_inventory_path_identifies_post_with_plain_permalinks(): void {
+		$this->assertSame( '/?p=12', Content_Inventory::path_for_url( 'https://example.com/?p=12' ) );
+		$this->assertSame( '/?page_id=7', Content_Inventory::path_for_url( 'https://example.com/?page_id=7' ) );
+		$this->assertNotSame( Content_Inventory::path_for_url( 'https://example.com/?p=1' ), Content_Inventory::path_for_url( 'https://example.com/?p=2' ) );
+		// Pretty permalinks and the home page are unchanged.
+		$this->assertSame( '/blog/hello', Content_Inventory::path_for_url( 'https://example.com/Blog/Hello/' ) );
+		$this->assertSame( '/', Content_Inventory::path_for_url( 'https://example.com/' ) );
+	}
+
+	/**
 	 * Inventory passes filters through and states the period.
 	 */
 	public function test_inventory_filters_and_period(): void {

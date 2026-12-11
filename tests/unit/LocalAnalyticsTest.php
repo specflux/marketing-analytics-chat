@@ -594,6 +594,92 @@ class LocalAnalyticsTest extends TestCase {
 	}
 
 	/**
+	 * Today is partial: no invented zero row when nothing is recorded yet, and a recorded row is flagged.
+	 */
+	public function test_today_is_never_zero_filled(): void {
+		$today     = ( new \DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' );
+		$yesterday = ( new \DateTimeImmutable( 'yesterday', wp_timezone() ) )->format( 'Y-m-d' );
+		$range     = Local_Analytics_Reader::build_range(
+			array(
+				'start_date' => $yesterday,
+				'end_date'   => $today,
+			)
+		);
+
+		$stub   = new class( new Local_Analytics_Db_Double() ) extends Koko_Analytics_Adapter {
+			/**
+			 * Rows to return from daily().
+			 *
+			 * @var array
+			 */
+			public $rows = array();
+
+			/**
+			 * Active.
+			 *
+			 * @return bool
+			 */
+			public function is_active() {
+				return true;
+			}
+
+			/**
+			 * Has data.
+			 *
+			 * @return bool
+			 */
+			public function has_data() {
+				return true;
+			}
+
+			/**
+			 * Totals.
+			 *
+			 * @param array $range Range.
+			 * @return array
+			 */
+			public function totals( array $range ) {
+				unset( $range );
+				return array(
+					'visitors'  => 0,
+					'pageviews' => 0,
+					'sessions'  => null,
+				);
+			}
+
+			/**
+			 * Daily rows.
+			 *
+			 * @param array $range Range.
+			 * @return array
+			 */
+			public function daily( array $range ) {
+				unset( $range );
+				return $this->rows;
+			}
+		};
+		$reader = new Local_Analytics_Reader( array( $stub ) );
+
+		$data = $reader->get_traffic( $range );
+		$this->assertSame( array( $today ), $data['partial_dates'] );
+		$this->assertCount( 1, $data['daily'], 'Yesterday is zero-filled, today is omitted.' );
+		$this->assertSame( $yesterday, $data['daily'][0]['date'] );
+
+		$stub->rows = array(
+			array(
+				'date'      => $today,
+				'visitors'  => 3,
+				'pageviews' => 4,
+				'sessions'  => null,
+			),
+		);
+		$data = $reader->get_traffic( $range );
+		$this->assertCount( 2, $data['daily'] );
+		$this->assertTrue( $data['daily'][1]['partial'] );
+		$this->assertSame( 4, $data['daily'][1]['pageviews'] );
+	}
+
+	/**
 	 * Nothing is registered, and the platform is absent, without a supported plugin.
 	 */
 	public function test_not_registered_without_a_plugin(): void {
