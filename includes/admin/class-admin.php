@@ -7,6 +7,7 @@
 
 namespace Specflux_Marketing_Analytics\Admin;
 
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Ajax;
 use Specflux_Marketing_Analytics\Dashboard\Dashboard_Strings;
 use Specflux_Marketing_Analytics\Utils\Permission_Manager;
 
@@ -388,6 +389,15 @@ class Admin {
 				true
 			);
 
+			// Pin to dashboard: the panel under a tool call (needs the same localized object as the chat script).
+			wp_enqueue_script(
+				'specflux-mac-chat-pin',
+				SPECFLUX_MAC_URL . 'admin/js/chat-pin.js',
+				array( 'jquery', 'specflux-mac-interface' ),
+				SPECFLUX_MAC_VERSION,
+				true
+			);
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading conversation_id for localization only.
 			$active_conversation_id = isset( $_GET['conversation_id'] ) ? absint( $_GET['conversation_id'] ) : 0;
 
@@ -401,6 +411,7 @@ class Admin {
 					'userId'            => get_current_user_id(),
 					'chatPageUrl'       => admin_url( 'admin.php?page=specflux-mac-ai-assistant' ),
 					'conversationNonce' => wp_create_nonce( 'specflux_mac_conversation' ),
+					'dashboardNonce'    => wp_create_nonce( Dashboard_Ajax::NONCE_ACTION ),
 					'i18n'              => array(
 						'creating' => __( 'Creating...', 'specflux-marketing-analytics-chat' ),
 						'createFailed' => __( 'Failed to create conversation. Please try again.', 'specflux-marketing-analytics-chat' ),
@@ -444,6 +455,33 @@ class Admin {
 						'dismissed' => __( 'Dismissed', 'specflux-marketing-analytics-chat' ),
 						'actionError' => __( 'Something went wrong.', 'specflux-marketing-analytics-chat' ),
 						'actionNetwork' => __( 'Could not reach the server. Please try again.', 'specflux-marketing-analytics-chat' ),
+						'openDashboard' => __( 'Open the dashboard', 'specflux-marketing-analytics-chat' ),
+						'pin' => __( 'Pin', 'specflux-marketing-analytics-chat' ),
+						/* translators: %s: tool name, for example "get-ga4-metrics". */
+						'pinAria' => __( 'Pin %s to a dashboard', 'specflux-marketing-analytics-chat' ),
+						'pinTitle' => __( 'Pin to dashboard', 'specflux-marketing-analytics-chat' ),
+						/* translators: %s: the data source, for example "Sessions by channel". */
+						'pinFrom' => __( 'Shown as: %s', 'specflux-marketing-analytics-chat' ),
+						'pinLoading' => __( 'Checking what this can show…', 'specflux-marketing-analytics-chat' ),
+						'pinTileName' => __( 'Tile name', 'specflux-marketing-analytics-chat' ),
+						'pinDashboard' => __( 'Dashboard', 'specflux-marketing-analytics-chat' ),
+						'pinNewOption' => __( 'New dashboard…', 'specflux-marketing-analytics-chat' ),
+						'pinNewName' => __( 'New dashboard name', 'specflux-marketing-analytics-chat' ),
+						'pinNeedName' => __( 'Give the new dashboard a name.', 'specflux-marketing-analytics-chat' ),
+						'pinShape' => __( 'Show as', 'specflux-marketing-analytics-chat' ),
+						'pinSubmit' => __( 'Pin', 'specflux-marketing-analytics-chat' ),
+						'pinCancel' => __( 'Cancel', 'specflux-marketing-analytics-chat' ),
+						'pinClose' => __( 'Close', 'specflux-marketing-analytics-chat' ),
+						'pinning' => __( 'Pinning…', 'specflux-marketing-analytics-chat' ),
+						/* translators: %s: dashboard name. */
+						'pinned' => __( 'Pinned to "%s".', 'specflux-marketing-analytics-chat' ),
+						'pinOpen' => __( 'Open the dashboard', 'specflux-marketing-analytics-chat' ),
+						'pinNetwork' => __( 'The request did not go through. Check your connection and try again.', 'specflux-marketing-analytics-chat' ),
+						'shape_kpi' => __( 'KPI', 'specflux-marketing-analytics-chat' ),
+						'shape_trend' => __( 'Trend', 'specflux-marketing-analytics-chat' ),
+						'shape_bar' => __( 'Bar', 'specflux-marketing-analytics-chat' ),
+						'shape_funnel' => __( 'Funnel', 'specflux-marketing-analytics-chat' ),
+						'shape_table' => __( 'Table', 'specflux-marketing-analytics-chat' ),
 						'thinking' => __( 'Thinking...', 'specflux-marketing-analytics-chat' ),
 						'executingTools' => __( 'Executing tools...', 'specflux-marketing-analytics-chat' ),
 						'processing' => __( 'Processing results...', 'specflux-marketing-analytics-chat' ),

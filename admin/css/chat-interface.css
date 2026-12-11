@@ -259,6 +259,89 @@
 	gap: 4px;
 }
 
+/* Pin to dashboard: one chip + one small button per tool call, and the panel the button opens. */
+.aui .tool-calls .smac-tc {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin: 0;
+}
+
+.aui .smac-pin {
+	min-height: 24px;
+	padding: 0 8px;
+	font-size: 12px;
+}
+
+.aui .smac-pin-panel {
+	width: 100%;
+	max-width: 380px;
+	margin-top: 8px;
+}
+
+.aui .smac-pin-panel .aui-card-b {
+	display: grid;
+	gap: 10px;
+	padding: 12px;
+}
+
+.aui .smac-pin-title {
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.aui .smac-pin-from,
+.aui .smac-pin-note,
+.aui .smac-pin-status {
+	margin: 0;
+	font-size: 12px;
+	line-height: 18px;
+}
+
+.aui .smac-pin-status:empty {
+	display: none;
+}
+
+.aui .smac-pin-status.is-error {
+	color: var(--aui-bad);
+}
+
+.aui .smac-pin-form {
+	display: grid;
+	gap: 10px;
+}
+
+.aui .smac-pin-form .aui-field[hidden] {
+	display: none;
+}
+
+.aui .smac-pin-shapes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.aui .smac-pin-shapes legend {
+	padding: 0;
+	margin-bottom: 4px;
+}
+
+.aui .smac-pin-shape {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+}
+
+.aui .smac-pin-actions {
+	display: flex;
+	gap: 8px;
+}
+
 .aui .tool-activity > summary {
 	cursor: pointer;
 	list-style: none;

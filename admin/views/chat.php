@@ -229,8 +229,21 @@ if ( ! function_exists( 'specflux_mac_format_chat_markdown' ) ) {
 											</span>
 											<ul>
 												<?php foreach ( $message->tool_calls as $tool_call ) : ?>
-													<?php $tc_name = (string) ( $tool_call['name'] ?? 'tool' ); ?>
-													<li class="aui-chip"><?php echo esc_html( Chat_Ajax_Handler::normalize_ability_name( $tc_name ) ); ?></li>
+													<?php
+													$tc_name  = (string) ( $tool_call['name'] ?? 'tool' );
+													$tc_short = Chat_Ajax_Handler::normalize_ability_name( $tc_name );
+													$tc_aria  = sprintf(
+														/* translators: %s: tool name, for example "get-ga4-metrics". */
+														__( 'Pin %s to a dashboard', 'specflux-marketing-analytics-chat' ),
+														$tc_short
+													);
+													?>
+													<li class="smac-tc">
+														<span class="aui-chip"><?php echo esc_html( $tc_short ); ?></span>
+														<?php if ( 'tool' !== $tc_name && 'propose-dashboard' !== $tc_short ) : // Pin to dashboard (chat-pin.js); the proposal tool answers with a button, not a figure. ?>
+															<button type="button" class="smac-pin aui-btn aui-btn--secondary aui-btn--sm" aria-haspopup="dialog" aria-expanded="false" data-tool="<?php echo esc_attr( $tc_name ); ?>" data-args="<?php echo esc_attr( (string) wp_json_encode( isset( $tool_call['arguments'] ) && is_array( $tool_call['arguments'] ) ? $tool_call['arguments'] : new stdClass() ) ); ?>" aria-label="<?php echo esc_attr( $tc_aria ); ?>"><?php esc_html_e( 'Pin', 'specflux-marketing-analytics-chat' ); ?></button>
+														<?php endif; ?>
+													</li>
 												<?php endforeach; ?>
 											</ul>
 										</div>

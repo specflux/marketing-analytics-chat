@@ -33,6 +33,11 @@
 		return $('<div>').text(s === null || s === undefined ? '' : String(s)).html();
 	}
 
+	/** Escape text for use inside a double-quoted HTML attribute. */
+	function escAttr(s) {
+		return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+	}
+
 	/** Kit icon from the page sprite. */
 	function icon(name, extra) {
 		return '<svg class="aui-i' + (extra ? ' ' + extra : '') + '" aria-hidden="true" focusable="false"><use href="#aui-i-' + name + '"/></svg>';
@@ -322,6 +327,20 @@
 		},
 
 		/**
+		 * The "Pin" button printed next to a tool call (see chat-pin.js). Mirrors the markup in admin/views/chat.php.
+		 * The proposal tool is left out: its answer is a Create dashboard button, not a figure.
+		 */
+		pinButtonHTML: function(tc, shortName) {
+			if (!tc || !tc.name || shortName === 'propose-dashboard' || !cfg.dashboardNonce) {
+				return '';
+			}
+			var args = tc.arguments && typeof tc.arguments === 'object' ? tc.arguments : {};
+			return '<button type="button" class="smac-pin aui-btn aui-btn--secondary aui-btn--sm" aria-haspopup="dialog" aria-expanded="false"' +
+				' data-tool="' + escAttr(tc.name) + '" data-args="' + escAttr(JSON.stringify(args)) + '"' +
+				' aria-label="' + escAttr(t('pinAria', shortName)) + '">' + esc(t('pin')) + '</button>';
+		},
+
+		/**
 		 * Add message to UI
 		 */
 		addMessageToUI: function(role, content, usage, toolMetadata, failedTools, toolCalls, actions) {
@@ -388,7 +407,7 @@
 					'</span><ul>';
 				toolCalls.forEach(function(tc) {
 					var shortName = tc && tc.name ? self.normalizeAbilityName(tc.name) : 'tool';
-					toolCallsHTML += '<li class="aui-chip">' + esc(shortName) + '</li>';
+					toolCallsHTML += '<li class="smac-tc"><span class="aui-chip">' + esc(shortName) + '</span>' + self.pinButtonHTML(tc, shortName) + '</li>';
 				});
 				toolCallsHTML += '</ul></div>';
 			}
@@ -510,6 +529,10 @@
 						.removeClass('aui-badge--warn');
 					$card.find('.smac-action-summary, .smac-action-buttons').remove();
 					$status.text(label + ': ' + summary + (decision === 'apply' && data.message ? ' - ' + data.message : ''));
+					// A handler can say where to see the result (the new dashboard); only an address on this site is linked.
+					if (decision === 'apply' && data.url && data.url.indexOf(window.location.origin + '/') === 0) {
+						$status.append(document.createTextNode(' ')).append($('<a></a>').attr('href', data.url).text(t('openDashboard')));
+					}
 				} else {
 					var terminal = data.status === 'applied' || data.status === 'dismissed' || data.status === 'expired';
 					$status.addClass('smac-action-status--error').text(data.message || t('actionError'));
