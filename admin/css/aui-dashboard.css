@@ -65,7 +65,7 @@
 .aui .smac-notice[hidden] { display: none; }
 
 /* 12-column tile grid: S = 4 columns, M = 6, L = 12. */
-.aui .smac-tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.aui .smac-tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .aui .smac-tile { display: flex; flex-direction: column; grid-column: span 6; min-width: 0; }
 .aui .smac-tile[data-size="S"] { grid-column: span 4; }
 .aui .smac-tile[data-size="M"] { grid-column: span 6; }
