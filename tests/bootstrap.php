@@ -1811,3 +1811,10 @@ if ( ! function_exists( 'restore_current_blog' ) ) {
 		return true;
 	}
 }
+
+if ( ! function_exists( 'delete_metadata' ) ) {
+	function delete_metadata( $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false ) {
+		$GLOBALS['specflux_mac_test_deleted_metadata'][] = array( $meta_type, (int) $object_id, $meta_key, (bool) $delete_all );
+		return true;
+	}
+}
