@@ -384,6 +384,13 @@ class Abilities_Catalog {
 				'category'    => 'cross-platform',
 				'tier'        => 'free',
 			),
+			array(
+				'name'        => __( 'Propose Dashboard', 'specflux-marketing-analytics-chat' ),
+				'slug'        => 'marketing-analytics/propose-dashboard',
+				'description' => __( 'Propose a dashboard of tiles for a goal, using only the data you have connected. Nothing is created until you click Create dashboard.', 'specflux-marketing-analytics-chat' ),
+				'category'    => 'cross-platform',
+				'tier'        => 'free',
+			),
 
 			// WordPress content and SEO abilities.
 			array(

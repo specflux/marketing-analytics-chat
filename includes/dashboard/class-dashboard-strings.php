@@ -113,6 +113,10 @@ class Dashboard_Strings {
 			'refreshAria'     => __( 'Refresh %s', 'specflux-marketing-analytics-chat' ),
 			'refresh'         => __( 'Refresh', 'specflux-marketing-analytics-chat' ),
 			/* translators: %s: tile name. */
+			'askAria'         => __( 'Ask the AI Assistant about %s', 'specflux-marketing-analytics-chat' ),
+			'ask'             => __( 'Ask about this tile', 'specflux-marketing-analytics-chat' ),
+			'asking'          => __( 'Opening the AI Assistant…', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
 			'moveUpAria'      => __( 'Move %s up', 'specflux-marketing-analytics-chat' ),
 			'moveUp'          => __( 'Move up', 'specflux-marketing-analytics-chat' ),
 			/* translators: %s: tile name. */

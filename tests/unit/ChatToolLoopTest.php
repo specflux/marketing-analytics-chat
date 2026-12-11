@@ -596,6 +596,28 @@ class ChatToolLoopTest extends TestCase {
 	}
 
 	/**
+	 * A turn with only tool calls (no prose) still reaches the client with its calls and arguments, so each can be pinned.
+	 */
+	public function test_tool_only_turn_is_returned_with_its_tool_calls(): void {
+		$this->make_handler()->send_message();
+
+		$messages = $this->last_json_response()['data']['messages'];
+		$with     = array_values(
+			array_filter(
+				$messages,
+				static function ( $m ) {
+					return ! empty( $m['tool_calls'] );
+				}
+			)
+		);
+
+		$this->assertCount( 1, $with );
+		$this->assertSame( '', $with[0]['content'] );
+		$this->assertSame( $this->tool_name, $with[0]['tool_calls'][0]['name'] );
+		$this->assertSame( array( 'date_range' => 'last_7_days' ), $with[0]['tool_calls'][0]['arguments'] );
+	}
+
+	/**
 	 * A failing tool is reported for retry but the loop still completes.
 	 */
 	public function test_failed_tool_is_reported_and_loop_still_completes(): void {

@@ -283,10 +283,11 @@ class Dashboard_Templates {
 	 * plugin changed under us must not stop the whole dashboard from being made). The result goes through
 	 * Dashboard_Layout::sanitize(), so it is exactly what a saved layout looks like.
 	 *
-	 * @param string $id Template id.
+	 * @param string $id             Template id.
+	 * @param bool   $only_available Leave out every tile whose data source is not available right now, core tiles included (the AI's dashboard proposals use this, so nothing it proposes shows "Not connected").
 	 * @return array|WP_Error Clean layout, or unknown_template, or template_empty when no tile could be made.
 	 */
-	public function build( $id ) {
+	public function build( $id, $only_available = false ) {
 		$template = self::get( $id );
 		if ( null === $template ) {
 			return new WP_Error( 'unknown_template', __( 'That template does not exist.', 'specflux-marketing-analytics-chat' ) );
@@ -294,7 +295,7 @@ class Dashboard_Templates {
 
 		$tiles = array();
 		foreach ( $template['tiles'] as $spec ) {
-			$tile = $this->resolve( $spec );
+			$tile = $this->resolve( $spec, $only_available );
 			if ( null === $tile ) {
 				continue;
 			}
@@ -323,10 +324,11 @@ class Dashboard_Templates {
 	/**
 	 * Pick the candidate a tile uses.
 	 *
-	 * @param array $spec Tile entry.
+	 * @param array $spec           Tile entry.
+	 * @param bool  $only_available Leave the tile out when none of its sources is available.
 	 * @return array|null A raw tile, or null when the tile is left out.
 	 */
-	private function resolve( array $spec ) {
+	private function resolve( array $spec, $only_available = false ) {
 		$first = null;
 		$chosen = null;
 
@@ -348,7 +350,7 @@ class Dashboard_Templates {
 
 		if ( null === $chosen ) {
 			// Nothing available: a core tile still goes in and shows "Not connected"; an optional one is left out.
-			if ( empty( $spec['core'] ) || null === $first ) {
+			if ( $only_available || empty( $spec['core'] ) || null === $first ) {
 				return null;
 			}
 			$chosen = $first;

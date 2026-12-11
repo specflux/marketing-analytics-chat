@@ -217,8 +217,8 @@ class Chat_Ajax_Handler {
 		// Collect all assistant messages to return to frontend.
 		$all_messages = array();
 
-		// Add initial AI response if it has content.
-		if ( ! empty( $ai_response ) ) {
+		// Add the initial AI response if it has text or tool calls (a tool-only turn still shows its tools, so each can be pinned).
+		if ( ! empty( $ai_response ) || $tool_calls ) {
 			$all_messages[] = array(
 				'role'       => 'assistant',
 				'content'    => $ai_response,
@@ -421,6 +421,7 @@ class Chat_Ajax_Handler {
 			'compare-periods'          => 'cross-platform',
 			'generate-summary-report'  => 'cross-platform',
 			'get-top-content'          => 'cross-platform',
+			'propose-dashboard'        => 'cross-platform',
 		);
 	}
 
@@ -576,7 +577,8 @@ class Chat_Ajax_Handler {
 					$response['content'] ?? ''
 				);
 
-				if ( ! empty( $response['content'] ) ) {
+				// A turn with only tool calls (no prose) is still shown, so its tools can be pinned.
+				if ( ! empty( $response['content'] ) || ! empty( $tool_calls ) ) {
 					$interim_messages[] = array(
 						'role'       => 'assistant',
 						'content'    => $response['content'],
@@ -907,12 +909,19 @@ class Chat_Ajax_Handler {
 			? sanitize_text_field( $result['message'] )
 			: '';
 
+		// A handler may name where the result can be seen (the new dashboard, for example); only an address inside this admin is passed on.
+		$url = is_array( $result ) && ! empty( $result['url'] ) && is_string( $result['url'] ) ? esc_url_raw( $result['url'] ) : '';
+		if ( '' !== $url && 0 !== strpos( $url, admin_url() ) ) {
+			$url = '';
+		}
+
 		Pending_Actions::mark( $record['id'], 'applied', $message );
 
 		wp_send_json_success(
 			array(
 				'status'  => 'applied',
 				'message' => '' !== $message ? $message : __( 'Applied.', 'specflux-marketing-analytics-chat' ),
+				'url'     => $url,
 			)
 		);
 	}
