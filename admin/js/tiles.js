@@ -56,7 +56,10 @@
 		rate: 'Rate from previous stage',
 		chartTable: 'Chart data',
 		tableLabel: '%s, table (scrolls sideways)',
-		tableLabelPlain: 'Table (scrolls sideways)'
+		tableLabelPlain: 'Table (scrolls sideways)',
+		more: 'More',
+		less: 'Less',
+		noteAbout: 'About this figure'
 	};
 
 	/**
@@ -522,6 +525,53 @@
 	}
 
 	/**
+	 * A tile note: one clamped line with a More button, so long explanations do not make small tiles tall.
+	 * The whole text stays in the page, so screen readers always read all of it.
+	 *
+	 * @param {Element} container Tile body.
+	 * @param {string}  text      Note text.
+	 * @return {void}
+	 */
+	function appendNote( container, text ) {
+		var id = 'smac-nt-' + Math.random().toString( 36 ).slice( 2, 9 );
+		var wrap = el( 'div', { 'class': 'smac-note-wrap' } );
+		var note = el( 'p', { 'class': 'aui-muted smac-note is-clamped', id: id }, text );
+		var more = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--sm smac-more', 'aria-controls': id, 'aria-expanded': 'false', 'data-aui-manual': '', hidden: 'hidden' }, t( 'more' ) );
+		wrap.appendChild( note );
+		wrap.appendChild( more );
+		container.appendChild( wrap );
+
+		function measure() {
+			if ( ! note.classList.contains( 'is-clamped' ) ) {
+				return;
+			}
+			more.hidden = note.scrollHeight <= note.clientHeight + 1;
+		}
+
+		more.addEventListener( 'click', function() {
+			var open = note.classList.toggle( 'is-clamped' );
+			more.setAttribute( 'aria-expanded', open ? 'false' : 'true' );
+			more.textContent = t( open ? 'more' : 'less' );
+			measure();
+		} );
+
+		if ( root.requestAnimationFrame ) {
+			root.requestAnimationFrame( measure );
+		}
+		if ( root.ResizeObserver ) {
+			var watch = new ResizeObserver( measure );
+			watch.observe( note );
+			var previous = container.__smacNoteObserver;
+			container.__smacNoteObserver = { disconnect: function() {
+				watch.disconnect();
+				if ( previous ) {
+					previous.disconnect();
+				}
+			} };
+		}
+	}
+
+	/**
 	 * The chart data as table columns and rows, for the "Show as table" view.
 	 *
 	 * @param {Object} payload Ok payload (kpi, trend, bar or funnel).
@@ -671,6 +721,10 @@
 	/* ------------------------------------------------------------------ public render */
 
 	function clear( container ) {
+		if ( container.__smacNoteObserver ) {
+			container.__smacNoteObserver.disconnect();
+			container.__smacNoteObserver = null;
+		}
 		if ( container.__smacObserver ) {
 			container.__smacObserver.disconnect();
 			container.__smacObserver = null;
@@ -734,7 +788,7 @@
 				container.appendChild( el( 'p', { 'class': 'aui-muted smac-note' }, t( 'showing', payload.rows.length, payload.total_rows ) ) );
 			}
 			if ( payload.note ) {
-				container.appendChild( el( 'p', { 'class': 'aui-muted smac-note' }, payload.note ) );
+				appendNote( container, payload.note );
 			}
 			return handle;
 		}
@@ -766,7 +820,7 @@
 		}
 
 		if ( payload.note ) {
-			container.appendChild( el( 'p', { 'class': 'aui-muted smac-note' }, payload.note ) );
+			appendNote( container, payload.note );
 		}
 
 		if ( tableData ) {

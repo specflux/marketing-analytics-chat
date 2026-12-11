@@ -72,6 +72,8 @@ class Dashboard_Strings {
 				/* translators: %s: the tile's name. */
 				'tableLabel'   => __( '%s, table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
 				'tableLabelPlain' => __( 'Table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
+				'more'         => __( 'More', 'specflux-marketing-analytics-chat' ),
+				'less'         => __( 'Less', 'specflux-marketing-analytics-chat' ),
 			),
 		);
 	}
