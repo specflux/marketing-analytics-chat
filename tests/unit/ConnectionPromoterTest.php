@@ -245,4 +245,28 @@ class ConnectionPromoterTest extends TestCase {
 		$this->assertArrayHasKey( 'benefit', $next );
 		$this->assertNotEmpty( $next['benefit'] );
 	}
+
+	/**
+	 * The header count includes platforms that need no credentials once their plugin has registered them.
+	 */
+	public function test_keyless_platforms_count_as_connected(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'] = static function ( $platforms ) {
+			$platforms['woocommerce'] = array(
+				'slug'  => 'woocommerce',
+				'label' => 'WooCommerce sales',
+				'auth'  => 'none',
+			);
+			$platforms['forms']       = array(
+				'slug'  => 'forms',
+				'label' => 'Form entries',
+				'auth'  => 'none',
+			);
+			return $platforms;
+		};
+		Platform_Registry::reset();
+
+		$this->assertSame( array( 'woocommerce', 'forms' ), $this->promoter->get_connected_platforms() );
+		$this->assertSame( 5, $this->promoter->get_platform_total() );
+		$this->assertSame( 2, $this->promoter->get_connection_prompt()['connected_count'] );
+	}
 }

@@ -14,6 +14,7 @@ namespace Specflux_Marketing_Analytics\Admin;
 
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
+use Specflux_Marketing_Analytics\Dashboard\Tile_Source_Registry;
 use Specflux_Marketing_Analytics\Reports\Weekly_Summary;
 
 // Exit if accessed directly.
@@ -170,7 +171,9 @@ class Dashboard_Data {
 	 * Every registered platform with its connection state.
 	 *
 	 * Reads the platform registry (so add-on platforms appear too), never a
-	 * hard-coded list.
+	 * hard-coded list. A platform that needs no credentials (WooCommerce, forms, an
+	 * analytics plugin) is connected while it is registered, which only happens while
+	 * its plugin is active; see Tile_Source_Registry::platform_connected().
 	 *
 	 * @param Credential_Manager|null $credentials Credential manager (defaults to the real one).
 	 * @return array[] Each: slug, label, description, connected, icon, url.
@@ -189,7 +192,7 @@ class Dashboard_Data {
 				'slug'        => $slug,
 				'label'       => (string) $definition['label'],
 				'description' => self::short_description( (string) $definition['description'] ),
-				'connected'   => $credentials->has_credentials( $slug ),
+				'connected'   => Tile_Source_Registry::platform_connected( $slug, $credentials ),
 				'icon'        => $icons[ $slug ] ?? 'plug',
 				'url'         => self::connections_url( ! empty( $definition['tab'] ) ? $slug : '' ),
 			);

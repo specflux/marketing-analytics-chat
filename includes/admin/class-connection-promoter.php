@@ -12,6 +12,7 @@ namespace Specflux_Marketing_Analytics\Admin;
 
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
+use Specflux_Marketing_Analytics\Dashboard\Tile_Source_Registry;
 
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
@@ -155,7 +156,7 @@ class Connection_Promoter {
 		$connected          = array();
 
 		foreach ( array_keys( $this->platforms() ) as $platform ) {
-			if ( $credential_manager->has_credentials( $platform ) ) {
+			if ( Tile_Source_Registry::platform_connected( $platform, $credential_manager ) ) {
 				$connected[] = $platform;
 			}
 		}

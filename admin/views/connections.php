@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Specflux_Marketing_Analytics\Credentials\OAuth_Handler;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
+use Specflux_Marketing_Analytics\Dashboard\Tile_Source_Registry;
 use Specflux_Marketing_Analytics\Admin\Form_Ui;
 use Specflux_Marketing_Analytics\Admin\Ui_Kit;
 use Specflux_Marketing_Analytics\Admin\Pro_Comparison;
@@ -188,7 +189,7 @@ foreach ( Platform_Registry::all() as $tab_slug => $tab_definition ) {
 
 $specflux_mac_nav_status = array();
 foreach ( Platform_Registry::slugs() as $status_slug ) {
-	$specflux_mac_nav_status[ $status_slug ] = $credential_manager->has_credentials( $status_slug );
+	$specflux_mac_nav_status[ $status_slug ] = Tile_Source_Registry::platform_connected( $status_slug, $credential_manager );
 }
 ?>
 

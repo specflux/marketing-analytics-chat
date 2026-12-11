@@ -183,10 +183,14 @@ class Tile_Source_Registry {
 	 * plugin is active), key and sign-in platforms need stored credentials, and a saved API
 	 * key the service last rejected does not count.
 	 *
-	 * @param string $slug Platform slug.
+	 * This is the one connection rule for the whole plugin: the Dashboard's Connections card, the
+	 * header count, the Connections sidebar and tile availability all read it.
+	 *
+	 * @param string                  $slug        Platform slug.
+	 * @param Credential_Manager|null $credentials Credential manager (defaults to the real one).
 	 * @return bool
 	 */
-	public static function platform_connected( $slug ) {
+	public static function platform_connected( $slug, $credentials = null ) {
 		$definition = Platform_Registry::get( $slug );
 		if ( null === $definition ) {
 			return false;
@@ -200,7 +204,8 @@ class Tile_Source_Registry {
 			return true;
 		}
 
-		if ( ! ( new Credential_Manager() )->has_credentials( $slug ) ) {
+		$credentials = $credentials ?? new Credential_Manager();
+		if ( ! $credentials->has_credentials( $slug ) ) {
 			return false;
 		}
 

@@ -445,4 +445,62 @@ class DashboardDataTest extends TestCase {
 		};
 		$this->assertSame( array(), Dashboard_Data::recent_questions( $broken, 1, 'n' ) );
 	}
+
+	/**
+	 * A platform that needs no credentials (WooCommerce, forms) is connected while it is registered; keyed ones still need their key.
+	 */
+	public function test_platform_rows_count_keyless_platforms_as_connected(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'] = static function ( $platforms ) {
+			$platforms['woocommerce'] = array(
+				'slug'  => 'woocommerce',
+				'label' => 'WooCommerce sales',
+				'auth'  => 'none',
+				'tab'   => true,
+			);
+			$platforms['forms']       = array(
+				'slug'  => 'forms',
+				'label' => 'Form entries',
+				'auth'  => 'none',
+			);
+			return $platforms;
+		};
+		Platform_Registry::reset();
+
+		$rows = array_column( Dashboard_Data::platform_rows( new Credential_Manager() ), null, 'slug' );
+
+		$this->assertTrue( $rows['woocommerce']['connected'], 'No credentials needed, so the Connections card must not say Not connected.' );
+		$this->assertTrue( $rows['forms']['connected'] );
+		$this->assertFalse( $rows['ga4']['connected'], 'A sign-in platform with no stored sign-in stays not connected.' );
+		$this->assertFalse( $rows['clarity']['connected'] );
+	}
+
+	/**
+	 * A saved key the service last rejected is not shown as connected.
+	 */
+	public function test_platform_rows_do_not_count_a_rejected_key(): void {
+		global $mock_options;
+
+		$creds = new class() extends Credential_Manager {
+			/**
+			 * Every platform has a stored credential.
+			 *
+			 * @param string $platform Platform slug.
+			 * @return bool
+			 */
+			public function has_credentials( $platform ) {
+				return true;
+			}
+		};
+
+		$rows = array_column( Dashboard_Data::platform_rows( $creds ), null, 'slug' );
+		$this->assertTrue( $rows['clarity']['connected'] );
+
+		$mock_options['specflux_mac_last_test_clarity'] = array(
+			'success' => false,
+			'message' => 'Rejected',
+			'time'    => 1,
+		);
+		$rows = array_column( Dashboard_Data::platform_rows( $creds ), null, 'slug' );
+		$this->assertFalse( $rows['clarity']['connected'] );
+	}
 }
