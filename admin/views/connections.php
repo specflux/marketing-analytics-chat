@@ -15,6 +15,7 @@ use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Admin\Form_Ui;
 use Specflux_Marketing_Analytics\Admin\Ui_Kit;
+use Specflux_Marketing_Analytics\Admin\Pro_Comparison;
 use Specflux_Marketing_Analytics\Utils\Permission_Manager;
 
 // This template is reached through Admin::render_connections_page(), which
@@ -256,6 +257,7 @@ foreach ( Platform_Registry::slugs() as $status_slug ) {
 		?>
 	</div>
 	</div>
+	<?php Pro_Comparison::render(); ?>
 </div></div>
 </div>
 </div>
