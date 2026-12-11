@@ -99,10 +99,11 @@
 .aui .smac-checklist .smac-check + .smac-check { border-top: 1px solid var(--aui-border); }
 
 /* ---------- Numbered steps ---------- */
-.aui ol.smac-steps { margin: 0; padding-left: 22px; list-style: decimal; }
-.aui ol.smac-steps > li { display: list-item; margin: 0 0 6px; padding-left: 2px; }
-.aui ol.smac-steps > li:last-child { margin-bottom: 0; }
-.aui ol.smac-steps > li::marker { color: var(--aui-text-3); font-weight: 500; }
+.aui ol.smac-steps, .aui .smac-pro-slot ol { margin: 0; padding-left: 22px; list-style: decimal; }
+.aui .smac-pro-slot ol { margin-bottom: 12px; }
+.aui ol.smac-steps > li, .aui .smac-pro-slot ol > li { display: list-item; margin: 0 0 6px; padding-left: 2px; }
+.aui ol.smac-steps > li:last-child, .aui .smac-pro-slot ol > li:last-child { margin-bottom: 0; }
+.aui ol.smac-steps > li::marker, .aui .smac-pro-slot ol > li::marker { color: var(--aui-text-3); font-weight: 500; }
 
 /* ---------- Disclosure, definition list, code ---------- */
 .aui .smac-details summary { cursor: pointer; font-weight: 500; color: var(--aui-accent); }
