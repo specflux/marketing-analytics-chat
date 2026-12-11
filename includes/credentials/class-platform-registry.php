@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * through the `specflux_mac_platforms` filter.
  *
  * Definition keys:
- * - slug            (string)        Unique identifier, lowercase [a-z0-9_].
+ * - slug            (string)        Unique identifier, lowercase [a-z0-9_-] (hyphens allowed).
  * - label           (string)        Human-readable name (used for the Connections tab).
  * - auth            (string)        'api_key', 'google_oauth' or 'none'.
  * - fields          (string[])      Credential field names stored (encrypted) for the platform.
@@ -73,7 +73,7 @@ class Platform_Registry {
 			}
 
 			$slug = isset( $definition['slug'] ) ? $definition['slug'] : $key;
-			if ( ! is_string( $slug ) || ! preg_match( '/^[a-z0-9_]+$/', $slug ) ) {
+			if ( ! is_string( $slug ) || ! preg_match( '/^[a-z0-9_-]+$/', $slug ) ) {
 				continue;
 			}
 

@@ -98,6 +98,23 @@ class PlatformRegistryTest extends TestCase {
 	}
 
 	/**
+	 * Hyphenated slugs (such as easy-digital-downloads) are accepted.
+	 */
+	public function test_hyphenated_slug_is_registered(): void {
+		$this->register(
+			array(
+				'slug'  => 'easy-digital-downloads',
+				'label' => 'Easy Digital Downloads sales',
+				'auth'  => 'none',
+			)
+		);
+
+		$this->assertTrue( Platform_Registry::is_registered( 'easy-digital-downloads' ) );
+		$this->assertContains( 'easy-digital-downloads', Platform_Registry::slugs() );
+		$this->assertSame( 'Easy Digital Downloads sales', Platform_Registry::get( 'easy-digital-downloads' )['label'] );
+	}
+
+	/**
 	 * Invalid slugs and auth types are handled.
 	 */
 	public function test_invalid_definitions_are_sanitised(): void {
