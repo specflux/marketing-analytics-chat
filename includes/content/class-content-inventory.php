@@ -149,7 +149,7 @@ class Content_Inventory {
 			'post_id'       => $post_id,
 			'title'         => wp_strip_all_tags( get_the_title( $post_id ) ),
 			'url'           => $url,
-			'path'          => Post_Stats::normalize_path( wp_make_link_relative( $url ) ),
+			'path'          => self::path_for_url( $url ),
 			'type'          => (string) $found->post_type,
 			'published'     => gmdate( 'Y-m-d', strtotime( (string) $found->post_date_gmt ) ),
 			'modified'      => gmdate( 'Y-m-d', strtotime( (string) $found->post_modified_gmt ) ),
@@ -158,6 +158,28 @@ class Content_Inventory {
 			'word_count'    => str_word_count( wp_strip_all_tags( strip_shortcodes( (string) $found->post_content ) ) ),
 			'comment_count' => (int) $found->comment_count,
 		);
+	}
+
+	/**
+	 * Path that identifies a post from its permalink.
+	 *
+	 * With plain permalinks every post lives at the site root and differs only by its query
+	 * string (`/?p=123`), so the query is part of the path there; with pretty permalinks the
+	 * normalised path is returned as before.
+	 *
+	 * @param string $url Permalink.
+	 * @return string|null Path, or null when the URL is unusable.
+	 */
+	public static function path_for_url( $url ) {
+		$url   = (string) $url;
+		$path  = Post_Stats::normalize_path( wp_make_link_relative( $url ) );
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+
+		if ( is_string( $query ) && '' !== $query && null !== $path ) {
+			return $path . '?' . $query;
+		}
+
+		return $path;
 	}
 
 	/**

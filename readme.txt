@@ -329,6 +329,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Fixed: Content inventory showed the path "/" for every post when permalinks are set to Plain. Each post now has its own path (for example /?p=123)
 * Fixed: The Abilities screen listed five abilities that do not exist, and some built-in prompts told the assistant to call abilities that do not exist (get-gsc-performance, get-gsc-index-status). Names now match the registered abilities
 * Fixed: Site analytics (Koko Analytics and other local stats plugins) no longer shows today as zero visitors. Today is marked partial and left out of the daily series until the plugin has recorded it
 * Fixed: Compare periods no longer shows zeros for Google Analytics 4. Totals are now requested from the Data API, and a figure the API did not return is left out instead of being shown as 0
