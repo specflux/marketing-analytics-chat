@@ -190,7 +190,7 @@ class Tile_Loader {
 		$out = $this->peek_cached( $definition );
 
 		if ( isset( $out['payload'] ) && is_array( $out['payload'] ) ) {
-			$out['payload'] = Tile_Goal::attach( $out['payload'], $definition );
+			$out['payload'] = Tile_Markers::attach( Tile_Goal::attach( $out['payload'], $definition ), $definition );
 		}
 
 		return $out;
@@ -249,7 +249,7 @@ class Tile_Loader {
 		$out = $this->load_cached( $definition, $force );
 
 		if ( isset( $out['payload'] ) && is_array( $out['payload'] ) ) {
-			$out['payload'] = Tile_Goal::attach( $out['payload'], $definition );
+			$out['payload'] = Tile_Markers::attach( Tile_Goal::attach( $out['payload'], $definition ), $definition );
 		}
 
 		return $out;

@@ -43,6 +43,15 @@
 		showing: 'Showing %1$s of %2$s rows',
 		trendSummary: 'Line chart, %1$s points from %2$s to %3$s. Latest %4$s, highest %5$s, lowest %6$s.',
 		trendCompared: ' A dashed line shows the previous period.',
+		markersSummary: ' %s points on the line are marked.',
+		markerKey: 'Anomaly',
+		markerColumn: 'Marker',
+		markerTitle: '%1$s: %2$s (%3$s severity)',
+		markersListLabel: 'Marked points',
+		severity_low: 'low',
+		severity_medium: 'medium',
+		severity_high: 'high',
+		severity_critical: 'critical',
 		barSummary: 'Bar chart with %1$s bars. Largest: %2$s.',
 		funnelSummary: 'Funnel with %1$s stages: %2$s.',
 		sparkSummary: 'Trend over %1$s points, from %2$s to %3$s.',
@@ -256,6 +265,31 @@
 		return text.length > max ? text.slice( 0, Math.max( 1, max - 1 ) ) + '…' : text;
 	}
 
+	/* ------------------------------------------------------------------ markers */
+
+	var SEVERITIES = [ 'low', 'medium', 'high', 'critical' ];
+
+	/**
+	 * The markers of a trend payload that are well formed (date, label, known severity).
+	 *
+	 * @param {Object} payload Trend payload.
+	 * @return {Array}
+	 */
+	function markersOf( payload ) {
+		if ( ! Array.isArray( payload.markers ) ) {
+			return [];
+		}
+		return payload.markers.filter( function( m ) {
+			return m && 'string' === typeof m.date && 'string' === typeof m.label && m.label;
+		} ).map( function( m ) {
+			return { date: m.date, label: m.label, severity: SEVERITIES.indexOf( m.severity ) > -1 ? m.severity : 'medium' };
+		} );
+	}
+
+	function markerText( marker ) {
+		return t( 'markerTitle', formatDate( marker.date ), marker.label, t( 'severity_' + marker.severity ) );
+	}
+
 	/* ------------------------------------------------------------------ summaries */
 
 	function seriesStats( series ) {
@@ -293,7 +327,8 @@
 			case 'trend':
 				s = seriesStats( payload.series );
 				text = t( 'trendSummary', payload.series.length, formatDate( s.first.date ), formatDate( s.last.date ), formatValue( s.last.value, unit ), formatValue( s.hi.value, unit ) + ' (' + formatDate( s.hi.date ) + ')', formatValue( s.lo.value, unit ) + ' (' + formatDate( s.lo.date ) + ')' );
-				return payload.comparison ? text + t( 'trendCompared' ) : text;
+				text = payload.comparison ? text + t( 'trendCompared' ) : text;
+				return markersOf( payload ).length ? text + t( 'markersSummary', markersOf( payload ).length ) : text;
 			case 'bar':
 				return t( 'barSummary', payload.labels.length, payload.labels.slice( 0, 3 ).map( function( label, i ) {
 					return label + ' ' + formatValue( payload.values[ i ], unit );
@@ -435,6 +470,22 @@
 			svg.appendChild( dot );
 		} );
 
+		// Anomaly markers sit on the real point for their date: a ring in the severity colour, with the text in a native tooltip.
+		markersOf( payload ).forEach( function( marker ) {
+			var at = -1;
+			series.forEach( function( p, i ) {
+				if ( p.date === marker.date ) {
+					at = i;
+				}
+			} );
+			if ( at < 0 ) {
+				return;
+			}
+			var dot = svgEl( 'circle', { 'class': 'smac-marker smac-marker--' + marker.severity, cx: x( at, count ).toFixed( 1 ), cy: y( series[ at ].value ).toFixed( 1 ), r: 'critical' === marker.severity ? 6 : 5, 'data-smac-marker': markerText( marker ) } );
+			dot.appendChild( svgEl( 'title', null, markerText( marker ) ) );
+			svg.appendChild( dot );
+		} );
+
 		svg.appendChild( svgEl( 'text', { 'class': 'smac-axis', x: left, y: height - 6, 'text-anchor': 'start' }, formatDate( series[ 0 ].date ) ) );
 		if ( count > 1 ) {
 			svg.appendChild( svgEl( 'text', { 'class': 'smac-axis', x: width - right, y: height - 6, 'text-anchor': 'end' }, formatDate( series[ count - 1 ].date ) ) );
@@ -524,7 +575,9 @@
 				var numeric = 'text' !== column.type && 'date' !== column.type;
 				var text = formatCell( row[ column.key ], column, unit );
 				var td = el( 'td', { 'class': numeric ? 'aui-r aui-num' : null } );
-				if ( null === text ) {
+				if ( null === text && column.blank ) {
+					td.textContent = '';
+				} else if ( null === text ) {
 					td.appendChild( el( 'span', { 'class': 'smac-null', 'aria-hidden': 'true' }, '–' ) );
 					td.appendChild( el( 'span', { 'class': 'aui-sr' }, t( 'notReported' ) ) );
 				} else {
@@ -606,10 +659,22 @@
 			if ( comparison.length ) {
 				columns.push( { key: 'previous', label: t( 'previous' ), type: 'number' } );
 			}
+			var marked = markersOf( payload );
+			if ( marked.length ) {
+				columns.push( { key: 'marker', label: t( 'markerColumn' ), type: 'text', blank: true } );
+			}
 			rows = series.map( function( point, i ) {
 				var row = { date: point.date, value: point.value };
 				if ( comparison.length ) {
 					row.previous = comparison[ i ] ? comparison[ i ].value : null;
+				}
+				if ( marked.length ) {
+					var here = marked.filter( function( m ) {
+						return m.date === point.date;
+					} ).map( function( m ) {
+						return m.label + ' (' + t( 'severity_' + m.severity ) + ')';
+					} );
+					row.marker = here.length ? here.join( '; ' ) : null;
 				}
 				return row;
 			} );
@@ -734,12 +799,35 @@
 		switch ( payload.shape ) {
 			case 'trend':
 				var box = el( 'div', { 'class': 'smac-chart-box' } );
-				box.appendChild( drawTrend( payload, width ) );
-				if ( payload.comparison ) {
+				var trendSvg = drawTrend( payload, width );
+				box.appendChild( trendSvg );
+				var marked = markersOf( payload );
+				if ( payload.comparison || marked.length ) {
 					var legend = el( 'div', { 'class': 'smac-legend aui-muted' } );
-					legend.appendChild( el( 'span', { 'class': 'smac-key' }, t( 'thisPeriod' ) ) );
-					legend.appendChild( el( 'span', { 'class': 'smac-key smac-key--prev' }, t( 'previous' ) ) );
+					if ( payload.comparison ) {
+						legend.appendChild( el( 'span', { 'class': 'smac-key' }, t( 'thisPeriod' ) ) );
+						legend.appendChild( el( 'span', { 'class': 'smac-key smac-key--prev' }, t( 'previous' ) ) );
+					}
+					if ( marked.length ) {
+						legend.appendChild( el( 'span', { 'class': 'smac-key smac-key--marker' }, t( 'markerKey' ) ) );
+					}
 					box.appendChild( legend );
+				}
+				if ( marked.length ) {
+					// The chart is an image to a screen reader, so the marks are also a plain list outside it,
+					// and a tap on a mark (where there is no hover) reads its text in a line under the chart.
+					var list = el( 'ul', { 'class': 'aui-sr', 'aria-label': t( 'markersListLabel' ) } );
+					marked.forEach( function( marker ) {
+						list.appendChild( el( 'li', null, markerText( marker ) ) );
+					} );
+					box.appendChild( list );
+					var note = el( 'div', { 'class': 'aui-muted smac-marker-note', 'aria-hidden': 'true' } );
+					box.appendChild( note );
+					Array.prototype.forEach.call( trendSvg.querySelectorAll( '.smac-marker' ), function( node ) {
+						node.addEventListener( 'click', function() {
+							note.textContent = node.getAttribute( 'data-smac-marker' ) || '';
+						} );
+					} );
 				}
 				return box;
 			case 'bar':

@@ -35,6 +35,7 @@ defined( 'ABSPATH' ) || exit;
  * - compare      (string)        `native` (default: the result already carries the previous period) or `rerun` (the service runs the ability again for the previous period and passes that result as `$previous`).
  * - normalize    (callable)      `function ( $data, string $shape, $previous = null ): array`. `$data` is the decoded ability result (envelope removed). Returns a Tile_Payload payload or a typed state; it must never turn missing data into a zero.
  * - description  (string)        Optional one-line help for the picker.
+ * - metric       (string)        Optional. The metric a single-figure source reads (for example `sessions` or `visitors`), so an add-on can match anomaly markers to a trend tile.
  */
 class Tile_Source_Registry {
 
@@ -285,6 +286,7 @@ class Tile_Source_Registry {
 			'compare'      => 'rerun' === ( $entry['compare'] ?? 'native' ) ? 'rerun' : 'native',
 			'normalize'    => $entry['normalize'],
 			'description'  => isset( $entry['description'] ) ? (string) $entry['description'] : '',
+			'metric'       => isset( $entry['metric'] ) && is_string( $entry['metric'] ) ? $entry['metric'] : '',
 		);
 	}
 }
