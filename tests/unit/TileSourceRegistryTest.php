@@ -25,7 +25,7 @@ class TileSourceRegistryTest extends TestCase {
 		parent::setUp();
 		global $mock_options;
 		$mock_options = array();
-		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'] );
+		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] );
 		Tile_Source_Registry::reset();
 		Platform_Registry::reset();
 	}
@@ -34,7 +34,7 @@ class TileSourceRegistryTest extends TestCase {
 	 * Clean up.
 	 */
 	protected function tearDown(): void {
-		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'] );
+		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_platforms'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] );
 		Tile_Source_Registry::reset();
 		Platform_Registry::reset();
 		parent::tearDown();
@@ -255,5 +255,36 @@ class TileSourceRegistryTest extends TestCase {
 		$this->assertSame( 'Microsoft Clarity', Tile_Source_Registry::group_label( 'clarity' ) );
 		$this->assertSame( 'Across platforms', Tile_Source_Registry::group_label( 'cross_platform' ) );
 		$this->assertSame( 'something_else', Tile_Source_Registry::group_label( 'something_else' ) );
+	}
+
+	/**
+	 * The group label filter names add-on groups, and bad entries are ignored.
+	 */
+	public function test_group_label_filter_applies(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] = static function ( $labels ) {
+			$labels['affiliatewp'] = 'AffiliateWP';
+			$labels['meta_ads']    = '  Meta Ads  ';
+			$labels['anomalies']   = '';
+			$labels['broken']      = array( 'x' );
+			$labels['clarity']     = 'Clarity (renamed)';
+			return $labels;
+		};
+
+		$this->assertSame( 'AffiliateWP', Tile_Source_Registry::group_label( 'affiliatewp' ) );
+		$this->assertSame( 'Meta Ads', Tile_Source_Registry::group_label( 'meta_ads' ) );
+		$this->assertSame( 'anomalies', Tile_Source_Registry::group_label( 'anomalies' ), 'An empty label falls back to the slug.' );
+		$this->assertSame( 'broken', Tile_Source_Registry::group_label( 'broken' ), 'A non-string label is ignored.' );
+		$this->assertSame( 'Clarity (renamed)', Tile_Source_Registry::group_label( 'clarity' ) );
+	}
+
+	/**
+	 * A filter that returns something other than an array leaves labels alone.
+	 */
+	public function test_group_label_filter_non_array_ignored(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] = static function () {
+			return 'nope';
+		};
+
+		$this->assertSame( 'Microsoft Clarity', Tile_Source_Registry::group_label( 'clarity' ) );
 	}
 }

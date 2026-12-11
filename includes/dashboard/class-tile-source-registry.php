@@ -156,10 +156,27 @@ class Tile_Source_Registry {
 	/**
 	 * Human-readable name of a source group.
 	 *
+	 * Add-ons name their own groups through the `specflux_mac_tile_group_labels` filter, so a group
+	 * that is not a Platform_Registry slug does not show its raw slug.
+	 *
 	 * @param string $group Group slug.
 	 * @return string
 	 */
 	public static function group_label( $group ) {
+		$group = (string) $group;
+
+		/**
+		 * Filter the display names of tile source groups.
+		 *
+		 * Used wherever a group is named: the picker and the "Connect X to show this tile" copy.
+		 *
+		 * @param array<string,string> $labels Map of group slug => label (empty by default).
+		 */
+		$custom = apply_filters( 'specflux_mac_tile_group_labels', array() );
+		if ( is_array( $custom ) && isset( $custom[ $group ] ) && is_string( $custom[ $group ] ) && '' !== trim( $custom[ $group ] ) ) {
+			return trim( $custom[ $group ] );
+		}
+
 		$platform = Platform_Registry::get( $group );
 		if ( null !== $platform ) {
 			return (string) $platform['label'];
@@ -173,7 +190,7 @@ class Tile_Source_Registry {
 			case 'surecart':
 				return __( 'SureCart sales (Beta)', 'specflux-marketing-analytics-chat' );
 			default:
-				return (string) $group;
+				return $group;
 		}
 	}
 

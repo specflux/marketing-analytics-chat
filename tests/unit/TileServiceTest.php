@@ -54,7 +54,7 @@ class TileServiceTest extends TestCase {
 	 * Clean up.
 	 */
 	protected function tearDown(): void {
-		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'] );
+		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] );
 		$GLOBALS['specflux_mac_test_abilities']     = array();
 		$GLOBALS['specflux_mac_test_ability_calls'] = array();
 		Tile_Source_Registry::reset();
@@ -248,6 +248,27 @@ class TileServiceTest extends TestCase {
 		$this->assertSame( 'not_connected', $payload['state'] );
 		$this->assertSame( 'test_group_not_connected', $payload['reason'] );
 		$this->assertSame( array(), $GLOBALS['specflux_mac_test_ability_calls'] );
+	}
+
+	/**
+	 * The not-connected copy names the group through the group label filter, not the raw slug.
+	 */
+	public function test_not_connected_uses_group_label_filter(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_group_labels'] = static function ( $labels ) {
+			$labels['test_group'] = 'Acme Ads';
+			return $labels;
+		};
+		$this->source(
+			array(
+				'available' => static function () {
+					return false;
+				},
+			)
+		);
+
+		$payload = $this->service->run( array( 'source' => 'test_count', 'shape' => 'kpi' ) );
+
+		$this->assertSame( 'Connect Acme Ads to show this tile', $payload['message'] );
 	}
 
 	/**
