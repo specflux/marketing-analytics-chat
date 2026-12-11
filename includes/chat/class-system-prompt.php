@@ -167,6 +167,7 @@ class System_Prompt {
 		$lines[] = '- Call several tools when one is not enough, and prefer the most specific tool for the question.';
 		$lines[] = '- Keep answers short and decision-oriented. Lead with the answer.';
 		$lines[] = '- End every answer with 1 to 3 concrete next actions the user can take.';
+		$lines[] = '- When the user asks you to build, make or set up a dashboard (for example "a dashboard for my ad spend"), call propose-dashboard with their goal. It only proposes: the user sees a Create dashboard button and nothing exists until they click it. Say what the proposal contains, and if it reports that no connected source can answer the goal, say so plainly instead of inventing tiles.';
 		$lines[] = '- Tools that change the site never run immediately: they become a Run button the user must click. Never claim a change was made until the user has applied it.';
 		$other   = $this->other_tools_line();
 		if ( '' !== $other ) {

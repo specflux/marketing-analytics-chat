@@ -304,6 +304,23 @@ class ChatPendingActionsTest extends TestCase {
 	}
 
 	/**
+	 * A handler may name where the result can be seen, but only an address inside this admin is passed on.
+	 */
+	public function test_apply_passes_on_only_an_admin_url(): void {
+		$view = $this->make_action();
+		$this->handler( fn() => array( 'message' => 'Made', 'url' => admin_url( 'admin.php?page=specflux-mac&dashboard=7' ) ) );
+		$response = $this->apply( $view['id'] );
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( admin_url( 'admin.php?page=specflux-mac&dashboard=7' ), $response['data']['url'] );
+
+		$other = $this->make_action();
+		$this->handler( fn() => array( 'message' => 'Made', 'url' => 'https://evil.example/phish' ) );
+		$response = $this->apply( $other['id'] );
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( '', $response['data']['url'], 'An address outside the admin is dropped.' );
+	}
+
+	/**
 	 * A bad nonce stops the request before anything happens.
 	 */
 	public function test_apply_wrong_nonce(): void {
