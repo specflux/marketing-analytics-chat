@@ -82,6 +82,17 @@ $specflux_mac_templates = Dashboard_Templates::for_picker();
 </div>
 
 <?php if ( $specflux_mac_saved ) : ?>
+	<?php
+	/**
+	 * Fires above the tiles of the open dashboard.
+	 *
+	 * An add-on can print a card here (for example a short summary of the week). Print aggregates only
+	 * and never call an external API: this runs on every page load.
+	 *
+	 * @param int $dashboard_id Open dashboard (post ID).
+	 */
+	do_action( 'specflux_mac_dashboard_top', (int) $specflux_mac_ctx['active'] );
+	?>
 	<div class="smac-tiles" id="smac-tiles" role="list" aria-label="<?php echo esc_attr( $specflux_mac_ctx['title'] ); ?>"></div>
 
 	<div class="aui-empty aui-empty--dashed smac-blank" id="smac-blank"<?php echo $specflux_mac_empty ? '' : ' hidden'; ?>>

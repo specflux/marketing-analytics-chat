@@ -227,4 +227,19 @@ class TileMarkersTest extends TestCase {
 			$this->assertStringContainsString( ".smac-marker--{$severity}", file_get_contents( dirname( __DIR__, 2 ) . '/admin/css/aui-tiles.css' ) );
 		}
 	}
+
+	/**
+	 * Add-ons print their card through `specflux_mac_dashboard_top`, above the tile grid and only for a saved dashboard.
+	 */
+	public function test_the_dashboard_top_action_fires_above_the_tiles(): void {
+		$view = file_get_contents( dirname( __DIR__, 2 ) . '/admin/views/partials/dashboard-builder.php' );
+
+		$action = strpos( $view, "do_action( 'specflux_mac_dashboard_top', (int) \$specflux_mac_ctx['active'] )" );
+		$tiles  = strpos( $view, 'id="smac-tiles"' );
+
+		$this->assertNotFalse( $action );
+		$this->assertNotFalse( $tiles );
+		$this->assertLessThan( $tiles, $action );
+		$this->assertSame( 1, substr_count( $view, "'specflux_mac_dashboard_top'" ) );
+	}
 }
