@@ -118,6 +118,24 @@ function specflux_mac_uninstall() {
 	// Weekly summary email.
 	wp_clear_scheduled_hook( 'specflux_mac_weekly_summary' );
 
+	// Hourly dashboard warm-up.
+	wp_clear_scheduled_hook( 'specflux_mac_warm_dashboards' );
+
+	// Saved dashboards (a private post type; deleting a post deletes its layout meta) and the per-user active dashboard.
+	$dashboards = get_posts(
+		array(
+			'post_type'      => 'specflux_mac_dash',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+	foreach ( $dashboards as $dashboard_id ) {
+		wp_delete_post( $dashboard_id, true );
+	}
+	delete_metadata( 'user', 0, 'specflux_mac_active_dashboard', '', true );
+
 	// Drop chat tables.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Uninstall cleanup.
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}specflux_mac_messages" );

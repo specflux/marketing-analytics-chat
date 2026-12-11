@@ -1670,6 +1670,11 @@ class Core_Tile_Sources {
 								);
 							}
 
+							// The reader zero-fills days the plugin recorded nothing for, so a range that is all zeros is "no data", not a measured zero.
+							if ( ! self::any_positive( $daily ) ) {
+								return null;
+							}
+
 							return array(
 								'value'    => $data['totals'][ $field ] ?? null,
 								'previous' => $data['previous_totals'][ $field ] ?? null,
@@ -1677,7 +1682,14 @@ class Core_Tile_Sources {
 							);
 						},
 						'rows'  => static function ( $data ) use ( $field ) {
-							$rows = array();
+							$rows   = array();
+							$points = array();
+							foreach ( self::list_at( $data, 'daily' ) as $day ) {
+								$points[] = array( 'value' => $day[ $field ] ?? null );
+							}
+							if ( ! self::any_positive( $points ) ) {
+								return $rows;
+							}
 							foreach ( self::list_at( $data, 'daily' ) as $day ) {
 								$rows[] = array(
 									'date'  => $day['date'] ?? '',
@@ -1780,6 +1792,23 @@ class Core_Tile_Sources {
 	// -------------------------------------------------------------------------
 	// WooCommerce and Easy Digital Downloads sales. WooCommerce observed; EDD from code.
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Whether any point of a {value} list is a number above zero.
+	 *
+	 * @param array $points List of arrays with a `value` key.
+	 * @return bool
+	 */
+	private static function any_positive( array $points ) {
+		foreach ( $points as $point ) {
+			$value = Tile_Normalizers::num( $point['value'] ?? null );
+			if ( null !== $value && $value > 0 ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/**
 	 * Store sources for one commerce plugin.

@@ -7,6 +7,7 @@
 
 namespace Specflux_Marketing_Analytics\Admin;
 
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Strings;
 use Specflux_Marketing_Analytics\Utils\Permission_Manager;
 
 // Exit if accessed directly.
@@ -125,12 +126,18 @@ class Admin {
 			SPECFLUX_MAC_VERSION
 		);
 
-		// Dashboard-only styles, layered on the kit.
+		// Dashboard-only styles, layered on the kit: tile renderers first, then the builder page.
 		if ( 'toplevel_page_specflux-mac' === $hook ) {
+			wp_enqueue_style(
+				'specflux-mac-aui-tiles',
+				SPECFLUX_MAC_URL . 'admin/css/aui-tiles.css',
+				array( Ui_Kit::HANDLE_STYLE ),
+				SPECFLUX_MAC_VERSION
+			);
 			wp_enqueue_style(
 				'specflux-mac-aui-dashboard',
 				SPECFLUX_MAC_URL . 'admin/css/aui-dashboard.css',
-				array( Ui_Kit::HANDLE_STYLE ),
+				array( Ui_Kit::HANDLE_STYLE, 'specflux-mac-aui-tiles' ),
 				SPECFLUX_MAC_VERSION
 			);
 		}
@@ -340,6 +347,24 @@ class Admin {
 					'nonce'   => wp_create_nonce( 'specflux_mac_admin' ),
 					'failed'  => __( 'The numbers could not be refreshed. Try again in a moment.', 'specflux-marketing-analytics-chat' ),
 				)
+			);
+
+			// Tile renderers (no dependencies) and the dashboard builder that drives them.
+			wp_enqueue_script(
+				'specflux-mac-tiles',
+				SPECFLUX_MAC_URL . 'admin/js/tiles.js',
+				array(),
+				SPECFLUX_MAC_VERSION,
+				true
+			);
+			wp_localize_script( 'specflux-mac-tiles', 'specfluxMacTilesConfig', Dashboard_Strings::tiles_config() );
+
+			wp_enqueue_script(
+				'specflux-mac-dashboard-builder',
+				SPECFLUX_MAC_URL . 'admin/js/dashboard-builder.js',
+				array( 'jquery', 'jquery-ui-sortable', 'specflux-mac-tiles' ),
+				SPECFLUX_MAC_VERSION,
+				true
 			);
 		}
 

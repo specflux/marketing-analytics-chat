@@ -482,7 +482,7 @@ if ( ! function_exists( 'user_can' ) ) {
 if ( ! function_exists( 'get_current_user_id' ) ) {
     function get_current_user_id() {
         $GLOBALS['specflux_mac_test_current_user_calls'] = ( $GLOBALS['specflux_mac_test_current_user_calls'] ?? 0 ) + 1;
-        return 1; // Mock admin user
+        return $GLOBALS['specflux_mac_test_user_id'] ?? 1; // Mock admin user unless a test switches user.
     }
 }
 
@@ -1645,3 +1645,109 @@ if ( ! function_exists( 'get_woocommerce_currency' ) ) {
 	}
 }
 
+
+// Posts, post meta and users, enough for the dashboard store. Tests inspect
+// $GLOBALS['specflux_mac_test_posts'] (id => object) and $mock_post_meta.
+if ( ! function_exists( 'wp_set_current_user' ) ) {
+	function wp_set_current_user( $id ) {
+		$GLOBALS['specflux_mac_test_user_id'] = (int) $id;
+		return null;
+	}
+}
+
+if ( ! function_exists( 'wp_slash' ) ) {
+	function wp_slash( $value ) {
+		if ( is_array( $value ) ) {
+			return array_map( 'wp_slash', $value );
+		}
+		return is_string( $value ) ? addslashes( $value ) : $value;
+	}
+}
+
+if ( ! function_exists( 'register_post_type' ) ) {
+	function register_post_type( $type, $args = array() ) {
+		$GLOBALS['specflux_mac_test_post_types'][ $type ] = $args;
+		return (object) array( 'name' => $type );
+	}
+}
+
+if ( ! function_exists( 'wp_insert_post' ) ) {
+	function wp_insert_post( $data, $wp_error = false ) {
+		$id                                          = count( $GLOBALS['specflux_mac_test_posts'] ?? array() ) + 100;
+		$GLOBALS['specflux_mac_test_posts'][ $id ] = (object) array(
+			'ID'          => $id,
+			'post_type'   => $data['post_type'] ?? 'post',
+			'post_status' => $data['post_status'] ?? 'draft',
+			'post_title'  => wp_unslash( $data['post_title'] ?? '' ),
+		);
+		return $id;
+	}
+}
+
+if ( ! function_exists( 'wp_update_post' ) ) {
+	function wp_update_post( $data, $wp_error = false ) {
+		$id = (int) ( $data['ID'] ?? 0 );
+		if ( ! isset( $GLOBALS['specflux_mac_test_posts'][ $id ] ) ) {
+			return $wp_error ? new WP_Error( 'invalid_post', 'Invalid post ID.' ) : 0;
+		}
+		if ( isset( $data['post_title'] ) ) {
+			$GLOBALS['specflux_mac_test_posts'][ $id ]->post_title = wp_unslash( $data['post_title'] );
+		}
+		return $id;
+	}
+}
+
+if ( ! function_exists( 'get_post' ) ) {
+	function get_post( $id = null ) {
+		return $GLOBALS['specflux_mac_test_posts'][ (int) $id ] ?? null;
+	}
+}
+
+if ( ! function_exists( 'get_posts' ) ) {
+	function get_posts( $args = array() ) {
+		$out = array();
+		foreach ( $GLOBALS['specflux_mac_test_posts'] ?? array() as $post ) {
+			if ( ( $args['post_type'] ?? $post->post_type ) === $post->post_type && ( $args['post_status'] ?? $post->post_status ) === $post->post_status ) {
+				$out[] = $post;
+			}
+		}
+		usort(
+			$out,
+			static function ( $a, $b ) {
+				return strcmp( $a->post_title, $b->post_title );
+			}
+		);
+		return $out;
+	}
+}
+
+if ( ! function_exists( 'wp_delete_post' ) ) {
+	function wp_delete_post( $id, $force = false ) {
+		global $mock_post_meta;
+		if ( ! isset( $GLOBALS['specflux_mac_test_posts'][ (int) $id ] ) ) {
+			return false;
+		}
+		$post = $GLOBALS['specflux_mac_test_posts'][ (int) $id ];
+		unset( $GLOBALS['specflux_mac_test_posts'][ (int) $id ], $mock_post_meta[ (int) $id ] );
+		return $post;
+	}
+}
+
+if ( ! function_exists( 'update_post_meta' ) ) {
+	function update_post_meta( $id, $key, $value ) {
+		global $mock_post_meta;
+		// WordPress unslashes meta values on the way in, which is why callers wp_slash() them first.
+		$mock_post_meta[ $id ][ $key ] = wp_unslash( $value );
+		// SourceCaptureTest used to define its own recorder; keep feeding the log it reads.
+		$GLOBALS['a0_writes'][] = array( 'post', $id, $key, $value );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_post_meta' ) ) {
+	function delete_post_meta( $id, $key ) {
+		global $mock_post_meta;
+		unset( $mock_post_meta[ $id ][ $key ] );
+		return true;
+	}
+}

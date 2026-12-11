@@ -16,6 +16,8 @@ use Specflux_Marketing_Analytics\Admin\Ui_Kit;
 use Specflux_Marketing_Analytics\Admin\Widget_Headline;
 use Specflux_Marketing_Analytics\Chat\Chat_Manager;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Page;
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Strings;
 use Specflux_Marketing_Analytics\Prompts\Prompt_Manager;
 
 $specflux_mac_credentials = new Credential_Manager();
@@ -47,6 +49,17 @@ foreach ( $specflux_mac_cards as $specflux_mac_card ) {
 	}
 }
 
+// Which dashboard to show: the one named in the URL, else the one this user opened last. Answers come from the cache only.
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only choice of what to display.
+$specflux_mac_requested = isset( $_GET['dashboard'] ) ? sanitize_text_field( wp_unslash( $_GET['dashboard'] ) ) : '';
+if ( '' === $specflux_mac_requested ) {
+	$specflux_mac_requested = null;
+} elseif ( Dashboard_Page::CLASSIC !== $specflux_mac_requested ) {
+	$specflux_mac_requested = absint( $specflux_mac_requested );
+}
+$specflux_mac_ctx = ( new Dashboard_Page() )->context( $specflux_mac_requested, $specflux_mac_user_id );
+wp_localize_script( 'specflux-mac-dashboard-builder', 'specfluxMacBuilder', Dashboard_Strings::builder_data( $specflux_mac_ctx ) );
+
 $specflux_mac_suggestions = array(
 	__( 'Which pages lost traffic last week?', 'specflux-marketing-analytics-chat' ),
 	__( 'What did people search for before buying?', 'specflux-marketing-analytics-chat' ),
@@ -66,15 +79,21 @@ $specflux_mac_suggestions = array(
 			require SPECFLUX_MAC_PATH . 'admin/views/onboarding/wizard.php';
 		}
 
-		/**
-		 * Fires after the welcome block, before the headline numbers.
-		 *
-		 * Used by the premium add-on to inject AI Insight Cards and other dashboard widgets.
-		 *
-		 * @since 1.5.0
-		 */
-		do_action( 'specflux_mac_dashboard_cards' );
-		?>
+		require SPECFLUX_MAC_PATH . 'admin/views/partials/dashboard-builder.php';
+
+		if ( $specflux_mac_ctx['classic'] ) :
+			// The fixed overview this screen has always shown, kept until templates replace it.
+			?>
+			<?php
+			/**
+			 * Fires after the welcome block, before the headline numbers.
+			 *
+			 * Used by the premium add-on to inject AI Insight Cards and other dashboard widgets.
+			 *
+			 * @since 1.5.0
+			 */
+			do_action( 'specflux_mac_dashboard_cards' );
+			?>
 
 		<div class="aui-grid-3 smac-stats">
 			<?php foreach ( $specflux_mac_cards as $specflux_mac_card ) : ?>
@@ -95,7 +114,7 @@ $specflux_mac_suggestions = array(
 				</div>
 			<?php endforeach; ?>
 		</div>
-		<?php if ( $specflux_mac_has_source ) : ?>
+			<?php if ( $specflux_mac_has_source ) : ?>
 			<p class="smac-stats-foot aui-muted">
 				<?php esc_html_e( 'Numbers come from your last refresh, not a live call.', 'specflux-marketing-analytics-chat' ); ?>
 				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-refresh-stats" data-working="<?php echo esc_attr__( 'Refreshing…', 'specflux-marketing-analytics-chat' ); ?>"><?php esc_html_e( 'Refresh numbers', 'specflux-marketing-analytics-chat' ); ?></button>
@@ -103,15 +122,28 @@ $specflux_mac_suggestions = array(
 			</p>
 		<?php endif; ?>
 
-		<?php
-		/**
-		 * Fires after the headline numbers, before the "Ask about your data" card.
-		 *
-		 * Used by the pro add-on to inject additional dashboard cards
-		 * (e.g. Quick Wins, AI Insights summary).
-		 */
-		do_action( 'specflux_mac_dashboard_cards_after_insights' );
-		?>
+			<?php
+			/**
+			 * Fires after the headline numbers, before the "Ask about your data" card.
+			 *
+			 * Used by the pro add-on to inject additional dashboard cards
+			 * (e.g. Quick Wins, AI Insights summary).
+			 */
+			do_action( 'specflux_mac_dashboard_cards_after_insights' );
+			?>
+		<?php else : ?>
+			<?php
+			// The same two hooks, below the tiles, so cards added by other plugins (for example Quick Wins) keep showing.
+			ob_start();
+			do_action( 'specflux_mac_dashboard_cards' );
+			do_action( 'specflux_mac_dashboard_cards_after_insights' );
+			$specflux_mac_plugin_cards = trim( ob_get_clean() );
+			?>
+			<?php if ( '' !== $specflux_mac_plugin_cards ) : ?>
+				<h2 class="smac-section-t"><?php esc_html_e( 'More from your plugins', 'specflux-marketing-analytics-chat' ); ?></h2>
+				<?php echo $specflux_mac_plugin_cards; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup printed by the plugins that hook these actions, each responsible for its own escaping. ?>
+			<?php endif; ?>
+		<?php endif; ?>
 
 		<section class="aui-card" aria-labelledby="smac-ask-title">
 			<div class="aui-card-h"><h2 class="aui-card-t" id="smac-ask-title"><?php esc_html_e( 'Ask about your data', 'specflux-marketing-analytics-chat' ); ?></h2></div>

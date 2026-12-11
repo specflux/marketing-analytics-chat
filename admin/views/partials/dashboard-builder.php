@@ -1,0 +1,136 @@
+<?php
+/**
+ * Dashboard builder: switcher, controls, tile grid and dialogs
+ *
+ * Expects $specflux_mac_ctx (Dashboard_Page::context()) from admin/views/dashboard.php.
+ * The tiles themselves are drawn in the browser (admin/js/dashboard-builder.js) from the
+ * cached answers in the page data; nothing here calls an ability.
+ *
+ * @package Specflux_Marketing_Analytics
+ */
+
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Specflux_Marketing_Analytics\Admin\Ui_Kit;
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Page;
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Range;
+
+$specflux_mac_saved     = ! $specflux_mac_ctx['classic'];
+$specflux_mac_range     = $specflux_mac_ctx['layout']['range'];
+$specflux_mac_is_custom = 'custom' === $specflux_mac_range['preset'];
+$specflux_mac_compare   = ! empty( $specflux_mac_ctx['layout']['compare'] );
+$specflux_mac_empty     = $specflux_mac_saved && empty( $specflux_mac_ctx['layout']['tiles'] );
+?>
+<section class="aui-card smac-bar" id="smac-builder" aria-label="<?php echo esc_attr__( 'Dashboards', 'specflux-marketing-analytics-chat' ); ?>" data-empty="<?php echo $specflux_mac_empty ? '1' : '0'; ?>">
+	<div class="smac-bar-row">
+		<label class="aui-sr" for="smac-switcher"><?php esc_html_e( 'Dashboard', 'specflux-marketing-analytics-chat' ); ?></label>
+		<select id="smac-switcher" class="aui-select smac-switcher">
+			<option value="<?php echo esc_attr( Dashboard_Page::CLASSIC ); ?>"<?php selected( $specflux_mac_ctx['classic'] ); ?>><?php esc_html_e( 'Classic overview', 'specflux-marketing-analytics-chat' ); ?></option>
+			<?php foreach ( $specflux_mac_ctx['dashboards'] as $specflux_mac_dash ) : ?>
+				<option value="<?php echo esc_attr( $specflux_mac_dash['id'] ); ?>"<?php selected( $specflux_mac_ctx['active'], $specflux_mac_dash['id'] ); ?>><?php echo esc_html( $specflux_mac_dash['title'] ); ?></option>
+			<?php endforeach; ?>
+		</select>
+
+		<?php if ( $specflux_mac_saved ) : ?>
+			<div class="smac-bar-actions">
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-rename"><?php echo Ui_Kit::icon( 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Rename', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-duplicate"><?php echo Ui_Kit::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Duplicate', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-delete" data-aui-open="smac-delete-dialog"><?php echo Ui_Kit::icon( 'x' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Delete', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--secondary aui-btn--sm" id="smac-new"><?php esc_html_e( 'New dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
+			</div>
+			<button type="button" class="aui-btn aui-btn--primary aui-end smac-add" id="smac-add" data-aui-open="smac-picker"><?php esc_html_e( 'Add tile', 'specflux-marketing-analytics-chat' ); ?></button>
+		<?php else : ?>
+			<button type="button" class="aui-btn aui-btn--primary aui-end" id="smac-new"><?php esc_html_e( 'Create a dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
+		<?php endif; ?>
+	</div>
+
+	<?php if ( $specflux_mac_saved ) : ?>
+		<div class="smac-bar-row smac-bar-row--controls">
+			<label class="aui-sr" for="smac-range"><?php esc_html_e( 'Date range', 'specflux-marketing-analytics-chat' ); ?></label>
+			<select id="smac-range" class="aui-select smac-range">
+				<?php foreach ( Dashboard_Range::labels() as $specflux_mac_preset => $specflux_mac_preset_label ) : ?>
+					<option value="<?php echo esc_attr( $specflux_mac_preset ); ?>"<?php selected( $specflux_mac_range['preset'], $specflux_mac_preset ); ?>><?php echo esc_html( $specflux_mac_preset_label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<span class="smac-custom-range" id="smac-custom-range"<?php echo $specflux_mac_is_custom ? '' : ' hidden'; ?>>
+				<label class="aui-sr" for="smac-range-start"><?php esc_html_e( 'From', 'specflux-marketing-analytics-chat' ); ?></label>
+				<input type="date" class="aui-input smac-date" id="smac-range-start" value="<?php echo esc_attr( $specflux_mac_is_custom ? $specflux_mac_range['start'] : '' ); ?>">
+				<label class="aui-sr" for="smac-range-end"><?php esc_html_e( 'To', 'specflux-marketing-analytics-chat' ); ?></label>
+				<input type="date" class="aui-input smac-date" id="smac-range-end" value="<?php echo esc_attr( $specflux_mac_is_custom ? $specflux_mac_range['end'] : '' ); ?>">
+			</span>
+			<button type="button" class="aui-switch" id="smac-compare" aria-pressed="<?php echo $specflux_mac_compare ? 'true' : 'false'; ?>" data-aui-ui>
+				<span class="aui-switch-track"></span><?php esc_html_e( 'Compare to previous period', 'specflux-marketing-analytics-chat' ); ?>
+			</button>
+			<span class="smac-bar-end">
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-refresh-all"><?php echo Ui_Kit::icon( 'undo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Refresh all', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--secondary aui-btn--sm" id="smac-edit" aria-pressed="false"><?php echo Ui_Kit::icon( 'grid' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><span id="smac-edit-label"><?php esc_html_e( 'Edit layout', 'specflux-marketing-analytics-chat' ); ?></span></button>
+			</span>
+		</div>
+	<?php endif; ?>
+	<p class="aui-sr" role="status" aria-live="polite" id="smac-builder-status"></p>
+</section>
+
+<div class="aui-notice aui-notice--error smac-notice" id="smac-builder-error" role="alert" hidden>
+	<?php echo Ui_Kit::icon( 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?>
+	<span id="smac-builder-error-text"></span>
+</div>
+
+<?php if ( $specflux_mac_saved ) : ?>
+	<div class="smac-tiles" id="smac-tiles" role="list" aria-label="<?php echo esc_attr( $specflux_mac_ctx['title'] ); ?>"></div>
+
+	<div class="aui-empty aui-empty--dashed smac-blank" id="smac-blank"<?php echo $specflux_mac_empty ? '' : ' hidden'; ?>>
+		<span class="aui-tile"><?php echo Ui_Kit::icon( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></span>
+		<h2 class="aui-card-t"><?php esc_html_e( 'This dashboard is empty', 'specflux-marketing-analytics-chat' ); ?></h2>
+		<p><?php esc_html_e( 'Pick the numbers you want to watch: traffic, sales, search queries, form entries. Each one becomes a tile.', 'specflux-marketing-analytics-chat' ); ?></p>
+		<button type="button" class="aui-btn aui-btn--primary" data-aui-open="smac-picker"><?php esc_html_e( 'Add your first tile', 'specflux-marketing-analytics-chat' ); ?></button>
+	</div>
+<?php endif; ?>
+
+<?php // Name dialog: used to create and to rename. ?>
+<div class="aui-backdrop" id="smac-name-dialog" hidden>
+	<form class="aui-dialog" role="dialog" aria-modal="true" aria-labelledby="smac-name-title" id="smac-name-form">
+		<h2 id="smac-name-title"><?php esc_html_e( 'Name this dashboard', 'specflux-marketing-analytics-chat' ); ?></h2>
+		<div class="aui-field smac-name-field">
+			<label class="aui-label" for="smac-name-input"><?php esc_html_e( 'Name', 'specflux-marketing-analytics-chat' ); ?></label>
+			<input type="text" class="aui-input" id="smac-name-input" maxlength="80" autocomplete="off" required>
+		</div>
+		<div class="aui-dialog-f">
+			<button type="button" class="aui-btn aui-btn--secondary" data-aui-close><?php esc_html_e( 'Cancel', 'specflux-marketing-analytics-chat' ); ?></button>
+			<button type="submit" class="aui-btn aui-btn--primary" id="smac-name-save"><?php esc_html_e( 'Save', 'specflux-marketing-analytics-chat' ); ?></button>
+		</div>
+	</form>
+</div>
+
+<?php // Delete confirmation. ?>
+<div class="aui-backdrop" id="smac-delete-dialog" hidden>
+	<div class="aui-dialog" role="dialog" aria-modal="true" aria-labelledby="smac-delete-title">
+		<h2 id="smac-delete-title"><?php esc_html_e( 'Delete this dashboard?', 'specflux-marketing-analytics-chat' ); ?></h2>
+		<p><?php esc_html_e( 'The dashboard and its tile layout are removed for good. Your data and connections are not touched.', 'specflux-marketing-analytics-chat' ); ?></p>
+		<div class="aui-dialog-f">
+			<button type="button" class="aui-btn aui-btn--secondary" data-aui-close><?php esc_html_e( 'Keep it', 'specflux-marketing-analytics-chat' ); ?></button>
+			<button type="button" class="aui-btn aui-btn--danger" id="smac-delete-confirm"><?php esc_html_e( 'Delete dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
+		</div>
+	</div>
+</div>
+
+<?php if ( $specflux_mac_saved ) : ?>
+	<?php // Add tile picker: filled in by the browser from the registered sources. ?>
+	<div class="aui-backdrop" id="smac-picker" hidden>
+		<div class="aui-dialog smac-picker" role="dialog" aria-modal="true" aria-labelledby="smac-picker-title">
+			<div class="smac-picker-h">
+				<h2 id="smac-picker-title"><?php esc_html_e( 'Add a tile', 'specflux-marketing-analytics-chat' ); ?></h2>
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--icon aui-btn--sm" data-aui-close aria-label="<?php echo esc_attr__( 'Close', 'specflux-marketing-analytics-chat' ); ?>"><?php echo Ui_Kit::icon( 'x' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></button>
+			</div>
+			<label class="aui-sr" for="smac-picker-search"><?php esc_html_e( 'Search tiles', 'specflux-marketing-analytics-chat' ); ?></label>
+			<input type="search" class="aui-input" id="smac-picker-search" placeholder="<?php echo esc_attr__( 'Search tiles, for example sessions or revenue', 'specflux-marketing-analytics-chat' ); ?>" autocomplete="off">
+			<div class="smac-picker-list" id="smac-picker-list" tabindex="-1"></div>
+			<p class="aui-muted smac-picker-live" id="smac-picker-live" role="status" aria-live="polite"></p>
+			<div class="aui-dialog-f">
+				<button type="button" class="aui-btn aui-btn--primary" data-aui-close><?php esc_html_e( 'Done', 'specflux-marketing-analytics-chat' ); ?></button>
+			</div>
+		</div>
+	</div>
+<?php endif; ?>

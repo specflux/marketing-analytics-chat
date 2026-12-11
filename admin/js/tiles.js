@@ -14,7 +14,7 @@
  *   sparkline( values, options ) -> SVGElement | null
  *   summary( payload ) -> string                (the aria-label text)
  *   format.number / format.value / format.delta / format.date
- * options: { onRetry: function, connectUrl: string, showTable: bool }
+ * options: { onRetry: function, connectUrl: string, showTable: bool, toggleSlot: Element (where the Show as table button goes; default: below the chart) }
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -331,6 +331,31 @@
 		return svgEl( 'svg', { 'class': 'smac-chart', width: width, height: height, viewBox: '0 0 ' + width + ' ' + height, role: 'img', 'aria-label': label, focusable: 'false' } );
 	}
 
+	/**
+	 * Round axis bounds to a "nice" step (1, 2, 2.5, 5 times a power of ten).
+	 *
+	 * @param {number} lo        Lowest value.
+	 * @param {number} hi        Highest value.
+	 * @param {number} intervals Number of gaps between gridlines.
+	 * @return {{lo: number, hi: number, ticks: number[]}}
+	 */
+	function niceScale( lo, hi, intervals ) {
+		var raw = ( hi - lo ) / intervals;
+		var pow = Math.pow( 10, Math.floor( Math.log( raw ) / Math.LN10 ) );
+		var step = pow;
+		[ 1, 2, 2.5, 5, 10 ].some( function( m ) {
+			step = m * pow;
+			return step >= raw;
+		} );
+		var niceLo = Math.floor( lo / step ) * step;
+		var niceHi = Math.ceil( hi / step ) * step;
+		var ticks = [];
+		for ( var v = niceLo; v <= niceHi + step / 2; v += step ) {
+			ticks.push( Math.round( v / step * 1000 ) / 1000 * step );
+		}
+		return { lo: niceLo, hi: niceHi, ticks: ticks };
+	}
+
 	function drawTrend( payload, width ) {
 		var unit = payload.unit || '';
 		var height = 168;
@@ -346,7 +371,9 @@
 		var max = Math.max.apply( null, all );
 		var min = Math.min.apply( null, all );
 		var lo = ( min >= 0 && min <= max * 0.6 ) ? 0 : min - ( max - min ) * 0.1;
-		var hi = max === lo ? lo + 1 : max + ( max - lo ) * 0.05;
+		var scale = niceScale( lo, max === lo ? lo + 1 : max, 2 );
+		lo = scale.lo;
+		var hi = scale.hi;
 		var plotW = Math.max( 40, width - left - right );
 		var plotH = height - top - bottom;
 		var svg = baseSvg( width, height, summary( payload ) );
@@ -358,12 +385,10 @@
 			return top + plotH - ( ( v - lo ) / ( hi - lo ) ) * plotH;
 		}
 
-		[ lo, ( lo + hi ) / 2, hi ].forEach( function( tick, i ) {
+		scale.ticks.forEach( function( tick, i ) {
 			var ty = y( tick );
 			svg.appendChild( svgEl( 'line', { 'class': 'smac-grid', x1: left, x2: width - right, y1: ty, y2: ty } ) );
-			if ( i < 3 ) {
-				svg.appendChild( svgEl( 'text', { 'class': 'smac-axis', x: left - 6, y: ty + 4, 'text-anchor': 'end' }, formatValue( tick, unit, true ) ) );
-			}
+			svg.appendChild( svgEl( 'text', { 'class': 'smac-axis', x: left - 6, y: ty + 4, 'text-anchor': 'end' }, formatValue( tick, unit, true ) ) );
 		} );
 
 		var count = series.length;
@@ -646,6 +671,10 @@
 			container.removeChild( container.firstChild );
 		}
 		container.removeAttribute( 'aria-busy' );
+		if ( container.__smacToggle && container.__smacToggle.parentNode ) {
+			container.__smacToggle.parentNode.removeChild( container.__smacToggle );
+		}
+		container.__smacToggle = null;
 	}
 
 	/**
@@ -736,7 +765,7 @@
 			tableView.appendChild( buildTable( tableData.columns, tableData.rows, tableData.unit, t( 'chartTable' ) ) );
 			var viewId = 'smac-tv-' + Math.random().toString( 36 ).slice( 2, 9 );
 			tableView.id = viewId;
-			var toggle = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--sm smac-toggle', 'aria-controls': viewId, 'aria-expanded': 'false' }, t( 'showTable' ) );
+			var toggle = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--sm smac-toggle', 'aria-controls': viewId, 'aria-expanded': 'false', 'data-aui-manual': '' }, t( 'showTable' ) );
 			var setTable = function( on ) {
 				tableView.hidden = ! on;
 				body.hidden = on;
@@ -751,7 +780,12 @@
 				setTable( tableView.hidden );
 			} );
 			container.appendChild( tableView );
-			container.appendChild( toggle );
+			if ( options.toggleSlot ) {
+				options.toggleSlot.appendChild( toggle );
+				container.__smacToggle = toggle;
+			} else {
+				container.appendChild( toggle );
+			}
 			if ( options.showTable ) {
 				setTable( true );
 			}
