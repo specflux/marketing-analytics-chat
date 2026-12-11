@@ -131,3 +131,8 @@
 .aui .smac-step ol { list-style: decimal; }
 .aui .smac-step ul { list-style: disc; }
 .aui .wizard-complete-section ol, .aui .step-help ol { list-style: decimal; }
+
+/* Free vs Pro card on the Connections screen. */
+.aui .smac-pro-compare-list { margin: 0; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 20px; color: var(--aui-text-2); }
+.aui .smac-pro-compare-list li { margin: 0 0 4px; }
+.aui .smac-pro-compare-list li:last-child { margin-bottom: 0; }

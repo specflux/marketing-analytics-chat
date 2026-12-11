@@ -64,6 +64,29 @@ Connecting Google Analytics 4 and Search Console takes one click: sign in with G
 
 Prefer to use an external AI client (Claude Desktop, ChatGPT, Cursor)? Install the optional MCP Adapter plugin (see Requirements) to expose these tools over the Model Context Protocol.
 
+= Free and Pro =
+
+Everything described above is free, with no trial period, usage limit or locked screen. A separate add-on, Specflux Marketing Analytics Chat Pro, connects more tools. It is a second plugin that you install next to this one. This plugin works fully without it.
+
+**Free (this plugin)**
+
+* Google Analytics 4, Search Console, Microsoft Clarity, Matomo, Bing Webmaster Tools and PageSpeed Insights
+* Your SEO plugin, form entries, WooCommerce, Easy Digital Downloads, GiveWP and Jetpack Stats data
+* Built-in AI chat, MCP abilities for other AI assistants, dashboard widget, weekly email summary and per-post stats
+
+**Specflux Marketing Analytics Chat Pro adds**
+
+* Google Ads, Microsoft Advertising and Meta Ads performance, with return on ad spend
+* Facebook and Instagram insights
+* DataForSEO keyword, backlink, ranking and competitor data
+* Email platforms (Mailchimp, Klaviyo, Brevo, MailerLite, ActiveCampaign), Stripe, AffiliateWP, subscription revenue, and call tracking (CallRail, WhatConverts)
+* WooCommerce revenue by landing page and keyword
+* Traffic and revenue forecasts, alerts for unusual changes, AI insight cards and SEO quick wins on the dashboard, with extra sections in the weekly email
+* Export to Google Sheets
+* On the Agency plan: Slack and WhatsApp alerts, white-label reports and shareable report links
+
+Plans and prices are on https://specflux.com/pro/pricing/. The Connections screen in this plugin shows one short card about the add-on, and hides it when the add-on is licensed.
+
 = Requirements =
 
 * WordPress 7.0 or higher (includes Abilities API and AI Client in core)
@@ -307,6 +330,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 
 = 0.6.0 =
 * Added: Dashboard tile contract for the coming dashboard builder. Every data source the plugin reads (Google Analytics 4, Search Console, Clarity, Bing, Matomo, PageSpeed Insights, WooCommerce, Easy Digital Downloads, GiveWP, form entries, site analytics plugins, content and SEO) can now be turned into a figure, trend, table, bar or funnel with clear "Not connected", "No data for this period", "Not tracked" and error states instead of zeros. Other plugins can add their own sources with the `specflux_mac_tile_sources` filter. Nothing changes on screen yet
+* Added: A short "what Pro adds" card at the bottom of the Connections screen, and a Free and Pro section in this readme. The card is information only, appears nowhere else, locks nothing, and is hidden when Specflux Marketing Analytics Chat Pro is licensed or when the `specflux_mac_show_pro_promos` filter returns false
 * Added: A `specflux_mac_widget_headline_rows` filter lets add-ons put extra rows in the Dashboard widget's "This week" stats, in the page and in the refresh. Malformed rows are ignored
 * Added: First-party visit source capture. An anonymous cookie records how a visitor arrived and saves it with new Easy Digital Downloads orders, GiveWP donations and form entries (Ninja Forms, Formidable, Contact Form 7 with Flamingo, Fluent Forms, Gravity Forms, WPForms Pro). Respects the WP Consent API; can be turned off under Settings > Advanced
 * Added: Ninja Forms support in Form entries. Leads are counted per form and day, and pages, sources and channels appear for submissions the attribution tracker recorded. Names, emails and messages are never read. Formidable Forms entries now also show a channel per source.
