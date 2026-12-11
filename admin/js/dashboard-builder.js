@@ -232,7 +232,10 @@
 		$tile.append( el( 'div', { 'class': 'smac-tile-b' } ) );
 		$tile.append( buildEditBar( tile ) );
 		var foot = el( 'div', { 'class': 'smac-tile-f aui-muted' } );
-		foot.appendChild( el( 'span', { 'class': 'smac-updated' } ) );
+		var when = el( 'span', { 'class': 'smac-when' } );
+		when.appendChild( el( 'span', { 'class': 'smac-foot-range' } ) );
+		when.appendChild( el( 'span', { 'class': 'smac-updated' } ) );
+		foot.appendChild( when );
 		foot.appendChild( el( 'span', { 'class': 'smac-tile-tools' } ) );
 		$tile.append( foot );
 
@@ -371,6 +374,8 @@
 			meta = false === view.rangeApplied ? str( 'ownPeriod' ) : ( view.rangeLabel || '' );
 		}
 		$el.find( '.smac-tile-meta' ).text( meta );
+		// Tiles too narrow for the label in their header show it on the footer line instead (CSS decides which).
+		$el.find( '.smac-foot-range' ).text( meta && view.payload && 'not_connected' !== view.payload.state ? meta + ' · ' : '' );
 		$el.toggleClass( 'is-loading', view.loading );
 		updateFooter( id );
 	}
