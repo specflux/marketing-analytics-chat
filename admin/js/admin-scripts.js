@@ -497,6 +497,116 @@
 	}
 
 	/**
+	 * Google Business Profile account and location picker
+	 */
+	function initGBPSelector() {
+		var $load = $('#load-gbp');
+		if (!$load.length) {
+			return;
+		}
+
+		var $loading = $('#gbp-loading');
+		var $error = $('#gbp-error');
+		var $accountField = $('#gbp-account-field');
+		var $account = $('#gbp_account');
+		var $list = $('#gbp-locations');
+		var $save = $('#save-gbp');
+
+		function showError(message) {
+			$error.find('p').text(message || t('loadSitesFailed', 'Failed to load. Please try again.'));
+			$error.show();
+		}
+
+		function request(account) {
+			$loading.show();
+			$error.hide();
+			$load.prop('disabled', true);
+
+			$.post(specfluxMacAdmin.ajaxUrl, {
+				action: 'specflux_mac_list_gbp',
+				account: account || '',
+				nonce: specfluxMacAdmin.nonce
+			}).done(function(response) {
+				if (!response.success) {
+					showError(response.data && response.data.message);
+					return;
+				}
+
+				var data = response.data;
+				$account.empty();
+				$.each(data.accounts, function(i, acc) {
+					$account.append($('<option></option>').val(acc.name).text(acc.account_name).prop('selected', acc.name === data.account));
+				});
+				$accountField.toggle(data.accounts.length > 1);
+
+				$list.empty();
+				$.each(data.locations, function(i, loc) {
+					var $input = $('<input type="checkbox" name="gbp_location[]">').val(loc.name).prop('checked', $.inArray(loc.name, data.selected) !== -1);
+					$list.append($('<label class="smac-check"></label>').append($input).append($('<span></span>').text(loc.title)));
+				});
+
+				if (!data.locations.length) {
+					showError(t('gbpNoLocations', 'This account has no locations. Pick another account, or sign in with the Google user that manages your Business Profile.'));
+					$list.hide();
+					$save.hide();
+				} else {
+					$list.show();
+					$save.show();
+				}
+			}).fail(function() {
+				showError();
+			}).always(function() {
+				$loading.hide();
+				$load.prop('disabled', false);
+			});
+		}
+
+		$load.on('click', function(e) {
+			e.preventDefault();
+			request($account.val());
+		});
+
+		$account.on('change', function() {
+			request($account.val());
+		});
+
+		$save.on('click', function(e) {
+			e.preventDefault();
+
+			var chosen = $list.find('input:checked').map(function() { return this.value; }).get();
+			if (!chosen.length) {
+				showNotice('error', t('gbpChoose', 'Choose at least one location.'));
+				return;
+			}
+
+			var originalText = $save.text();
+			$save.text(t('saving', 'Saving...')).prop('disabled', true);
+
+			$.post(specfluxMacAdmin.ajaxUrl, {
+				action: 'specflux_mac_save_gbp_locations',
+				account: $account.val(),
+				locations: chosen,
+				nonce: specfluxMacAdmin.nonce
+			}).done(function(response) {
+				if (response.success) {
+					showNotice('success', response.data.message);
+					setTimeout(function() { location.reload(); }, 1000);
+				} else {
+					showNotice('error', response.data.message || t('saveFailedShort', 'Failed to save'));
+				}
+			}).fail(function() {
+				showNotice('error', t('saveFailed', 'Failed to save. Please try again.'));
+			}).always(function() {
+				$save.text(originalText).prop('disabled', false);
+			});
+		});
+
+		if ($load.data('auto')) {
+			$load.trigger('click');
+		}
+	}
+
+	/**
 	 * Validate Google OAuth credential format on blur
 	 */
 	function initCredentialValidation() {
@@ -650,6 +760,7 @@
 		initClearCaches();
 		initGA4PropertySelector();
 		initGSCSiteSelector();
+		initGBPSelector();
 		initCredentialValidation();
 		initGoogleConnect();
 		initReviewNotice();

@@ -63,6 +63,16 @@ class OAuth_Handler {
 	);
 
 	/**
+	 * OAuth scope for Google Business Profile
+	 *
+	 * Requested only through the site's own Google Cloud OAuth client, never the
+	 * hosted client: adding it there would change the verified consent screen.
+	 */
+	const SCOPES_GBP = array(
+		'https://www.googleapis.com/auth/business.manage',
+	);
+
+	/**
 	 * Credential Manager instance
 	 *
 	 * @var Credential_Manager
@@ -138,7 +148,15 @@ class OAuth_Handler {
 			return null;
 		}
 
+		$definition = Platform_Registry::get( $service );
+
 		if ( $this->uses_hosted_auth() ) {
+			// A platform the hosted client does not cover never reaches the hosted service.
+			if ( empty( $definition['hosted'] ) ) {
+				$this->last_error = $this->own_client_required_message( $definition );
+				return null;
+			}
+
 			return $this->get_hosted_auth_url( $service );
 		}
 
@@ -146,6 +164,11 @@ class OAuth_Handler {
 
 		if ( null === $client ) {
 			return null;
+		}
+
+		// Add the scope to what the site's own client already granted, rather than replacing it.
+		if ( ! empty( $definition['incremental'] ) ) {
+			$client->setIncludeGrantedScopes( true );
 		}
 
 		// Generate and store state parameter for CSRF protection.
@@ -330,6 +353,20 @@ class OAuth_Handler {
 	}
 
 	/**
+	 * Why a platform cannot use the hosted Google client
+	 *
+	 * @param array|null $definition Platform definition.
+	 * @return string Message.
+	 */
+	private function own_client_required_message( $definition ) {
+		return sprintf(
+			/* translators: %s: platform name, for example Google Business Profile. */
+			__( '%s needs your own Google Cloud OAuth client for now. Add one under Settings > Google API (Advanced), then connect again.', 'specflux-marketing-analytics-chat' ),
+			is_array( $definition ) && ! empty( $definition['label'] ) ? $definition['label'] : __( 'This service', 'specflux-marketing-analytics-chat' )
+		);
+	}
+
+	/**
 	 * Handle the redirect back from the hosted proxy
 	 *
 	 * @param string $handoff Single-use handoff code issued by the proxy.
@@ -355,6 +392,14 @@ class OAuth_Handler {
 			return array(
 				'success' => false,
 				'message' => __( 'Invalid service identifier.', 'specflux-marketing-analytics-chat' ),
+			);
+		}
+
+		$definition = Platform_Registry::get( $service );
+		if ( empty( $definition['hosted'] ) ) {
+			return array(
+				'success' => false,
+				'message' => $this->own_client_required_message( $definition ),
 			);
 		}
 

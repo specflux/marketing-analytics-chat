@@ -14,6 +14,7 @@
 
 namespace Specflux_Marketing_Analytics\Dashboard;
 
+use Specflux_Marketing_Analytics\API_Clients\GBP_Client;
 use Specflux_Marketing_Analytics\Commerce\Edd_Sales_Reader;
 
 // Exit if accessed directly.
@@ -41,6 +42,7 @@ class Core_Tile_Sources {
 			self::clarity(),
 			self::cross_platform(),
 			self::bing(),
+			self::gbp(),
 			self::matomo(),
 			self::pagespeed(),
 			self::content(),
@@ -816,6 +818,205 @@ class Core_Tile_Sources {
 						},
 						'note'  => static function () {
 							return __( 'Bing reports crawl figures per day; the headline number is the latest day.', 'specflux-marketing-analytics-chat' );
+						},
+					)
+				),
+				array( 'available' => $available )
+			);
+		}
+
+		return $sources;
+	}
+
+	// -------------------------------------------------------------------------
+	// Google Business Profile (Beta). From code and Google's documented response shapes, not observed.
+	// -------------------------------------------------------------------------
+
+	/**
+	 * Google Business Profile sources.
+	 *
+	 * Available once signed in and at least one location is chosen. The performance
+	 * ability is asked without its own previous period (include_previous false)
+	 * because the tile service reruns it for the comparison.
+	 *
+	 * @return array
+	 */
+	private static function gbp() {
+		$available = static function () {
+			return Tile_Source_Registry::platform_connected( 'gbp' ) && GBP_Client::has_locations();
+		};
+		$sources   = array();
+		$no_data   = static function ( $data ) {
+			// An empty result, or one the ability marked as having nothing for the period, is "no data", never a zero.
+			return ( empty( $data ) || ! empty( $data['no_data'] ) ) ? Tile_Payload::state( Tile_Payload::STATE_NO_DATA, (string) ( $data['message'] ?? '' ) ) : null;
+		};
+		$note      = static function () {
+			return __( 'Google publishes Business Profile figures a few days late, so the latest days can look low.', 'specflux-marketing-analytics-chat' );
+		};
+
+		foreach ( array(
+			array( 'gbp_impressions', __( 'Business Profile views', 'specflux-marketing-analytics-chat' ), 'impressions' ),
+			array( 'gbp_website_clicks', __( 'Business Profile website clicks', 'specflux-marketing-analytics-chat' ), 'website_clicks' ),
+			array( 'gbp_call_clicks', __( 'Business Profile calls', 'specflux-marketing-analytics-chat' ), 'call_clicks' ),
+			array( 'gbp_direction_requests', __( 'Business Profile direction requests', 'specflux-marketing-analytics-chat' ), 'direction_requests' ),
+		) as $m ) {
+			list( $id, $label, $field ) = $m;
+
+			$sources[] = self::entry(
+				$id,
+				$label,
+				'gbp',
+				'get-gbp-performance',
+				array( Tile_Payload::SHAPE_KPI, Tile_Payload::SHAPE_TREND ),
+				Tile_Normalizers::make(
+					array(
+						'gate'  => $no_data,
+						'date'  => 'date',
+						'value' => 'value',
+						'note'  => $note,
+						'kpi'   => static function ( $data ) use ( $field ) {
+							return array( 'value' => Tile_Normalizers::num( $data['totals'][ $field ] ?? null ) );
+						},
+						'rows'  => static function ( $data ) use ( $field ) {
+							$rows = array();
+							foreach ( self::list_at( $data, 'rows' ) as $row ) {
+								$rows[] = array(
+									'date'  => $row['date'] ?? '',
+									'value' => Tile_Normalizers::num( $row[ $field ] ?? null ),
+								);
+							}
+
+							return $rows;
+						},
+					)
+				),
+				array(
+					'default_args' => array( 'include_previous' => false ),
+					'available'    => $available,
+					'compare'      => 'rerun',
+				)
+			);
+		}
+
+		$sources[] = self::entry(
+			'gbp_views_by_surface',
+			__( 'Business Profile views by Search and Maps', 'specflux-marketing-analytics-chat' ),
+			'gbp',
+			'get-gbp-performance',
+			array( Tile_Payload::SHAPE_BAR, Tile_Payload::SHAPE_TABLE ),
+			Tile_Normalizers::make(
+				array(
+					'gate'    => $no_data,
+					'label'   => 'surface',
+					'value'   => 'views',
+					'note'    => $note,
+					'columns' => array(
+						self::col( 'surface', __( 'Where', 'specflux-marketing-analytics-chat' ) ),
+						self::col( 'views', __( 'Views', 'specflux-marketing-analytics-chat' ), 'number' ),
+					),
+					'rows'    => static function ( $data ) {
+						$labels = array(
+							'search_mobile'  => __( 'Search on mobile', 'specflux-marketing-analytics-chat' ),
+							'search_desktop' => __( 'Search on desktop', 'specflux-marketing-analytics-chat' ),
+							'maps_mobile'    => __( 'Maps on mobile', 'specflux-marketing-analytics-chat' ),
+							'maps_desktop'   => __( 'Maps on desktop', 'specflux-marketing-analytics-chat' ),
+						);
+						$rows   = array();
+						foreach ( $labels as $key => $label ) {
+							$rows[] = array(
+								'surface' => $label,
+								'views'   => Tile_Normalizers::num( $data['breakdown'][ $key ] ?? null ),
+							);
+						}
+
+						return $rows;
+					},
+				)
+			),
+			array(
+				'default_args' => array( 'include_previous' => false ),
+				'available'    => $available,
+			)
+		);
+
+		foreach ( array(
+			array( 'gbp_search_keywords', __( 'Google searches that showed your business', 'specflux-marketing-analytics-chat' ) ),
+		) as $l ) {
+			list( $id, $label ) = $l;
+
+			$sources[] = self::entry(
+				$id,
+				$label,
+				'gbp',
+				'get-gbp-search-keywords',
+				array( Tile_Payload::SHAPE_TABLE, Tile_Payload::SHAPE_BAR ),
+				Tile_Normalizers::make(
+					array(
+						'gate'      => $no_data,
+						'label'     => 'keyword',
+						'value'     => 'impressions',
+						'columns'   => array(
+							self::col( 'keyword', __( 'Search', 'specflux-marketing-analytics-chat' ) ),
+							self::col( 'impressions', __( 'People', 'specflux-marketing-analytics-chat' ), 'number' ),
+						),
+						'rows'      => static function ( $data ) {
+							$rows = array();
+							foreach ( self::list_at( $data, 'rows' ) as $row ) {
+								$rows[] = array(
+									'keyword'     => (string) ( $row['keyword'] ?? '' ),
+									'impressions' => Tile_Normalizers::num( $row['impressions'] ?? null ),
+								);
+							}
+
+							return $rows;
+						},
+						'bar_rows'  => static function ( $data ) {
+							// A keyword Google only reports as "fewer than N people" has no figure to draw.
+							$rows = array();
+							foreach ( self::list_at( $data, 'rows' ) as $row ) {
+								if ( isset( $row['impressions'] ) ) {
+									$rows[] = array(
+										'keyword'     => (string) ( $row['keyword'] ?? '' ),
+										'impressions' => Tile_Normalizers::num( $row['impressions'] ),
+									);
+								}
+							}
+
+							return $rows;
+						},
+						'note'      => static function () {
+							return __( 'Monthly figures: people who searched the term. Google hides small counts, so some terms show no number.', 'specflux-marketing-analytics-chat' );
+						},
+					)
+				),
+				array(
+					'default_args' => array( 'limit' => 10 ),
+					'available'    => $available,
+				)
+			);
+		}
+
+		foreach ( array(
+			array( 'gbp_review_count', __( 'Google reviews', 'specflux-marketing-analytics-chat' ), 'total_reviews', '' ),
+			array( 'gbp_average_rating', __( 'Google average rating', 'specflux-marketing-analytics-chat' ), 'average_rating', '/5' ),
+		) as $r ) {
+			list( $id, $label, $field, $unit ) = $r;
+
+			$sources[] = self::entry(
+				$id,
+				$label,
+				'gbp',
+				'get-gbp-review-summary',
+				array( Tile_Payload::SHAPE_KPI ),
+				Tile_Normalizers::make(
+					array(
+						'gate' => $no_data,
+						'unit' => $unit,
+						'kpi'  => static function ( $data ) use ( $field ) {
+							return array( 'value' => Tile_Normalizers::num( $data[ $field ] ?? null ) );
+						},
+						'note' => static function () {
+							return __( 'Current totals, not a period. Counts only; reviewer names are never read.', 'specflux-marketing-analytics-chat' );
 						},
 					)
 				),

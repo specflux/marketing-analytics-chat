@@ -548,10 +548,11 @@ if ( isset( $_POST['save_email_settings'] ) && current_user_can( 'manage_options
 										<li><strong><?php esc_html_e( 'User Support Email:', 'specflux-marketing-analytics-chat' ); ?></strong> <?php esc_html_e( 'Your email address', 'specflux-marketing-analytics-chat' ); ?></li>
 										<li><strong><?php esc_html_e( 'Developer Contact:', 'specflux-marketing-analytics-chat' ); ?></strong> <?php esc_html_e( 'Your email address', 'specflux-marketing-analytics-chat' ); ?></li>
 										<li><?php esc_html_e( 'Click "Save and Continue"', 'specflux-marketing-analytics-chat' ); ?></li>
-										<li><strong><?php esc_html_e( 'Scopes:', 'specflux-marketing-analytics-chat' ); ?></strong> <?php esc_html_e( 'Add these two scopes:', 'specflux-marketing-analytics-chat' ); ?>
+										<li><strong><?php esc_html_e( 'Scopes:', 'specflux-marketing-analytics-chat' ); ?></strong> <?php esc_html_e( 'Add these scopes:', 'specflux-marketing-analytics-chat' ); ?>
 											<ul>
 												<li><span class="smac-code-copy"><code id="smac-copy-scope-ga">https://www.googleapis.com/auth/analytics.readonly</code><?php Form_Ui::copy_button( 'smac-copy-scope-ga' ); ?></span></li>
 												<li><span class="smac-code-copy"><code id="smac-copy-scope-gsc">https://www.googleapis.com/auth/webmasters.readonly</code><?php Form_Ui::copy_button( 'smac-copy-scope-gsc' ); ?></span></li>
+												<li><span class="smac-code-copy"><code id="smac-copy-scope-gbp">https://www.googleapis.com/auth/business.manage</code><?php Form_Ui::copy_button( 'smac-copy-scope-gbp' ); ?></span> <?php esc_html_e( 'Optional: only for Google Business Profile (Beta), which Google must approve for your project first.', 'specflux-marketing-analytics-chat' ); ?></li>
 											</ul>
 										</li>
 										<li><strong><?php esc_html_e( 'Test Users:', 'specflux-marketing-analytics-chat' ); ?></strong> <?php esc_html_e( 'Add your Google account email', 'specflux-marketing-analytics-chat' ); ?></li>

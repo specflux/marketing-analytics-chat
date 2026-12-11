@@ -29,6 +29,7 @@ class Abilities_Catalog {
 			'ga4'            => __( 'Google Analytics', 'specflux-marketing-analytics-chat' ),
 			'gsc'            => __( 'Search Console', 'specflux-marketing-analytics-chat' ),
 			'bing'           => __( 'Bing', 'specflux-marketing-analytics-chat' ),
+			'gbp'            => __( 'Business Profile (Beta)', 'specflux-marketing-analytics-chat' ),
 			'matomo'         => __( 'Matomo', 'specflux-marketing-analytics-chat' ),
 			'clarity'        => __( 'Clarity', 'specflux-marketing-analytics-chat' ),
 			'pagespeed'      => __( 'PageSpeed', 'specflux-marketing-analytics-chat' ),
@@ -52,6 +53,7 @@ class Abilities_Catalog {
 			'ga4'            => 'chart',
 			'gsc'            => 'magnifying-glass',
 			'bing'           => 'magnifying-glass',
+			'gbp'            => 'storefront',
 			'matomo'         => 'chart',
 			'clarity'        => 'user',
 			'pagespeed'      => 'clock',
@@ -272,6 +274,29 @@ class Abilities_Catalog {
 				'slug'        => 'marketing-analytics/get-bing-crawl-stats',
 				'description' => __( 'Bing crawl errors, indexed pages, and HTTP status counts.', 'specflux-marketing-analytics-chat' ),
 				'category'    => 'bing',
+				'tier'        => 'free',
+			),
+
+			// Google Business Profile abilities (Beta).
+			array(
+				'name'        => __( 'Get Google Business Profile Performance', 'specflux-marketing-analytics-chat' ),
+				'slug'        => 'marketing-analytics/get-gbp-performance',
+				'description' => __( 'Beta. Views on Google Search and Maps, website clicks, calls and direction requests, with the change vs the previous period.', 'specflux-marketing-analytics-chat' ),
+				'category'    => 'gbp',
+				'tier'        => 'free',
+			),
+			array(
+				'name'        => __( 'Get Google Business Profile Search Keywords', 'specflux-marketing-analytics-chat' ),
+				'slug'        => 'marketing-analytics/get-gbp-search-keywords',
+				'description' => __( 'Beta. The Google searches that showed your business, by monthly impressions.', 'specflux-marketing-analytics-chat' ),
+				'category'    => 'gbp',
+				'tier'        => 'free',
+			),
+			array(
+				'name'        => __( 'Get Google Business Profile Review Summary', 'specflux-marketing-analytics-chat' ),
+				'slug'        => 'marketing-analytics/get-gbp-review-summary',
+				'description' => __( 'Beta. Number of Google reviews and average rating. Counts only, never reviewer names or text.', 'specflux-marketing-analytics-chat' ),
+				'category'    => 'gbp',
 				'tier'        => 'free',
 			),
 

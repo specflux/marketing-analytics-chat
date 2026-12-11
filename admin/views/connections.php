@@ -35,6 +35,12 @@ $error_message   = '';
 $oauth_handler      = new OAuth_Handler();
 $credential_manager = new Credential_Manager();
 
+// Whether a slug is a Google sign-in platform (Google Analytics 4, Search Console, Business Profile).
+$specflux_mac_is_google_service = static function ( $slug ) {
+	$definition = Platform_Registry::get( $slug );
+	return null !== $definition && 'google_oauth' === $definition['auth'];
+};
+
 // Handle the Google OAuth redirect back to this page.
 //
 // A WordPress nonce is not applicable to this branch: the request is issued by
@@ -75,7 +81,7 @@ if ( isset( $_GET['oauth_callback'], $_GET['code'], $_GET['state'] ) ) {
 		$active_tab      = $result['service'];
 	} else {
 		$error_message = $result['message'];
-		if ( in_array( $service, array( 'ga4', 'gsc' ), true ) ) {
+		if ( $specflux_mac_is_google_service( $service ) ) {
 			$active_tab = $service;
 		}
 	}
@@ -85,7 +91,7 @@ if ( isset( $_GET['oauth_callback'], $_GET['code'], $_GET['state'] ) ) {
 	$error_message = $oauth_handler->describe_hosted_error( sanitize_key( wp_unslash( $_GET['smac_oauth_error'] ) ) );
 	$service       = isset( $_GET['service'] ) ? sanitize_key( wp_unslash( $_GET['service'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recieved
-	if ( in_array( $service, array( 'ga4', 'gsc' ), true ) ) {
+	if ( $specflux_mac_is_google_service( $service ) ) {
 		$active_tab = $service;
 	}
 }
@@ -96,12 +102,12 @@ if ( isset( $_GET['oauth_callback'], $_GET['code'], $_GET['state'] ) ) {
 if ( isset( $_POST['disconnect_oauth'] ) && check_admin_referer( 'specflux_mac_disconnect_oauth', 'disconnect_oauth_nonce' ) ) {
 	$service = isset( $_POST['service'] ) ? sanitize_text_field( wp_unslash( $_POST['service'] ) ) : '';
 
-	if ( in_array( $service, array( 'ga4', 'gsc' ), true ) ) {
+	if ( $specflux_mac_is_google_service( $service ) ) {
 		if ( $oauth_handler->revoke_access( $service ) ) {
 			$success_message = sprintf(
 				/* translators: %s: service name */
 				__( 'Successfully disconnected from %s.', 'specflux-marketing-analytics-chat' ),
-				'ga4' === $service ? 'Google Analytics 4' : 'Google Search Console'
+				Platform_Registry::get( $service )['label']
 			);
 			$active_tab = $service;
 		} else {

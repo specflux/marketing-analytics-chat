@@ -23,6 +23,7 @@ Connecting Google Analytics 4 and Search Console takes one click: sign in with G
 * **Google Search Console** - Search performance, queries, indexing status
 * **Microsoft Clarity** - Session recordings, heatmaps, user behavior insights
 * **Matomo** - Visits, top pages, traffic sources and goals from your self-hosted Matomo or Matomo Cloud, as an alternative to Google Analytics
+* **Google Business Profile (Beta)** - How people find and contact your business on Google Search and Maps: views by Search or Maps and mobile or desktop, website clicks, calls, direction requests, the searches that showed your business, and your review count and rating. Beta: it needs your own Google Cloud OAuth client and Google's approval for the Business Profile APIs, and has not yet been checked against a live Business Profile (see the FAQ for the steps)
 
 = Bing, Page Speed & Your SEO Plugin =
 
@@ -123,6 +124,30 @@ weekly summary email is prepared (once a week, if enabled), and when the
 Posts or Pages list needs fresh per-post numbers (at most every 12 hours). No post
 content, visitor records, or other personal data from your WordPress site is
 sent.
+
+Terms of service: https://developers.google.com/terms
+Privacy policy: https://policies.google.com/privacy
+
+**Google Business Profile** (provided by Google LLC) (Beta)
+
+What it is used for: reading the performance of your own Business Profile
+(views on Google Search and Maps, website clicks, calls, direction requests, the
+searches that showed your business, and your review count and average rating).
+
+What is sent and when: only after you add your own Google OAuth client under
+Settings > Google API and click "Connect with Google" on the Google Business
+Profile panel. This sign-in never goes through the Specflux Google sign-in
+service. Your authorisation request goes to accounts.google.com and tokens are
+exchanged against oauth2.googleapis.com. Once connected, requests go to
+mybusinessaccountmanagement.googleapis.com (your Business Profile accounts),
+mybusinessbusinessinformation.googleapis.com (the names of your locations),
+businessprofileperformance.googleapis.com (daily metrics and search keywords)
+and mybusiness.googleapis.com (review count and average rating). Each request
+carries your OAuth access token and the location being read, plus a date range
+for metrics. Requests are made when you load or test the connection and when a
+Business Profile ability or dashboard tile is run and the cached result (six
+hours) has expired. Review text and reviewer names are not read or stored; only
+the count and average rating are kept. No data from your WordPress site is sent.
 
 Terms of service: https://developers.google.com/terms
 Privacy policy: https://policies.google.com/privacy
@@ -284,6 +309,18 @@ Yes. Connect your GA4 property from the Connections screen and ask about traffic
 
 No. Click "Connect with Google" on the Connections screen and sign in through Specflux's hosted OAuth service to link Google Analytics 4 and Search Console without creating a Google Cloud project or OAuth client. If you prefer to use your own OAuth client, that option is still available under Settings > Google API.
 
+= How do I connect Google Business Profile (Beta)? =
+
+Google gives the Business Profile APIs only to Google Cloud projects it has approved, so this needs your own Google Cloud OAuth client (the one-click Specflux sign-in does not cover it yet). Do this once:
+
+1. Add your own OAuth client under Settings > Google API, and add the scope `https://www.googleapis.com/auth/business.manage` to its consent screen (add yourself as a test user while the app is in Testing).
+2. Check that your Business Profile is verified and has been active for 60 days or more, and that it has a website.
+3. In Google Cloud Console, copy your project number, then send Google's API access form (https://support.google.com/business/contact/api_default) and choose "Application for Basic API Access". Use an email address that owns or manages the Business Profile. Google replies by email. Your project's Business Profile API quota shows 300 requests a minute once approved (0 means not yet approved).
+4. In APIs & Services > Library, enable My Business Account Management API, My Business Business Information API, Business Profile Performance API and Google My Business API.
+5. On the Connections screen open Google Business Profile, click "Connect with Google", then choose your account and locations.
+
+Figures arrive a few days after the fact, so the default window ends three days ago. Google hides small keyword counts. Reviews are read as a count and average rating only; reviewer names and text are never read.
+
 = Do I need to pay for API access? =
 
 No. The plugin is free, and the Google Analytics, Search Console, and Microsoft Clarity APIs it uses are free. The built-in chat uses whichever AI provider you configure under Settings > Connectors, so any usage costs from that provider apply.
@@ -329,6 +366,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Added: Google Business Profile (Beta). See how people find and contact your business on Google Search and Maps: views by Search or Maps and mobile or desktop, website clicks, calls, direction requests, bookings and message clicks where your profile has them, compared with the previous period, plus the searches that showed your business and your review count and average rating (counts only, never reviewer names or text). Ask the chat, or add tiles to a dashboard. Beta: it signs in through your own Google Cloud OAuth client only, needs Google's approval for the Business Profile APIs on that project, and has not yet been checked against a live Business Profile
 * Added: Dashboard builder. On the Dashboard screen you can create as many dashboards as you like, name, duplicate and delete them, and fill them with as many tiles as you need: figures with a sparkline, trend lines (optionally against the previous period), bar charts, funnels and tables from every connected source. Pick a date range and comparison for the whole dashboard, or override either on a single tile. Add tiles from a picker that shows what is connected and why anything else is missing, drag tiles to reorder them (or use Move up and Move down with the keyboard), and set each tile to small, medium or large.
 * Added: Dashboard templates and a first visit. The first time you open the Dashboard on a site with no dashboards, you get an Overview (traffic from Google Analytics, or from your site analytics plugin if Google Analytics is not connected, plus search clicks, Microsoft Clarity sessions and your latest content) and one dashboard for each source your site has: Store (WooCommerce, Easy Digital Downloads or SureCart), Leads (a forms plugin), Donations (GiveWP) and Content & SEO (Search Console connected). This happens once per site, so deleting them leaves the screen empty. "New dashboard" offers a blank dashboard or any template, including ones for sources you have not connected yet, whose tiles show a Connect button. The old fixed overview is gone; the same numbers are tiles in Overview. Cards other plugins add to the Dashboard now show under "More from your plugins"
 * Added: SureCart sales tiles (Beta): revenue, paid orders and sales by source

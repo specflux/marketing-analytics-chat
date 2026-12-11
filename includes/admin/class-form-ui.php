@@ -75,6 +75,7 @@ class Form_Ui {
 		'forms'          => 'analytics',
 		'gsc'            => 'search',
 		'bing'           => 'search',
+		'gbp'            => 'search',
 		'dataforseo'     => 'search',
 		'klaviyo'        => 'email',
 		'mailchimp'      => 'email',

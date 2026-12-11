@@ -155,6 +155,10 @@ class Abilities_Registrar {
 		$bing_abilities = new Bing_Abilities();
 		$bing_abilities->register();
 
+		// Register Google Business Profile abilities (Beta).
+		$gbp_abilities = new GBP_Abilities();
+		$gbp_abilities->register();
+
 		// Register Matomo abilities.
 		$matomo_abilities = new Matomo_Abilities();
 		$matomo_abilities->register();

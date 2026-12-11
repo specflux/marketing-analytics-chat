@@ -20,6 +20,7 @@
  *   cross_platform         30 min bounded by the freshest source (GA4).
  *   matomo                 30 min the Matomo API archives on its own schedule.
  *   bing                   6 h    Bing Webmaster data is daily.
+ *   gbp                    6 h    Business Profile figures are daily and Google publishes them a few days late.
  *   pagespeed              6 h    a Lighthouse run is slow and Google rate-limits it.
  *   generic (pinned)       15 min
  *   ga4_realtime_users     60 s   realtime must not share GA4's 30 minute lifetime.
@@ -79,6 +80,7 @@ class Tile_Cache {
 		'cross_platform'         => 30 * MINUTE_IN_SECONDS,
 		'matomo'                 => 30 * MINUTE_IN_SECONDS,
 		'bing'                   => 6 * HOUR_IN_SECONDS,
+		'gbp'                    => 6 * HOUR_IN_SECONDS,
 		'pagespeed'              => 6 * HOUR_IN_SECONDS,
 	);
 

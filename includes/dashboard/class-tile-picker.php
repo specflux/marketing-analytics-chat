@@ -37,6 +37,7 @@ class Tile_Picker {
 			'pagespeed'   => 'PageSpeed Insights',
 			'bing'        => 'Bing Webmaster Tools',
 			'matomo'      => 'Matomo',
+			'gbp'         => 'Google Business Profile (Beta)',
 		);
 	}
 

@@ -33,6 +33,7 @@ function specflux_mac_uninstall_site() {
 	delete_option( 'specflux_mac_credentials_clarity' );
 	delete_option( 'specflux_mac_credentials_ga4' );
 	delete_option( 'specflux_mac_credentials_gsc' );
+	delete_option( 'specflux_mac_credentials_gbp' );
 
 	// Left over from pre-release builds that stored AI provider keys directly.
 	// The plugin no longer writes these; removing them keeps uninstall complete.
@@ -58,6 +59,7 @@ function specflux_mac_uninstall_site() {
 	// Delete connection and access control options.
 	delete_option( 'specflux_mac_ga4_property_id' );
 	delete_option( 'specflux_mac_gsc_site_url' );
+	delete_option( 'specflux_mac_gbp_locations' );
 	delete_option( 'specflux_mac_allowed_roles' );
 
 	// Delete anomaly data.

@@ -33,6 +33,8 @@ defined( 'ABSPATH' ) || exit;
  * - cleanup_options  (string[])      Option names deleted when the platform is disconnected.
  * - prompt_hint     (string)        One sentence telling the chat model what this source answers.
  * - field_labels    (array)         Field name => label for the default connection panel.
+ * - hosted          (bool)          google_oauth only. Whether the Specflux-hosted Google client may be used. Default true; false means the platform needs the site's own Google Cloud OAuth client.
+ * - incremental     (bool)          google_oauth only. Request the scopes as an addition to what the site's own client already granted (`include_granted_scopes`). Default false.
  */
 class Platform_Registry {
 
@@ -177,6 +179,8 @@ class Platform_Registry {
 			'cleanup_options' => array(),
 			'prompt_hint'     => '',
 			'field_labels'    => array(),
+			'hosted'          => true,
+			'incremental'     => false,
 		);
 
 		$normalized         = array_merge( $defaults, $definition );
