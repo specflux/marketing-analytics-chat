@@ -1526,17 +1526,70 @@ if ( ! function_exists( 'wp_nonce_url' ) ) {
 	}
 }
 
-// Minimal Abilities API stand-ins so MCP_Client::call_tool() can be exercised.
-// Tests register fakes in $GLOBALS['specflux_mac_test_abilities'] (name => callable).
+// Minimal Abilities API stand-ins so MCP_Client::call_tool() and the dashboard Tile_Service can be exercised.
+// Tests register fakes in $GLOBALS['specflux_mac_test_abilities'] (name => callable), or for a fake that needs
+// metadata (name => array( 'callback' => callable, 'meta' => array, 'input_schema' => array )).
+// A fake registered as a bare callable is read-only with no input schema, like an argument-less tool.
 if ( ! class_exists( 'WP_Ability' ) ) {
 	class WP_Ability {
+		private $name;
 		private $callback;
+		private $meta;
+		private $input_schema;
 
-		public function __construct( $callback ) {
-			$this->callback = $callback;
+		public function __construct( $callback, $meta = null, $input_schema = null, $name = '' ) {
+			$this->callback     = $callback;
+			$this->meta         = null === $meta ? array( 'annotations' => array( 'readonly' => true ) ) : $meta;
+			$this->input_schema = null === $input_schema ? array() : $input_schema;
+			$this->name         = $name;
+		}
+
+		public function get_meta() {
+			return $this->meta;
+		}
+
+		public function get_input_schema() {
+			return $this->input_schema;
+		}
+
+		/**
+		 * A small subset of core's input validation: required keys and scalar/array types.
+		 *
+		 * @param mixed $input Input.
+		 * @return true|WP_Error
+		 */
+		public function validate_input( $input = null ) {
+			$properties = $this->input_schema['properties'] ?? array();
+			$input      = is_array( $input ) ? $input : array();
+
+			foreach ( (array) ( $this->input_schema['required'] ?? array() ) as $key ) {
+				if ( ! array_key_exists( $key, $input ) ) {
+					return new WP_Error( 'ability_invalid_input', 'Ability "' . $this->name . '" has invalid input. Reason: ' . $key . ' is a required property of input.' );
+				}
+			}
+
+			$types = array(
+				'string'  => 'is_string',
+				'integer' => 'is_int',
+				'boolean' => 'is_bool',
+				'array'   => 'is_array',
+				'number'  => 'is_numeric',
+			);
+			foreach ( $input as $key => $value ) {
+				$type = $properties[ $key ]['type'] ?? null;
+				if ( null !== $type && isset( $types[ $type ] ) && ! call_user_func( $types[ $type ], $value ) ) {
+					return new WP_Error( 'ability_invalid_input', 'Ability "' . $this->name . '" has invalid input. Reason: input[' . $key . '] is not of type ' . $type . '.' );
+				}
+				if ( isset( $properties[ $key ]['enum'] ) && ! in_array( $value, $properties[ $key ]['enum'], true ) ) {
+					return new WP_Error( 'ability_invalid_input', 'Ability "' . $this->name . '" has invalid input. Reason: input[' . $key . '] is not one of the allowed values.' );
+				}
+			}
+
+			return true;
 		}
 
 		public function execute( $input = null ) {
+			$GLOBALS['specflux_mac_test_ability_calls'][] = array( $this->name, $input );
 			return call_user_func( $this->callback, $input );
 		}
 	}
@@ -1544,8 +1597,20 @@ if ( ! class_exists( 'WP_Ability' ) ) {
 
 if ( ! function_exists( 'wp_get_ability' ) ) {
 	function wp_get_ability( $name ) {
-		$callback = $GLOBALS['specflux_mac_test_abilities'][ $name ] ?? null;
-		return $callback ? new WP_Ability( $callback ) : null;
+		$fake = $GLOBALS['specflux_mac_test_abilities'][ $name ] ?? null;
+		if ( ! $fake ) {
+			return null;
+		}
+		if ( is_array( $fake ) ) {
+			return new WP_Ability( $fake['callback'], $fake['meta'] ?? null, $fake['input_schema'] ?? null, $name );
+		}
+		return new WP_Ability( $fake, null, null, $name );
+	}
+}
+
+if ( ! function_exists( 'wp_has_ability' ) ) {
+	function wp_has_ability( $name ) {
+		return isset( $GLOBALS['specflux_mac_test_abilities'][ $name ] );
 	}
 }
 

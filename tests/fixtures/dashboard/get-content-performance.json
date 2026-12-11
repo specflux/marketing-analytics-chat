@@ -1,0 +1,74 @@
+{
+    "period": "Analytics: GA4 views for the last 28 days; Search Console clicks/impressions for 2026-11-11 to 2026-12-08 (28 days, ending 3 days ago). Content filtered by all publish dates.",
+    "sorted_by": "views",
+    "stale_days": null,
+    "pool_size": 24,
+    "pool_note": "",
+    "data_status": {
+        "ga4": "not_connected",
+        "gsc": "not_connected"
+    },
+    "matching": 24,
+    "items": [
+        {
+            "post_id": 93,
+            "title": "Checkout",
+            "url": "http://127.0.0.1:8101/?page_id=93",
+            "path": "/",
+            "type": "page",
+            "published": "2026-12-11",
+            "modified": "2026-12-11",
+            "author": "",
+            "categories": [],
+            "word_count": 0,
+            "comment_count": 0,
+            "metrics": {
+                "views": null,
+                "clicks": null,
+                "impressions": null,
+                "position": null,
+                "ctr": null
+            }
+        },
+        {
+            "post_id": 98,
+            "title": "Products",
+            "url": "http://127.0.0.1:8101/?page_id=98",
+            "path": "/",
+            "type": "page",
+            "published": "2026-12-11",
+            "modified": "2026-12-11",
+            "author": "",
+            "categories": [],
+            "word_count": 0,
+            "comment_count": 0,
+            "metrics": {
+                "views": null,
+                "clicks": null,
+                "impressions": null,
+                "position": null,
+                "ctr": null
+            }
+        },
+        {
+            "post_id": 97,
+            "title": "Confirmation",
+            "url": "http://127.0.0.1:8101/?page_id=97",
+            "path": "/",
+            "type": "page",
+            "published": "2026-12-11",
+            "modified": "2026-12-11",
+            "author": "",
+            "categories": [],
+            "word_count": 5,
+            "comment_count": 0,
+            "metrics": {
+                "views": null,
+                "clicks": null,
+                "impressions": null,
+                "position": null,
+                "ctr": null
+            }
+        }
+    ]
+}

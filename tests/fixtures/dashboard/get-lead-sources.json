@@ -1,0 +1,27 @@
+{
+    "period": "2026-11-14 to 2026-12-11",
+    "entries_with_utm": 7,
+    "entries_without_utm": 7,
+    "channels": {
+        "Not tracked": 7,
+        "Email": 4,
+        "Paid Search": 3
+    },
+    "sources": [
+        {
+            "source": "newsletter",
+            "medium": "email",
+            "campaign": "",
+            "channel": "Email",
+            "entries": 4
+        },
+        {
+            "source": "google",
+            "medium": "cpc",
+            "campaign": "spring",
+            "channel": "Paid Search",
+            "entries": 3
+        }
+    ],
+    "notes": []
+}
