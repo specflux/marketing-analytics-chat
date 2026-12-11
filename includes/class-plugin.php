@@ -40,6 +40,7 @@ class Plugin {
 		( new Content\Local_Analytics_Platform() )->register_hooks();
 		$this->define_review_prompt_hooks();
 		$this->define_weekly_summary_hooks();
+		$this->define_dashboard_hooks();
 		( new Integrations\Bing_Integration() )->register_hooks();
 		( new Integrations\Matomo_Integration() )->register_hooks();
 		( new Integrations\PageSpeed_Platform() )->register_hooks();
@@ -114,6 +115,23 @@ class Plugin {
 
 		$this->loader->add_action( Reports\Weekly_Summary_Scheduler::HOOK, $scheduler, 'run' );
 		$this->loader->add_action( 'init', $scheduler, 'sync_schedule' );
+	}
+
+	/**
+	 * Register the dashboard builder hooks
+	 *
+	 * Outside the `is_admin()` guard: the post type must exist for cron runs, and the
+	 * hourly warm-up fires on any request type.
+	 */
+	private function define_dashboard_hooks() {
+		$store  = new Dashboard\Dashboard_Store();
+		$warmer = new Dashboard\Dashboard_Warmer( $store );
+
+		$this->loader->add_action( 'init', $store, 'register_post_type' );
+		$this->loader->add_action( Dashboard\Dashboard_Warmer::HOOK, $warmer, 'run' );
+		$this->loader->add_action( 'init', $warmer, 'sync_schedule' );
+
+		( new Dashboard\Dashboard_Ajax( $store ) )->register_hooks();
 	}
 
 	/**

@@ -37,12 +37,35 @@ class Cache_Manager {
 	);
 
 	/**
+	 * While true, get() reports every key as missing (the fresh answer is still stored).
+	 *
+	 * Set by a manual dashboard tile refresh so the numbers really are fetched again.
+	 *
+	 * @var bool
+	 */
+	private static $bypass_reads = false;
+
+	/**
+	 * Turn read bypass on or off.
+	 *
+	 * @param bool $on Whether reads should miss.
+	 * @return void
+	 */
+	public static function bypass_reads( $on ) {
+		self::$bypass_reads = (bool) $on;
+	}
+
+	/**
 	 * Get cached data
 	 *
 	 * @param string $key Cache key.
 	 * @return mixed|false Cached data or false if not found/expired.
 	 */
 	public function get( $key ) {
+		if ( self::$bypass_reads ) {
+			return false;
+		}
+
 		$cache_key = $this->build_cache_key( $key );
 		return get_transient( $cache_key );
 	}
