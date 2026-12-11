@@ -135,13 +135,22 @@ class Dashboard_Ajax {
 			return;
 		}
 
-		$result = $this->store->delete( $this->post_id() );
+		$id   = $this->post_id();
+		$next = $this->store->neighbour_of( $id );
+
+		$result = $this->store->delete( $id );
 		if ( is_wp_error( $result ) ) {
 			$this->fail( $result );
 			return;
 		}
 
-		wp_send_json_success( array( 'deleted' => true ) );
+		// The page opens this one next (0: none left, so the page shows its empty state).
+		wp_send_json_success(
+			array(
+				'deleted' => true,
+				'next'    => $next,
+			)
+		);
 	}
 
 	/**

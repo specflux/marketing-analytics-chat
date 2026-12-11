@@ -202,6 +202,22 @@ class Dashboard_Store {
 	}
 
 	/**
+	 * The dashboard to open after this one is deleted: the next in the switcher's order, else the one before it.
+	 *
+	 * @param int $id Post ID of the dashboard being removed.
+	 * @return int The other dashboard's ID, or 0 when none would be left.
+	 */
+	public function neighbour_of( $id ) {
+		$ids   = array_column( $this->all(), 'id' );
+		$index = array_search( (int) $id, $ids, true );
+		if ( false === $index ) {
+			return 0;
+		}
+
+		return (int) ( $ids[ $index + 1 ] ?? ( $ids[ $index - 1 ] ?? 0 ) );
+	}
+
+	/**
 	 * Delete a dashboard for good. WordPress removes its post meta with the post.
 	 *
 	 * @param int $id Post ID.

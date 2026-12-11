@@ -468,6 +468,36 @@ class DashboardBuilderTest extends TestCase {
 	}
 
 	/**
+	 * Deleting the open dashboard hands back the next one in the switcher (else the previous one), or 0 when none is left.
+	 */
+	public function test_ajax_delete_returns_the_dashboard_to_open_next(): void {
+		$a = $this->store->create( 'Alpha' );
+		$b = $this->store->create( 'Bravo' );
+		$c = $this->store->create( 'Charlie' );
+
+		$this->assertSame( $c, $this->store->neighbour_of( $b ) );
+		$this->assertSame( $b, $this->store->neighbour_of( $c ), 'The last one falls back to the one before it.' );
+		$this->assertSame( 0, $this->store->neighbour_of( 999 ), 'An unknown dashboard has no neighbour.' );
+
+		$response = $this->ajax( 'handle_delete', array( 'id' => $b ) );
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( $c, $response['data']['next'] );
+		$this->assertNull( $this->store->get( $b ) );
+
+		$response = $this->ajax( 'handle_delete', array( 'id' => $c ) );
+		$this->assertSame( $a, $response['data']['next'] );
+
+		$response = $this->ajax( 'handle_delete', array( 'id' => $a ) );
+		$this->assertTrue( $response['success'] );
+		$this->assertSame( 0, $response['data']['next'], 'Nothing left: the page shows its empty state.' );
+		$this->assertSame( array(), $this->store->all() );
+
+		$response = $this->ajax( 'handle_delete', array( 'id' => $a ) );
+		$this->assertFalse( $response['success'] );
+		$this->assertArrayNotHasKey( 'next', $response['data'] );
+	}
+
+	/**
 	 * Saving over AJAX: invalid JSON and an unknown source come back as errors; a valid layout is stored.
 	 */
 	public function test_ajax_save(): void {

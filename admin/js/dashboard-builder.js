@@ -195,8 +195,9 @@
 
 	$( '#smac-delete-confirm' ).on( 'click', function() {
 		var $button = $( this ).prop( 'disabled', true );
-		request( 'delete', { id: B.dashboardId } ).then( function() {
-			window.location.href = B.dashboardUrl;
+		request( 'delete', { id: B.dashboardId } ).then( function( data ) {
+			// Open the next saved dashboard; with none left, the page shows its empty state.
+			window.location.href = dashboardUrl( data && data.next ? data.next : 0 );
 		}, function( error ) {
 			$button.prop( 'disabled', false );
 			closeDialog( 'smac-delete-dialog' );
