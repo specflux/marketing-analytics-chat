@@ -179,9 +179,10 @@ class Tile_Payload {
 	 * @param array  $columns List of {key,label,type}; type is one of self::COLUMN_TYPES.
 	 * @param array  $rows    List of maps; only the declared column keys are kept and non-scalar cells become null.
 	 * @param string $note    Optional caveat.
+	 * @param string $unit    Optional unit (a currency code) for the table's `currency` columns.
 	 * @return array
 	 */
-	public static function table( array $columns, array $rows, $note = '' ) {
+	public static function table( array $columns, array $rows, $note = '', $unit = '' ) {
 		$clean_columns = array();
 		foreach ( $columns as $column ) {
 			if ( ! is_array( $column ) || empty( $column['key'] ) ) {
@@ -222,6 +223,7 @@ class Tile_Payload {
 			'total_rows' => $total,
 			'truncated'  => $total > self::ROW_CAP,
 			'note'       => (string) $note,
+			'unit'       => (string) $unit,
 		);
 	}
 

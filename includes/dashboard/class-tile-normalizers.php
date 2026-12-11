@@ -78,7 +78,7 @@ class Tile_Normalizers {
 					if ( ! isset( $spec['columns'] ) || null === $rows ) {
 						break;
 					}
-					return Tile_Payload::table( $spec['columns'], $rows( $data ), $note );
+					return Tile_Payload::table( $spec['columns'], $rows( $data ), $note, $unit );
 
 				case Tile_Payload::SHAPE_BAR:
 					$rows = self::rows_for( $spec, $shape );
