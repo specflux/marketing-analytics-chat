@@ -1,0 +1,34 @@
+{
+    "period": "2026-11-14 to 2026-12-11 (matches the 28-day GA4 and Search Console window)",
+    "data_status": {
+        "ga4": "not_connected",
+        "gsc": "not_connected"
+    },
+    "total_pages_with_leads": 2,
+    "entries_without_a_page": 0,
+    "pages": [
+        {
+            "path": "/contact",
+            "entries": 10,
+            "forms": {
+                "Contact Form 7 (unassigned)": 10
+            },
+            "ga4_views": null,
+            "search_clicks": null,
+            "conversion_rate_pct": null
+        },
+        {
+            "path": "/pricing",
+            "entries": 4,
+            "forms": {
+                "Contact Form 7 (unassigned)": 4
+            },
+            "ga4_views": null,
+            "search_clicks": null,
+            "conversion_rate_pct": null
+        }
+    ],
+    "notes": [
+        "conversion_rate_pct is entries divided by GA4 page views, so it is null when GA4 is not connected or the page was outside the GA4 report."
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "start_date": "2026-11-14",
+    "end_date": "2026-12-11",
+    "currency": "USD",
+    "paid_orders": 40,
+    "revenue": 2200,
+    "failed_or_cancelled_orders": 2,
+    "average_order_value": 55,
+    "basis": "orders_only",
+    "note": "GA4 is not connected, so there are no session or shop-event counts. Connect Google Analytics 4 to see sessions to orders and the conversion rate."
+}

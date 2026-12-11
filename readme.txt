@@ -306,6 +306,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Added: Dashboard tile contract for the coming dashboard builder. Every data source the plugin reads (Google Analytics 4, Search Console, Clarity, Bing, Matomo, PageSpeed Insights, WooCommerce, Easy Digital Downloads, GiveWP, form entries, site analytics plugins, content and SEO) can now be turned into a figure, trend, table, bar or funnel with clear "Not connected", "No data for this period", "Not tracked" and error states instead of zeros. Other plugins can add their own sources with the `specflux_mac_tile_sources` filter. Nothing changes on screen yet
 * Added: A `specflux_mac_widget_headline_rows` filter lets add-ons put extra rows in the Dashboard widget's "This week" stats, in the page and in the refresh. Malformed rows are ignored
 * Added: First-party visit source capture. An anonymous cookie records how a visitor arrived and saves it with new Easy Digital Downloads orders, GiveWP donations and form entries (Ninja Forms, Formidable, Contact Form 7 with Flamingo, Fluent Forms, Gravity Forms, WPForms Pro). Respects the WP Consent API; can be turned off under Settings > Advanced
 * Added: Ninja Forms support in Form entries. Leads are counted per form and day, and pages, sources and channels appear for submissions the attribution tracker recorded. Names, emails and messages are never read. Formidable Forms entries now also show a channel per source.

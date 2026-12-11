@@ -1,0 +1,22 @@
+{
+    "source": {
+        "plugin": "Koko Analytics",
+        "slug": "koko-analytics",
+        "note": "First-party numbers recorded on this site by the Koko Analytics plugin (no personal data). They are not GA4 numbers and usually differ from them."
+    },
+    "period": "2026-11-13 to 2026-12-10",
+    "items": [
+        {
+            "source": "google.com",
+            "pageviews": 1032,
+            "visitors": 509,
+            "sessions": null
+        },
+        {
+            "source": "news.example",
+            "pageviews": 509,
+            "visitors": 248,
+            "sessions": null
+        }
+    ]
+}

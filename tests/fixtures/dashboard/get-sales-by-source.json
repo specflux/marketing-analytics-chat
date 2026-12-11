@@ -1,0 +1,70 @@
+{
+    "start_date": "2026-11-14",
+    "end_date": "2026-12-11",
+    "group_by": "channel",
+    "currency": "USD",
+    "total_orders": 40,
+    "total_revenue": 2200,
+    "tracked_orders": 35,
+    "rows": [
+        {
+            "key": "Referral",
+            "label": "Referral",
+            "channel": "Referral",
+            "orders": 6,
+            "revenue": 720,
+            "share": 32.7,
+            "previous_orders": 1,
+            "previous_revenue": 120,
+            "revenue_change": 500
+        },
+        {
+            "key": "Paid Search",
+            "label": "Paid Search",
+            "channel": "Paid Search",
+            "orders": 6,
+            "revenue": 360,
+            "share": 16.4,
+            "previous_orders": 0,
+            "previous_revenue": 0,
+            "revenue_change": null
+        },
+        {
+            "key": "Email",
+            "label": "Email",
+            "channel": "Email",
+            "orders": 6,
+            "revenue": 300,
+            "share": 13.6,
+            "previous_orders": 1,
+            "previous_revenue": 50,
+            "revenue_change": 500
+        },
+        {
+            "key": "Not tracked",
+            "label": "Not tracked",
+            "channel": "Not tracked",
+            "orders": 5,
+            "revenue": 270,
+            "share": 12.3,
+            "previous_orders": 1,
+            "previous_revenue": 60,
+            "revenue_change": 350
+        },
+        {
+            "key": "Paid Social",
+            "label": "Paid Social",
+            "channel": "Paid Social",
+            "orders": 5,
+            "revenue": 250,
+            "share": 11.4,
+            "previous_orders": 1,
+            "previous_revenue": 50,
+            "revenue_change": 400
+        }
+    ],
+    "other_currency_orders": 0,
+    "truncated": false,
+    "note": "Attribution is last-click as recorded by WooCommerce's own order attribution, not Google Analytics attribution. Ad clicks count as paid only when the link carries UTM tags or a Google gclid; a Facebook fbclid alone is not read. 13% of orders (5 of 40) have no attribution data (older orders, or order attribution is switched off) and show as Not tracked.",
+    "store": "woocommerce"
+}

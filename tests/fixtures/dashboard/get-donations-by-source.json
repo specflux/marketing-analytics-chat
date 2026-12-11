@@ -1,0 +1,42 @@
+{
+    "start_date": "2026-11-14",
+    "end_date": "2026-12-11",
+    "group_by": "channel",
+    "total_donations": 6,
+    "currencies": [
+        {
+            "currency": "USD",
+            "donations": 6,
+            "donors": 1,
+            "amount": 210,
+            "recurring_donations": 0,
+            "recurring_share": 0,
+            "previous_donations": 0,
+            "previous_amount": 0,
+            "amount_change": null,
+            "rows": [
+                {
+                    "key": "not tracked",
+                    "label": "Not tracked",
+                    "donations": 3,
+                    "amount": 120,
+                    "share": 57.1,
+                    "previous_donations": 0,
+                    "previous_amount": 0,
+                    "amount_change": null
+                },
+                {
+                    "key": "paid search",
+                    "label": "Paid Search",
+                    "donations": 3,
+                    "amount": 90,
+                    "share": 42.9,
+                    "previous_donations": 0,
+                    "previous_amount": 0,
+                    "amount_change": null
+                }
+            ]
+        }
+    ],
+    "note": "3 of 6 donations have no recorded source and are shown as \"Not tracked\" (donations made before source tracking was on). Completed live-mode donations only; test, pending, failed and refunded donations are excluded."
+}
