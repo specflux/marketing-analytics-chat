@@ -69,6 +69,9 @@ class Dashboard_Strings {
 				'stageCol'     => __( 'Stage', 'specflux-marketing-analytics-chat' ),
 				'rate'         => __( 'Rate from previous stage', 'specflux-marketing-analytics-chat' ),
 				'chartTable'   => __( 'Chart data', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the tile's name. */
+				'tableLabel'   => __( '%s, table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
+				'tableLabelPlain' => __( 'Table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
 			),
 		);
 	}

@@ -54,7 +54,9 @@
 		label: 'Label',
 		stageCol: 'Stage',
 		rate: 'Rate from previous stage',
-		chartTable: 'Chart data'
+		chartTable: 'Chart data',
+		tableLabel: '%s, table (scrolls sideways)',
+		tableLabelPlain: 'Table (scrolls sideways)'
 	};
 
 	/**
@@ -481,8 +483,14 @@
 
 	/* ------------------------------------------------------------------ tables */
 
-	function buildTable( columns, rows, unit, caption ) {
-		var wrap = el( 'div', { 'class': 'aui-table-wrap smac-table-wrap' } );
+	function buildTable( columns, rows, unit, caption, label ) {
+		// A scroll region must be reachable and named for keyboard and screen reader users: wide tables scroll sideways inside the card.
+		var wrap = el( 'div', {
+			'class': 'aui-table-wrap smac-table-wrap',
+			role: 'region',
+			tabindex: '0',
+			'aria-label': label ? t( 'tableLabel', label ) : t( 'tableLabelPlain' )
+		} );
 		var table = el( 'table', { 'class': 'aui-table smac-table' } );
 		table.appendChild( el( 'caption', { 'class': 'aui-sr' }, caption ) );
 		var head = el( 'tr' );
@@ -699,7 +707,7 @@
 	 *
 	 * @param {Element} container Target; its previous content is replaced.
 	 * @param {Object}  payload   Tile payload.
-	 * @param {Object}  options   onRetry, connectUrl, showTable.
+	 * @param {Object}  options   onRetry, connectUrl, showTable, label (the tile's name, for the table's accessible name).
 	 * @return {{destroy: function}}
 	 */
 	function render( container, payload, options ) {
@@ -721,7 +729,7 @@
 		}
 
 		if ( 'table' === payload.shape ) {
-			container.appendChild( buildTable( payload.columns, payload.rows, payload.unit || '', '' ) );
+			container.appendChild( buildTable( payload.columns, payload.rows, payload.unit || '', '', options.label ) );
 			if ( payload.truncated ) {
 				container.appendChild( el( 'p', { 'class': 'aui-muted smac-note' }, t( 'showing', payload.rows.length, payload.total_rows ) ) );
 			}
@@ -762,7 +770,7 @@
 		}
 
 		if ( tableData ) {
-			tableView.appendChild( buildTable( tableData.columns, tableData.rows, tableData.unit, t( 'chartTable' ) ) );
+			tableView.appendChild( buildTable( tableData.columns, tableData.rows, tableData.unit, t( 'chartTable' ), options.label ) );
 			var viewId = 'smac-tv-' + Math.random().toString( 36 ).slice( 2, 9 );
 			tableView.id = viewId;
 			var toggle = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--sm smac-toggle', 'aria-controls': viewId, 'aria-expanded': 'false', 'data-aui-manual': '' }, t( 'showTable' ) );

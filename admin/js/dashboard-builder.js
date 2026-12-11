@@ -370,6 +370,7 @@
 		if ( view.payload ) {
 			if ( view.drawn !== view.payloadStamp ) {
 				T.render( body, view.payload, {
+					label: tile.label,
 					connectUrl: B.connectUrl,
 					toggleSlot: $el.find( '.smac-tile-tools' )[ 0 ],
 					onRetry: function() {
