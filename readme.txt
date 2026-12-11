@@ -78,7 +78,7 @@ Everything described above is free, with no trial period, usage limit or locked 
 **Specflux Marketing Analytics Chat Pro adds**
 
 * Google Ads, Microsoft Advertising and Meta Ads performance, with return on ad spend
-* TikTok Ads (Beta) and Pinterest Ads (Beta) spend, clicks, conversions and campaigns, through your own developer app. Beta: not yet checked against a live ad account
+* TikTok Ads (Beta), Pinterest Ads (Beta) and LinkedIn Ads (Beta) spend, clicks, conversions and campaigns, through your own developer app. Beta: not yet checked against a live ad account
 * Facebook and Instagram insights
 * DataForSEO keyword, backlink, ranking and competitor data
 * Email platforms (Mailchimp, Klaviyo, Brevo, MailerLite, ActiveCampaign), Stripe, AffiliateWP, subscription revenue, and call tracking (CallRail, WhatConverts)
@@ -377,7 +377,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 * Added: Targets on dashboard tiles. Give any single-figure tile a target, say whether higher or lower is better, and say whether the figure is a total for the period or an average or rate. The tile shows a bar, how much of the target you have reached, and a status in words. For a total in a period that is still going (This month so far, or a custom range that ends later) it also shows the pace: the target times the days passed divided by the days in the period
 * Added: Formula tiles. Work out one figure from other tiles on the same dashboard, for example Revenue ÷ Paid orders, using + − × ÷ and brackets. A formula uses only the numbers its tiles already show, so it never calls Google or any other service. It says plainly when an input has no data, failed or is not connected, refuses to mix currencies, explains a division by zero, and shows the change against the previous period when every input has one. A formula can use another formula; circles are refused
 * Added: A filter, specflux_mac_tile_group_labels, so add-ons can name their own tile groups instead of showing a raw slug such as "affiliatewp" in "Connect … to show this tile"
-* Changed: The list of what Specflux Marketing Analytics Chat Pro adds now includes TikTok Ads (Beta) and Pinterest Ads (Beta)
+* Changed: The list of what Specflux Marketing Analytics Chat Pro adds now includes TikTok Ads (Beta), Pinterest Ads (Beta) and LinkedIn Ads (Beta)
 * Fixed: Connections screens for the add-on's own platforms (Microsoft Advertising, TikTok Ads, Pinterest Ads, Google Ads, DataForSEO) no longer show an extra generic token card above the add-on's form, and the setup steps there are numbered again
 * Fixed: On a phone, a small dashboard tile with no small tile beside it now fills the row instead of leaving half of it empty
 * Fixed: Tables in dashboard tiles with more columns than the tile is wide (for example five columns on a phone) lost the last columns with no way to reach them. They now scroll sideways inside the tile (keyboard-focusable and labelled for screen readers), keep their headers whole and keep the first column in view
