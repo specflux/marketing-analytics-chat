@@ -827,7 +827,12 @@ if ( ! function_exists( 'dbDelta' ) ) {
 	 * @return array
 	 */
 	function dbDelta( $queries ) {
-		// In tests, return empty array
+		// Record the SQL (and the table prefix active at the time) for assertions.
+		global $wpdb;
+		$GLOBALS['specflux_mac_test_dbdelta'][] = array(
+			'prefix' => $wpdb->prefix,
+			'sql'    => $queries,
+		);
 		return array();
 	}
 }
@@ -882,6 +887,10 @@ if ( ! isset( $wpdb ) ) {
 
         public function esc_like( $text ) {
             return addcslashes( $text, '_%\\' );
+        }
+
+        public function get_blog_prefix( $blog_id = null ) {
+            return ( 1 === (int) $blog_id ) ? 'wp_' : 'wp_' . (int) $blog_id . '_';
         }
 
         public function get_charset_collate() {
@@ -1645,3 +1654,54 @@ if ( ! function_exists( 'get_woocommerce_currency' ) ) {
 	}
 }
 
+
+
+/*
+ * Multisite mocks. Tests flip $GLOBALS['specflux_mac_test_multisite'] and list
+ * sites in $GLOBALS['specflux_mac_test_sites'] (ids). switch_to_blog() swaps
+ * $mock_options and $wpdb->prefix so per-site state stays separate.
+ */
+if ( ! function_exists( 'is_multisite' ) ) {
+	function is_multisite() {
+		return ! empty( $GLOBALS['specflux_mac_test_multisite'] );
+	}
+}
+
+if ( ! function_exists( 'is_plugin_active_for_network' ) ) {
+	function is_plugin_active_for_network( $plugin ) {
+		return ! empty( $GLOBALS['specflux_mac_test_network_active'] );
+	}
+}
+
+if ( ! function_exists( 'get_sites' ) ) {
+	function get_sites( $args = array() ) {
+		$ids = $GLOBALS['specflux_mac_test_sites'] ?? array( 1 );
+		return array_slice( $ids, (int) ( $args['offset'] ?? 0 ), (int) ( $args['number'] ?? 100 ) );
+	}
+}
+
+if ( ! function_exists( 'switch_to_blog' ) ) {
+	function switch_to_blog( $blog_id ) {
+		global $mock_options, $wpdb;
+		$current = $GLOBALS['specflux_mac_test_blog_id'] ?? 1;
+		$GLOBALS['specflux_mac_test_blog_stack'][]          = array( $current, $mock_options, $wpdb->prefix );
+		$GLOBALS['specflux_mac_test_blog_options'][ $current ] = $mock_options;
+		$GLOBALS['specflux_mac_test_blog_id']               = (int) $blog_id;
+		$mock_options = $GLOBALS['specflux_mac_test_blog_options'][ (int) $blog_id ] ?? array();
+		$wpdb->prefix = $wpdb->get_blog_prefix( (int) $blog_id );
+		$GLOBALS['specflux_mac_test_switched'][] = (int) $blog_id;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'restore_current_blog' ) ) {
+	function restore_current_blog() {
+		global $mock_options, $wpdb;
+		$GLOBALS['specflux_mac_test_blog_options'][ $GLOBALS['specflux_mac_test_blog_id'] ] = $mock_options;
+		$previous = array_pop( $GLOBALS['specflux_mac_test_blog_stack'] );
+		$GLOBALS['specflux_mac_test_blog_id'] = $previous[0];
+		$mock_options = $GLOBALS['specflux_mac_test_blog_options'][ $previous[0] ] ?? $previous[1];
+		$wpdb->prefix = $previous[2];
+		return true;
+	}
+}

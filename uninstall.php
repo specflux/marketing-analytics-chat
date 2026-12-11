@@ -13,7 +13,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 /**
- * Delete all plugin data
+ * Delete all plugin data for the current site
  *
  * This includes:
  * - Plugin options
@@ -21,12 +21,13 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * - All transient caches
  * - API rate limit counters
  */
-function specflux_mac_uninstall() {
+function specflux_mac_uninstall_site() {
 	global $wpdb;
 
 	// Delete main plugin options.
 	delete_option( 'specflux_mac_settings' );
 	delete_option( 'specflux_mac_encryption_key' );
+	delete_option( 'specflux_mac_site_version' );
 
 	// Delete encrypted credentials.
 	delete_option( 'specflux_mac_credentials_clarity' );
@@ -123,6 +124,40 @@ function specflux_mac_uninstall() {
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}specflux_mac_messages" );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Uninstall cleanup.
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}specflux_mac_conversations" );
+}
+
+/**
+ * Delete all plugin data, for every site when uninstalled network-wide.
+ */
+function specflux_mac_uninstall() {
+	if ( ! is_multisite() ) {
+		specflux_mac_uninstall_site();
+		return;
+	}
+
+	// Walk the network in pages so memory stays flat on large networks.
+	$offset   = 0;
+	$batch    = 100;
+	$has_more = true;
+
+	while ( $has_more ) {
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => $batch,
+				'offset' => $offset,
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			specflux_mac_uninstall_site();
+			restore_current_blog();
+		}
+
+		$has_more = count( $site_ids ) === $batch;
+		$offset  += $batch;
+	}
 }
 
 specflux_mac_uninstall();

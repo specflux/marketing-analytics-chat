@@ -28,6 +28,7 @@ class Plugin {
 	 */
 	public function __construct() {
 		$this->load_dependencies();
+		( new Site_Installer() )->register_hooks();
 		$this->define_admin_hooks();
 		$this->define_ajax_hooks();
 		$this->define_post_stats_hooks();

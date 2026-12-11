@@ -329,6 +329,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Fixed: Multisite: the AI chat history tables, options, capabilities and weekly email schedule were only created on one site after network activation, so chat history failed on every other site (table does not exist). Each site is now set up on its first request, new sites are set up when created, and deleting a site or uninstalling removes its chat tables
 * Fixed: Content inventory showed the path "/" for every post when permalinks are set to Plain. Each post now has its own path (for example /?p=123)
 * Fixed: The Abilities screen listed five abilities that do not exist, and some built-in prompts told the assistant to call abilities that do not exist (get-gsc-performance, get-gsc-index-status). Names now match the registered abilities
 * Fixed: Site analytics (Koko Analytics and other local stats plugins) no longer shows today as zero visitors. Today is marked partial and left out of the daily series until the plugin has recorded it
