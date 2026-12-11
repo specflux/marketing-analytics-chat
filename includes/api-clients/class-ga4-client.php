@@ -103,7 +103,7 @@ class GA4_Client {
 	 * @param array  $metrics Array of metric names (e.g., ['activeUsers', 'sessions']).
 	 * @param array  $dimensions Array of dimension names (e.g., ['date', 'country']).
 	 * @param string $date_range Date range string (e.g., '7daysAgo', 'yesterday').
-	 * @param array  $options Additional options (limit, offset, order_by_metric, dimension_filter).
+	 * @param array  $options Additional options (limit, offset, order_by_metric, dimension_filter, metric_aggregations).
 	 * @return array|null Report data or null on failure.
 	 */
 	public function run_report( $metrics, $dimensions = array(), $date_range = '7daysAgo', $options = array() ) {
@@ -182,6 +182,11 @@ class GA4_Client {
 
 			if ( isset( $options['offset'] ) ) {
 				$request->setOffset( absint( $options['offset'] ) );
+			}
+
+			// Without this the API leaves `totals` empty (runReport `metricAggregations`).
+			if ( ! empty( $options['metric_aggregations'] ) ) {
+				$request->setMetricAggregations( array_map( 'strval', (array) $options['metric_aggregations'] ) );
 			}
 
 			if ( isset( $options['order_by_metric'] ) ) {

@@ -464,7 +464,9 @@ class Cross_Platform_Abilities {
 				return $client->run_report(
 					array( 'sessions', 'activeUsers', 'screenPageViews', 'bounceRate', 'averageSessionDuration' ),
 					array(),
-					$period
+					$period,
+					// The GA4 Data API only returns `totals` when `metricAggregations` asks for them.
+					array( 'metric_aggregations' => array( 'TOTAL' ) )
 				);
 
 			case 'gsc':
@@ -495,16 +497,10 @@ class Cross_Platform_Abilities {
 		switch ( $platform ) {
 			case 'ga4':
 				$metrics = array( 'sessions', 'activeUsers', 'screenPageViews', 'bounceRate', 'averageSessionDuration' );
+				$totals_a = $this->ga4_metric_values( $data_a );
+				$totals_b = $this->ga4_metric_values( $data_b );
 				foreach ( $metrics as $metric ) {
-					$val_a = isset( $data_a['totals'][ $metric ] ) ? (float) $data_a['totals'][ $metric ] : 0;
-					$val_b = isset( $data_b['totals'][ $metric ] ) ? (float) $data_b['totals'][ $metric ] : 0;
-
-					$comparison[ $metric ] = array(
-						'period_a'          => $val_a,
-						'period_b'          => $val_b,
-						'change'            => $val_b - $val_a,
-						'percentage_change' => $this->calculate_percentage_change( $val_a, $val_b ),
-					);
+					$comparison[ $metric ] = $this->build_metric_comparison( $totals_a[ $metric ] ?? null, $totals_b[ $metric ] ?? null );
 				}
 				break;
 
@@ -530,14 +526,9 @@ class Cross_Platform_Abilities {
 			case 'clarity':
 				if ( is_array( $data_a ) && is_array( $data_b ) ) {
 					foreach ( array( 'totalSessions', 'pagesPerSession', 'scrollDepth' ) as $metric ) {
-						$val_a = isset( $data_a[ $metric ] ) ? (float) $data_a[ $metric ] : 0;
-						$val_b = isset( $data_b[ $metric ] ) ? (float) $data_b[ $metric ] : 0;
-
-						$comparison[ $metric ] = array(
-							'period_a'          => $val_a,
-							'period_b'          => $val_b,
-							'change'            => $val_b - $val_a,
-							'percentage_change' => $this->calculate_percentage_change( $val_a, $val_b ),
+						$comparison[ $metric ] = $this->build_metric_comparison(
+							isset( $data_a[ $metric ] ) && is_numeric( $data_a[ $metric ] ) ? (float) $data_a[ $metric ] : null,
+							isset( $data_b[ $metric ] ) && is_numeric( $data_b[ $metric ] ) ? (float) $data_b[ $metric ] : null
 						);
 					}
 				}
@@ -545,6 +536,56 @@ class Cross_Platform_Abilities {
 		}
 
 		return $comparison;
+	}
+
+	/**
+	 * Read the whole-period metric values out of a GA4 report.
+	 *
+	 * Uses the requested `totals` and, for a report without dimensions (which GA4 answers with a
+	 * single row of already-aggregated figures, rates included), that row. Never sums rows.
+	 *
+	 * @param array $data Parsed GA4 report.
+	 * @return array Map of metric name => numeric string, only for metrics GA4 returned.
+	 */
+	private function ga4_metric_values( $data ) {
+		if ( ! empty( $data['totals'] ) && is_array( $data['totals'] ) ) {
+			return $data['totals'];
+		}
+
+		if ( isset( $data['rows'] ) && is_array( $data['rows'] ) && 1 === count( $data['rows'] ) && is_array( $data['rows'][0] ) ) {
+			return $data['rows'][0];
+		}
+
+		return array();
+	}
+
+	/**
+	 * Build one metric's comparison, leaving figures out when a period returned no value.
+	 *
+	 * @param float|string|null $val_a Period A value, or null when not returned.
+	 * @param float|string|null $val_b Period B value, or null when not returned.
+	 * @return array Comparison entry.
+	 */
+	private function build_metric_comparison( $val_a, $val_b ) {
+		$val_a = is_numeric( $val_a ) ? (float) $val_a : null;
+		$val_b = is_numeric( $val_b ) ? (float) $val_b : null;
+
+		if ( null === $val_a || null === $val_b ) {
+			return array(
+				'period_a'          => $val_a,
+				'period_b'          => $val_b,
+				'change'            => null,
+				'percentage_change' => null,
+				'note'              => __( 'No data returned for this metric in one or both periods.', 'specflux-marketing-analytics-chat' ),
+			);
+		}
+
+		return array(
+			'period_a'          => $val_a,
+			'period_b'          => $val_b,
+			'change'            => $val_b - $val_a,
+			'percentage_change' => $this->calculate_percentage_change( $val_a, $val_b ),
+		);
 	}
 
 	/**
