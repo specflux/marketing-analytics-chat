@@ -329,6 +329,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Fixed: Site analytics (Koko Analytics and other local stats plugins) no longer shows today as zero visitors. Today is marked partial and left out of the daily series until the plugin has recorded it
 * Fixed: Compare periods no longer shows zeros for Google Analytics 4. Totals are now requested from the Data API, and a figure the API did not return is left out instead of being shown as 0
 * Fixed: Easy Digital Downloads now appears as a platform (Connections screen, header count and the chat's system prompt). The platform list wrongly dropped any platform whose slug contains a hyphen
 * Added: Dashboard tile contract for the coming dashboard builder. Every data source the plugin reads (Google Analytics 4, Search Console, Clarity, Bing, Matomo, PageSpeed Insights, WooCommerce, Easy Digital Downloads, GiveWP, form entries, site analytics plugins, content and SEO) can now be turned into a figure, trend, table, bar or funnel with clear "Not connected", "No data for this period", "Not tracked" and error states instead of zeros. Other plugins can add their own sources with the `specflux_mac_tile_sources` filter. Nothing changes on screen yet
