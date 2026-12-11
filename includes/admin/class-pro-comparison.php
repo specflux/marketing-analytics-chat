@@ -50,7 +50,7 @@ class Pro_Comparison {
 	 */
 	public static function items() {
 		return array(
-			__( 'Google Ads, Microsoft Advertising and Meta Ads results, with return on ad spend.', 'specflux-marketing-analytics-chat' ),
+			__( 'Google Ads, Microsoft Advertising, Meta Ads, TikTok Ads (Beta) and Pinterest Ads (Beta) results, with return on ad spend.', 'specflux-marketing-analytics-chat' ),
 			__( 'Facebook and Instagram insights.', 'specflux-marketing-analytics-chat' ),
 			__( 'Keyword, backlink and competitor data from DataForSEO.', 'specflux-marketing-analytics-chat' ),
 			__( 'Results from Mailchimp, Klaviyo, Stripe, AffiliateWP, CallRail and other revenue and lead tools.', 'specflux-marketing-analytics-chat' ),
