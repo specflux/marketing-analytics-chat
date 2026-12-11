@@ -13,6 +13,7 @@ namespace Specflux_Marketing_Analytics\Abilities;
 
 use Specflux_Marketing_Analytics\API_Clients\GA4_Client;
 use Specflux_Marketing_Analytics\Commerce\Edd_Sales_Reader;
+use Specflux_Marketing_Analytics\Commerce\Surecart_Sales_Reader;
 use Specflux_Marketing_Analytics\Commerce\Woo_Sales_Reader;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 
@@ -54,6 +55,13 @@ class Woo_Abilities {
 	private $edd;
 
 	/**
+	 * SureCart reader.
+	 *
+	 * @var Surecart_Sales_Reader
+	 */
+	private $surecart;
+
+	/**
 	 * GA4 client, or null to build one on demand.
 	 *
 	 * @var GA4_Client|null
@@ -70,14 +78,16 @@ class Woo_Abilities {
 	/**
 	 * Constructor.
 	 *
-	 * @param Woo_Sales_Reader|null $reader        Optional reader.
-	 * @param GA4_Client|null       $ga4           Optional GA4 client.
-	 * @param bool|null             $ga4_connected Optional connection override.
-	 * @param Edd_Sales_Reader|null $edd           Optional Easy Digital Downloads reader.
+	 * @param Woo_Sales_Reader|null      $reader        Optional reader.
+	 * @param GA4_Client|null            $ga4           Optional GA4 client.
+	 * @param bool|null                  $ga4_connected Optional connection override.
+	 * @param Edd_Sales_Reader|null      $edd           Optional Easy Digital Downloads reader.
+	 * @param Surecart_Sales_Reader|null $surecart Optional SureCart reader.
 	 */
-	public function __construct( $reader = null, $ga4 = null, $ga4_connected = null, $edd = null ) {
+	public function __construct( $reader = null, $ga4 = null, $ga4_connected = null, $edd = null, $surecart = null ) {
 		$this->reader        = $reader ? $reader : new Woo_Sales_Reader();
 		$this->edd           = $edd ? $edd : new Edd_Sales_Reader();
+		$this->surecart      = $surecart ? $surecart : new Surecart_Sales_Reader();
 		$this->ga4           = $ga4;
 		$this->ga4_connected = $ga4_connected;
 	}
@@ -88,9 +98,10 @@ class Woo_Abilities {
 	public function register() {
 		$has_woo = $this->reader->available();
 		$has_edd = $this->edd->available();
+		$has_sc  = $this->surecart->available();
 
 		// Nothing to read without a store, so don't advertise the tools.
-		if ( ! $has_woo && ! $has_edd ) {
+		if ( ! $has_woo && ! $has_edd && ! $has_sc ) {
 			return;
 		}
 
@@ -113,7 +124,7 @@ class Woo_Abilities {
 			'marketing-analytics/get-sales-by-source',
 			$this->definition(
 				__( 'Get Sales by Source', 'specflux-marketing-analytics-chat' ),
-				__( 'Where did this store\'s sales come from? Works for WooCommerce and Easy Digital Downloads (the answer names the store it came from in the "store" field; with both active pass store). Paid orders and revenue (refunds subtracted; Easy Digital Downloads also skips test orders, lists top downloads and keeps each currency separate) grouped by channel (Organic Search, Paid Search, Paid Social, Organic Social, Email, Referral, Direct, Manual / admin, Other, Not tracked), source, source / medium, campaign, source and campaign together (so the same campaign name on two networks stays separate), device or landing page, with share of revenue and the change versus the previous period of the same length. Campaign rows also name the dominant source and medium; source and campaign rows name the source, dominant medium and campaign. Uses the last-click order attribution recorded at checkout (WooCommerce\'s own, or this plugin\'s for Easy Digital Downloads), so orders placed before attribution was on show as Not tracked. Only totals are returned, never customer or order details. Use it for "where did my sales come from", "which campaign made money" or "is email or search better for revenue". Default period is the last 28 days.', 'specflux-marketing-analytics-chat' ),
+				__( 'Where did this store\'s sales come from? Works for WooCommerce, Easy Digital Downloads and SureCart (SureCart is in Beta; the answer names the store it came from in the "store" field; with several active pass store). Paid orders and revenue (refunds subtracted; Easy Digital Downloads also skips test orders, lists top downloads and keeps each currency separate) grouped by channel (Organic Search, Paid Search, Paid Social, Organic Social, Email, Referral, Direct, Manual / admin, Other, Not tracked), source, source / medium, campaign, source and campaign together (so the same campaign name on two networks stays separate), device or landing page, with share of revenue and the change versus the previous period of the same length. Campaign rows also name the dominant source and medium; source and campaign rows name the source, dominant medium and campaign. Uses the last-click order attribution recorded at checkout (WooCommerce\'s own, or this plugin\'s for Easy Digital Downloads and SureCart; SureCart renewal orders are reported apart as renewal_orders), so orders placed before attribution was on show as Not tracked. Only totals are returned, never customer or order details. Use it for "where did my sales come from", "which campaign made money" or "is email or search better for revenue". Default period is the last 28 days.', 'specflux-marketing-analytics-chat' ),
 				array_merge(
 					$dates,
 					array(
@@ -125,8 +136,8 @@ class Woo_Abilities {
 						),
 						'store'    => array(
 							'type'        => 'string',
-							'description' => 'Which store to read when both are active. Default: woocommerce. (device grouping is WooCommerce only.)',
-							'enum'        => array( 'woocommerce', 'easy-digital-downloads' ),
+							'description' => 'Which store to read when several are active. Default: woocommerce, then easy-digital-downloads, then surecart. (device grouping is WooCommerce only.)',
+							'enum'        => array( 'woocommerce', 'easy-digital-downloads', 'surecart' ),
 						),
 						'limit'    => array(
 							'type'        => 'integer',
@@ -203,6 +214,16 @@ class Woo_Abilities {
 				$args = (array) $args;
 				list( $start, $end ) = $this->resolve_period( $args );
 
+				if ( $this->use_surecart( $args ) ) {
+					return $this->surecart->get_sales_by_source(
+						$start,
+						$end,
+						isset( $args['group_by'] ) ? (string) $args['group_by'] : 'channel',
+						isset( $args['limit'] ) ? (int) $args['limit'] : 20,
+						true
+					);
+				}
+
 				if ( $this->use_edd( $args ) ) {
 					return $this->edd->get_sales_by_source(
 						$start,
@@ -238,7 +259,29 @@ class Woo_Abilities {
 			return false;
 		}
 
+		if ( isset( $args['store'] ) && 'surecart' === $args['store'] && $this->surecart->available() ) {
+			return false;
+		}
+
 		return ! $this->reader->available() || ( isset( $args['store'] ) && 'easy-digital-downloads' === $args['store'] );
+	}
+
+	/**
+	 * Whether to answer from SureCart: it was asked for, or it is the only store.
+	 *
+	 * @param array $args Tool arguments.
+	 * @return bool
+	 */
+	private function use_surecart( array $args ) {
+		if ( ! $this->surecart->available() ) {
+			return false;
+		}
+
+		if ( isset( $args['store'] ) && 'surecart' === $args['store'] ) {
+			return true;
+		}
+
+		return ! $this->reader->available() && ! $this->edd->available();
 	}
 
 	/**

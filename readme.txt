@@ -71,7 +71,7 @@ Everything described above is free, with no trial period, usage limit or locked 
 **Free (this plugin)**
 
 * Google Analytics 4, Search Console, Microsoft Clarity, Matomo, Bing Webmaster Tools and PageSpeed Insights
-* Your SEO plugin, form entries, WooCommerce, Easy Digital Downloads, GiveWP and Jetpack Stats data
+* Your SEO plugin, form entries, WooCommerce, Easy Digital Downloads, SureCart (Beta), GiveWP and Jetpack Stats data
 * Built-in AI chat, MCP abilities for other AI assistants, dashboard widget, weekly email summary and per-post stats
 
 **Specflux Marketing Analytics Chat Pro adds**
@@ -337,6 +337,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 * Added: Jetpack Stats as a site analytics source. On a WordPress.com-connected site (Jetpack, or the standalone Jetpack Stats plugin) the chat, the dashboard widget and the weekly email can read views, visitors, top posts and referrers from Jetpack Stats when GA4 is not connected, and say which plugin answered. Not connected sites get a clear message instead of an error
 * Added: GiveWP donations by source. Ask where completed live-mode donations came from by channel, source, campaign or donation form, with donors (a count only), recurring share and the change against the previous period, per currency. Donations made before source tracking was on show as Not tracked. The weekly email and Dashboard widget get a Donations row
 * Added: Easy Digital Downloads sales source. When Easy Digital Downloads 3.x is active the chat can answer "where did my sales come from?" and "which downloads sell best?" with paid live-mode orders and revenue (refunds subtracted, each currency kept separate) by channel, source, campaign or landing page, compared with the previous period. The weekly email and Dashboard widget show a "Sales:" row on sites without WooCommerce. Totals only, never customer details
+* Added: SureCart sales source (Beta). When SureCart 4.11 or newer is connected, the chat can answer "where did my sales come from?" with paid live-mode orders and revenue (refunds subtracted, each currency kept separate) by channel, source, campaign or landing page, compared with the previous period. Orders are read through SureCart on your site using the connection SureCart already has, so no key is needed. The source cookie now also saves the visit source on new SureCart checkouts (kept on the checkout in your SureCart account), so earlier orders show as Not tracked. Subscription renewals are reported apart. The weekly email and Dashboard widget show a "Sales:" row on sites without WooCommerce or Easy Digital Downloads. Totals only, never customer details. Beta: not yet checked against a live SureCart store
 
 = 0.5.0 - 2026-10-06 =
 * Added: Matomo connection (self-hosted or Matomo Cloud) with visits and change against the previous period, top pages, traffic sources and goal conversions

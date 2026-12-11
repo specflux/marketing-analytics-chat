@@ -12,6 +12,7 @@ use Specflux_Marketing_Analytics\API_Clients\Clarity_Client;
 use Specflux_Marketing_Analytics\API_Clients\GA4_Client;
 use Specflux_Marketing_Analytics\API_Clients\GSC_Client;
 use Specflux_Marketing_Analytics\Commerce\Edd_Sales_Reader;
+use Specflux_Marketing_Analytics\Commerce\Surecart_Sales_Reader;
 use Specflux_Marketing_Analytics\Commerce\Woo_Sales_Reader;
 use Specflux_Marketing_Analytics\Content\Local_Analytics_Reader;
 use Specflux_Marketing_Analytics\Donations\Givewp_Donations_Reader;
@@ -95,6 +96,13 @@ class Weekly_Summary {
 	private $edd;
 
 	/**
+	 * SureCart sales reader override.
+	 *
+	 * @var Surecart_Sales_Reader|null
+	 */
+	private $surecart;
+
+	/**
 	 * Injected GiveWP donations reader (tests pass doubles).
 	 *
 	 * @var Givewp_Donations_Reader|null
@@ -110,14 +118,16 @@ class Weekly_Summary {
 	 * @param Woo_Sales_Reader|null        $woo       Optional WooCommerce sales reader.
 	 * @param Edd_Sales_Reader|null        $edd       Optional Easy Digital Downloads sales reader.
 	 * @param Givewp_Donations_Reader|null $give Optional GiveWP donations reader.
+	 * @param Surecart_Sales_Reader|null   $surecart Optional SureCart sales reader.
 	 */
-	public function __construct( array $clients = array(), ?array $connected = null, ?Seo_Issue_Summary $seo = null, ?Woo_Sales_Reader $woo = null, ?Edd_Sales_Reader $edd = null, ?Givewp_Donations_Reader $give = null ) {
+	public function __construct( array $clients = array(), ?array $connected = null, ?Seo_Issue_Summary $seo = null, ?Woo_Sales_Reader $woo = null, ?Edd_Sales_Reader $edd = null, ?Givewp_Donations_Reader $give = null, ?Surecart_Sales_Reader $surecart = null ) {
 		$this->clients   = $clients;
 		$this->connected = $connected;
 		$this->seo       = $seo;
 		$this->woo       = $woo;
 		$this->edd       = $edd;
 		$this->give      = $give;
+		$this->surecart  = $surecart;
 	}
 
 	/**
@@ -401,11 +411,14 @@ class Weekly_Summary {
 	public function collect_sales( array $range ) {
 		$reader = $this->woo ?? new Woo_Sales_Reader();
 
-		// Easy Digital Downloads stands in only when WooCommerce is absent.
+		// Easy Digital Downloads, then SureCart, stand in only when WooCommerce is absent.
 		if ( ! $reader->available() ) {
 			$reader = $this->edd ?? new Edd_Sales_Reader();
 			if ( ! $reader->available() ) {
-				return null;
+				$reader = $this->surecart ?? new Surecart_Sales_Reader();
+				if ( ! $reader->available() ) {
+					return null;
+				}
 			}
 		}
 

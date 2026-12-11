@@ -411,11 +411,11 @@ class Abilities_Catalog {
 				'tier'        => 'free',
 			),
 
-			// Store abilities (registered only when WooCommerce or Easy Digital Downloads is active).
+			// Store abilities (registered only when WooCommerce, Easy Digital Downloads or SureCart is active).
 			array(
 				'name'        => __( 'Get Sales by Source', 'specflux-marketing-analytics-chat' ),
 				'slug'        => 'marketing-analytics/get-sales-by-source',
-				'description' => __( 'WooCommerce or Easy Digital Downloads paid orders and revenue by channel, source, campaign, device or landing page, with the change versus the previous period (and top downloads for Easy Digital Downloads). Totals only, never customer details.', 'specflux-marketing-analytics-chat' ),
+				'description' => __( 'WooCommerce, Easy Digital Downloads or SureCart (Beta) paid orders and revenue by channel, source, campaign, device or landing page, with the change versus the previous period (and top downloads for Easy Digital Downloads). Totals only, never customer details.', 'specflux-marketing-analytics-chat' ),
 				'category'    => 'store',
 				'tier'        => 'free',
 			),

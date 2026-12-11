@@ -11,6 +11,8 @@
 
 namespace Specflux_Marketing_Analytics\Attribution;
 
+use Specflux_Marketing_Analytics\Commerce;
+
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
 
@@ -34,6 +36,7 @@ class Attribution_Hooks {
 		add_action( 'fluentform/submission_inserted', array( $this, 'on_fluent_forms' ), 10, 3 );
 		add_action( 'gform_entry_created', array( $this, 'on_gravity_forms' ), 10, 2 );
 		add_action( 'wpforms_process_complete', array( $this, 'on_wpforms' ), 10, 4 );
+		add_filter( 'surecart/request/model', array( $this, 'on_surecart_request' ), 10, 2 );
 	}
 
 	/**
@@ -71,6 +74,51 @@ class Attribution_Hooks {
 				edd_add_order_meta( (int) $order_id, Source_Capture::META_KEY, $a, true );
 			}
 		);
+	}
+
+	/**
+	 * SureCart checkout. SureCart keeps orders in its own cloud, so the source is
+	 * written onto the checkout's metadata as the checkout is created or updated
+	 * through SureCart's REST routes, using the documented `surecart/request/model`
+	 * filter (developer.surecart.com/documentation/actions-filters/requests).
+	 * Flat string keys (specflux_mac_*) are used so no length limit on a single
+	 * value is assumed. Existing keys are never overwritten, and a failure never
+	 * reaches the checkout.
+	 *
+	 * @param mixed $model   SureCart model about to be sent to its API.
+	 * @param mixed $request WP_REST_Request being handled.
+	 * @return mixed The model, unchanged.
+	 */
+	public function on_surecart_request( $model, $request = null ) {
+		try {
+			if ( ! $request instanceof \WP_REST_Request || ! in_array( $request->get_method(), array( 'POST', 'PUT', 'PATCH' ), true ) ) {
+				return $model;
+			}
+			// Create or update of a checkout only: not finalize, confirm, bumps or upsells.
+			if ( ! preg_match( '#^/surecart/v1/(?:draft-)?checkouts(?:/[^/]+)?/?$#', (string) $request->get_route() ) ) {
+				return $model;
+			}
+
+			$attribution = Source_Capture::current();
+			if ( null === $attribution ) {
+				return $model;
+			}
+
+			$metadata = $request->get_param( 'metadata' );
+			$metadata = is_array( $metadata ) ? $metadata : array();
+			foreach ( Commerce\Surecart_Sales_Reader::META_KEYS as $field => $meta_key ) {
+				$value = (string) ( $attribution[ $field ] ?? '' );
+				if ( '' !== $value && ! isset( $metadata[ $meta_key ] ) ) {
+					$metadata[ $meta_key ] = $value;
+				}
+			}
+			$request->set_param( 'metadata', $metadata );
+		} catch ( \Throwable $e ) {
+			// Attribution must never break a checkout.
+			return $model;
+		}
+
+		return $model;
 	}
 
 	/**
