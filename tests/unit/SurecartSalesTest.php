@@ -400,6 +400,7 @@ namespace Specflux_Marketing_Analytics\Tests\unit {
 			$test = ( new Surecart_Platform( $reader ) )->test_connection();
 			$this->assertFalse( $test['success'] );
 			$this->assertStringContainsString( 'not connected', $test['message'] );
+			$this->assertSame( array(), ( new Surecart_Platform( $reader ) )->register_platform( array() ), 'Keyless platforms always show as connected, so an unconnected store is not listed.' );
 
 			try {
 				$reader->get_sales_by_source( self::START, self::END );

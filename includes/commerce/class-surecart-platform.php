@@ -3,8 +3,9 @@
  * SureCart sales platform
  *
  * Registers the keyless "surecart" platform with the platform registry, but only
- * when SureCart 4.11 or newer is active. SureCart orders live in SureCart's cloud,
- * so the connection test makes one small real request through SureCart's own model.
+ * when SureCart 4.11 or newer is active and connected to a SureCart account.
+ * SureCart orders live in SureCart's cloud, so the connection test makes one
+ * small real request through SureCart's own model.
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -47,7 +48,10 @@ class Surecart_Platform {
 	}
 
 	/**
-	 * Add the platform definition when SureCart is active.
+	 * Add the platform definition when SureCart is active and connected to a SureCart account.
+	 *
+	 * Keyless platforms always show as connected, so an unconnected SureCart is left out rather
+	 * than shown as working; its abilities still explain what is missing when asked.
 	 *
 	 * @param array $platforms Map of slug => definition.
 	 * @return array
@@ -55,7 +59,7 @@ class Surecart_Platform {
 	public function register_platform( $platforms ) {
 		$platforms = is_array( $platforms ) ? $platforms : array();
 
-		if ( ! $this->reader->available() ) {
+		if ( ! $this->reader->available() || ! $this->reader->connected() ) {
 			return $platforms;
 		}
 
