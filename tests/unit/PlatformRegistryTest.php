@@ -227,4 +227,38 @@ class PlatformRegistryTest extends TestCase {
 		$this->assertSame( 'Site URL', Platform_Registry::field_label( array(), 'site_url' ) );
 		$this->assertSame( 'Login', Platform_Registry::field_label( array( 'field_labels' => array( 'login' => 'Login' ) ), 'login' ) );
 	}
+
+	/**
+	 * A platform can say it renders its own form; everything else gets the generic card.
+	 */
+	public function test_custom_form_flag(): void {
+		$this->register(
+			array(
+				'slug'   => 'ownform',
+				'label'  => 'Own form',
+				'fields' => array( 'refresh_token' ),
+				'form'   => 'custom',
+			)
+		);
+		$this->assertSame( 'custom', Platform_Registry::get( 'ownform' )['form'] );
+		$this->assertTrue( Platform_Registry::has_custom_form( 'ownform' ) );
+		$this->assertFalse( Platform_Registry::has_custom_form( 'clarity' ) );
+		$this->assertFalse( Platform_Registry::has_custom_form( 'missing' ) );
+
+		$this->register(
+			array(
+				'slug' => 'junk',
+				'form' => 'weird',
+			)
+		);
+		$this->assertSame( 'default', Platform_Registry::get( 'junk' )['form'] );
+	}
+
+	/**
+	 * The Connections view skips the generic card for custom-form platforms.
+	 */
+	public function test_connections_view_skips_generic_for_custom_form(): void {
+		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/admin/views/connections.php' );
+		$this->assertSame( 2, substr_count( $src, 'Platform_Registry::has_custom_form( $active_tab )' ) );
+	}
 }

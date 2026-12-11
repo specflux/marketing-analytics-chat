@@ -232,9 +232,9 @@ foreach ( Platform_Registry::slugs() as $status_slug ) {
 		if ( null !== $panel_definition && file_exists( $panel_file ) ) {
 			include $panel_file;
 		} else {
-			if ( null !== $panel_definition && ! has_action( 'specflux_mac_render_connection_panel_' . $active_tab ) ) {
+			if ( null !== $panel_definition && ! Platform_Registry::has_custom_form( $active_tab ) && ! has_action( 'specflux_mac_render_connection_panel_' . $active_tab ) ) {
 				include __DIR__ . '/connections/generic.php';
-			} elseif ( null !== $panel_definition ) {
+			} elseif ( null !== $panel_definition && ! Platform_Registry::has_custom_form( $active_tab ) ) {
 				/**
 				 * Render the connection panel for a registered platform.
 				 *

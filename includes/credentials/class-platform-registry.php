@@ -28,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * - scopes          (string[])      OAuth scopes (google_oauth platforms only).
  * - tab             (bool)          Whether to show a Connections tab. Default true.
  * - optional_fields  (string[])      Subset of `fields` that may be left blank (api_key platforms).
+ * - form            (string)        'default' (free renders the generic credentials card) or 'custom' (the add-on renders its own form through `specflux_mac_connections_tab_content`; free renders no card). Default 'default'.
  * - description     (string)        Short intro shown on the default connection panel.
  * - help_url        (string)        Link to where the user obtains credentials.
  * - cleanup_options  (string[])      Option names deleted when the platform is disconnected.
@@ -174,6 +175,7 @@ class Platform_Registry {
 			'scopes'          => array(),
 			'tab'             => true,
 			'optional_fields' => array(),
+			'form'            => 'default',
 			'description'     => '',
 			'help_url'        => '',
 			'cleanup_options' => array(),
@@ -190,7 +192,24 @@ class Platform_Registry {
 			$normalized['auth'] = 'api_key';
 		}
 
+		if ( ! in_array( $normalized['form'], array( 'default', 'custom' ), true ) ) {
+			$normalized['form'] = 'default';
+		}
+
 		return $normalized;
+	}
+
+	/**
+	 * Whether an add-on renders this platform's connection form itself.
+	 *
+	 * When true, the Connections screen must not print the generic credentials card.
+	 *
+	 * @param string $slug Platform slug.
+	 * @return bool
+	 */
+	public static function has_custom_form( $slug ) {
+		$definition = self::get( $slug );
+		return null !== $definition && 'custom' === $definition['form'];
 	}
 
 	/**
