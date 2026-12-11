@@ -242,6 +242,10 @@
 		$head.append( el( 'h3', { 'class': 'smac-tile-t' }, label ) );
 		$head.append( el( 'span', { 'class': 'smac-tile-meta aui-muted' } ) );
 
+		var ask = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--icon aui-btn--sm smac-ask', 'aria-label': fmt( str( 'askAria' ), label ), title: str( 'ask' ) } );
+		ask.appendChild( icon( 'chat' ) );
+		$head.append( ask );
+
 		var refresh = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--icon aui-btn--sm smac-refresh', 'aria-label': fmt( str( 'refreshAria' ), label ), title: str( 'refresh' ) } );
 		refresh.appendChild( icon( 'undo' ) );
 		$head.append( refresh );
@@ -729,6 +733,21 @@
 		next.tiles[ index ].compare = '' === this.value ? null : '1' === this.value;
 		commit( next, false ).catch( function() {
 			syncGrid();
+		} );
+	} );
+
+	// Ask about this tile: the server writes the question from the cached figures and the chat opens with it filled in (never sent).
+	$grid.on( 'click', '.smac-ask', function() {
+		var $button = $( this );
+		var id = $button.closest( '.smac-tile' ).attr( 'data-tile' );
+
+		$button.prop( 'disabled', true );
+		announce( str( 'asking' ) );
+		request( 'ask', { id: B.dashboardId, tile: id } ).then( function( data ) {
+			window.location.href = data.url;
+		} ).catch( function( error ) {
+			$button.prop( 'disabled', false );
+			showError( error.message );
 		} );
 	} );
 

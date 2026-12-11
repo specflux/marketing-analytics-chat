@@ -69,6 +69,8 @@
 .aui .smac-tile-meta { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
 .aui .smac-foot-range { display: none; }
 .aui .smac-refresh { margin-left: auto; flex: none; }
+.aui .smac-ask { margin-left: auto; flex: none; }
+.aui .smac-ask + .smac-refresh { margin-left: 0; }
 .aui .smac-tile-b { flex: 1 1 auto; min-width: 0; padding: 4px 16px 8px; }
 .aui .smac-tile-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 6px 16px; font-size: 12px; line-height: 16px; min-height: 22px; }
 .aui .smac-tile-tools { display: inline-flex; }
