@@ -1664,6 +1664,20 @@ if ( ! function_exists( 'wp_set_current_user' ) ) {
 	}
 }
 
+// User meta, kept in $GLOBALS['specflux_mac_test_user_meta'] (user id => key => value).
+if ( ! function_exists( 'get_user_meta' ) ) {
+	function get_user_meta( $user_id, $key = '', $single = false ) {
+		return $GLOBALS['specflux_mac_test_user_meta'][ (int) $user_id ][ $key ] ?? '';
+	}
+}
+
+if ( ! function_exists( 'update_user_meta' ) ) {
+	function update_user_meta( $user_id, $key, $value ) {
+		$GLOBALS['specflux_mac_test_user_meta'][ (int) $user_id ][ $key ] = $value;
+		return true;
+	}
+}
+
 if ( ! function_exists( 'wp_slash' ) ) {
 	function wp_slash( $value ) {
 		if ( is_array( $value ) ) {

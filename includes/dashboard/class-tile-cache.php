@@ -71,6 +71,7 @@ class Tile_Cache {
 		'gsc'                    => DAY_IN_SECONDS,
 		'woocommerce'            => 15 * MINUTE_IN_SECONDS,
 		'easy-digital-downloads' => 15 * MINUTE_IN_SECONDS,
+		'surecart'               => 15 * MINUTE_IN_SECONDS,
 		'givewp'                 => 15 * MINUTE_IN_SECONDS,
 		'forms'                  => 15 * MINUTE_IN_SECONDS,
 		'localstats'             => 15 * MINUTE_IN_SECONDS,

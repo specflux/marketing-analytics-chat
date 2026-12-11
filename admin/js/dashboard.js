@@ -1,11 +1,11 @@
 /**
- * Dashboard behaviour: refresh the cached headline numbers, and make the
- * "Ask about your data" box submit on Enter.
+ * Dashboard behaviour: make the "Ask about your data" box submit on Enter and
+ * grow as the question gets longer.
  *
  * @package Marketing_Analytics_MCP
  */
 
-/* global jQuery, specfluxMacDashboard */
+/* global jQuery */
 ( function( $ ) {
 	'use strict';
 
@@ -24,35 +24,6 @@
 		$ask.on( 'input', function() {
 			this.style.height = 'auto';
 			this.style.height = this.scrollHeight + 'px';
-		} );
-
-		// Refresh the cached headline numbers (the same call the WordPress dashboard widget makes).
-		$( '#smac-refresh-stats' ).on( 'click', function() {
-			var $btn = $( this );
-			var label = $btn.text();
-			var $status = $( '#smac-refresh-status' );
-
-			if ( $btn.prop( 'disabled' ) ) {
-				return;
-			}
-
-			$btn.prop( 'disabled', true ).text( $btn.data( 'working' ) );
-			$status.text( $btn.data( 'working' ) );
-
-			$.post( specfluxMacDashboard.ajaxUrl, {
-				action: 'specflux_mac_refresh_widget',
-				nonce: specfluxMacDashboard.nonce
-			} ).done( function( response ) {
-				if ( response && response.success ) {
-					window.location.reload();
-					return;
-				}
-				$btn.prop( 'disabled', false ).text( label );
-				$status.text( specfluxMacDashboard.failed );
-			} ).fail( function() {
-				$btn.prop( 'disabled', false ).text( label );
-				$status.text( specfluxMacDashboard.failed );
-			} );
 		} );
 	} );
 } )( jQuery );

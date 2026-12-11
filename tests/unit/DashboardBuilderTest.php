@@ -94,7 +94,7 @@ class DashboardBuilderTest extends TestCase {
 		global $mock_user_can, $mock_nonce_valid;
 		$mock_user_can    = true;
 		$mock_nonce_valid = true;
-		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'] );
+		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_dashboard_templates'] );
 		$GLOBALS['specflux_mac_test_abilities']   = array();
 		$GLOBALS['specflux_mac_test_user_id']     = 1;
 		$GLOBALS['specflux_mac_test_posts']       = array();
@@ -495,6 +495,86 @@ class DashboardBuilderTest extends TestCase {
 		$response = $this->ajax( 'handle_delete', array( 'id' => $a ) );
 		$this->assertFalse( $response['success'] );
 		$this->assertArrayNotHasKey( 'next', $response['data'] );
+	}
+
+	/**
+	 * A template for the create tests, over the fake source this class registers.
+	 */
+	private function register_test_template(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_dashboard_templates'] = static function () {
+			return array(
+				array(
+					'id'          => 'counting',
+					'title'       => 'Counting',
+					'description' => 'Counts.',
+					'tiles'       => array(
+						array(
+							'pick' => array( array( 'test_count', 'kpi' ) ),
+							'size' => 'M',
+							'core' => true,
+						),
+					),
+				),
+			);
+		};
+	}
+
+	/**
+	 * New dashboard from a template: the layout comes from the template, the name defaults to the template's, and a name typed by the person wins.
+	 */
+	public function test_ajax_create_from_a_template(): void {
+		$this->register_test_template();
+
+		$response = $this->ajax( 'handle_create', array( 'template' => 'counting' ) );
+		$this->assertTrue( $response['success'] );
+		$made = $this->store->get( $response['data']['id'] );
+		$this->assertSame( 'Counting', $made['title'] );
+		$this->assertSame( 'test_count', $made['layout']['tiles'][0]['source'] );
+
+		$response = $this->ajax( 'handle_create', array( 'template' => 'counting', 'title' => 'My numbers' ) );
+		$this->assertSame( 'My numbers', $this->store->get( $response['data']['id'] )['title'] );
+
+		$blank = $this->ajax( 'handle_create', array( 'template' => '', 'title' => 'Blank one' ) );
+		$this->assertTrue( $blank['success'] );
+		$this->assertSame( array(), $this->store->get( $blank['data']['id'] )['layout']['tiles'] );
+		$this->assertCount( 3, $this->store->all() );
+	}
+
+	/**
+	 * An unknown template is refused and nothing is made; a blank dashboard still needs a name.
+	 */
+	public function test_ajax_create_refuses_an_unknown_template(): void {
+		$this->register_test_template();
+
+		$response = $this->ajax( 'handle_create', array( 'template' => 'does_not_exist', 'title' => 'X' ) );
+		$this->assertFalse( $response['success'] );
+		$this->assertSame( 'unknown_template', $response['data']['code'] );
+		$this->assertSame( array(), $this->store->all() );
+
+		$this->assertFalse( $this->ajax( 'handle_create', array( 'template' => '', 'title' => '' ) )['success'] );
+	}
+
+	/**
+	 * Creating from a template needs the nonce and the capability, like every other action.
+	 */
+	public function test_ajax_create_from_a_template_needs_nonce_and_capability(): void {
+		global $mock_user_can, $mock_nonce_valid, $mock_json_responses;
+		$this->register_test_template();
+
+		$mock_json_responses = array();
+		$_POST               = array( 'template' => 'counting', 'title' => 'X' );
+		( new Dashboard_Ajax( $this->store ) )->handle_create();
+		$this->assertSame( 403, $this->last_response()['status'], 'No nonce.' );
+
+		$mock_nonce_valid = false;
+		$this->assertSame( 403, $this->ajax( 'handle_create', array( 'template' => 'counting' ) )['status'], 'Bad nonce.' );
+		$mock_nonce_valid = true;
+
+		$mock_user_can = false;
+		$this->assertSame( 403, $this->ajax( 'handle_create', array( 'template' => 'counting' ) )['status'], 'No capability.' );
+		$mock_user_can = true;
+
+		$this->assertSame( array(), $this->store->all(), 'Nothing was created by any refused request.' );
 	}
 
 	/**

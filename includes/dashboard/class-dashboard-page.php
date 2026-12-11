@@ -6,9 +6,9 @@
  * draw it. Building this never runs an ability: tile answers come from the cache
  * (Tile_Loader::peek()) and the browser fetches the missing ones afterwards.
  *
- * Until templates land, "Classic overview" is a built-in entry that always exists
- * and shows the fixed dashboard this plugin has always had, so nobody loses it when
- * they create their first dashboard.
+ * The first visit (Dashboard_First_Visit) makes the starter dashboards, so there is no
+ * built-in dashboard any more: a site either has saved dashboards or shows the empty
+ * state that offers templates.
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -22,11 +22,6 @@ defined( 'ABSPATH' ) || exit;
  * Resolves the active dashboard and its tile state for the page.
  */
 class Dashboard_Page {
-
-	/**
-	 * The built-in fixed dashboard's id in the switcher and the URL.
-	 */
-	const CLASSIC = 'classic';
 
 	/**
 	 * User meta remembering the dashboard a user last opened.
@@ -61,53 +56,46 @@ class Dashboard_Page {
 	/**
 	 * What to show.
 	 *
-	 * @param mixed $requested Dashboard id or `classic` from the URL, or null.
+	 * The dashboard named in the URL, else the one this user opened last, else the site's default
+	 * (Overview, once the first visit made it), else the first in the switcher.
+	 *
+	 * @param mixed $requested Dashboard id from the URL, or null.
 	 * @param int   $user_id   Current user.
-	 * @return array { dashboards, active (int id, 0 for classic), classic (bool), title, layout, tiles, state }
+	 * @return array { dashboards, active (int id, 0 when there are none), empty (bool), title, layout, tiles, state }
 	 */
 	public function context( $requested, $user_id ) {
 		$dashboards = $this->store->all();
 		$ids        = array_column( $dashboards, 'id' );
-		$active     = null;
+		$active     = 0;
 
-		if ( self::CLASSIC === $requested ) {
-			$active = 0;
-		} elseif ( null !== $requested && in_array( (int) $requested, $ids, true ) ) {
-			$active = (int) $requested;
-		}
+		if ( ! empty( $ids ) ) {
+			$remembered = (int) get_user_meta( $user_id, self::USER_META, true );
+			$default    = (int) get_option( Dashboard_First_Visit::DEFAULT_OPTION, 0 );
 
-		if ( null !== $active ) {
-			update_user_meta( $user_id, self::USER_META, 0 === $active ? self::CLASSIC : $active );
-		} else {
-			$remembered = get_user_meta( $user_id, self::USER_META, true );
-			if ( self::CLASSIC === $remembered ) {
-				$active = 0;
-			} elseif ( in_array( (int) $remembered, $ids, true ) ) {
-				$active = (int) $remembered;
+			if ( null !== $requested && in_array( (int) $requested, $ids, true ) ) {
+				$active = (int) $requested;
+				update_user_meta( $user_id, self::USER_META, $active );
+			} elseif ( in_array( $remembered, $ids, true ) ) {
+				$active = $remembered;
+			} elseif ( in_array( $default, $ids, true ) ) {
+				$active = $default;
 			} else {
-				$active = empty( $ids ) ? 0 : $ids[0];
+				$active = $ids[0];
 			}
 		}
 
 		$context = array(
 			'dashboards' => $dashboards,
 			'active'     => $active,
-			'classic'    => 0 === $active,
+			'empty'      => empty( $ids ),
 			'title'      => '',
 			'layout'     => Dashboard_Layout::defaults(),
 			'tiles'      => array(),
 			'state'      => array(),
 		);
 
-		if ( 0 === $active ) {
-			return $context;
-		}
-
-		$dashboard = $this->store->get( $active );
+		$dashboard = $active > 0 ? $this->store->get( $active ) : null;
 		if ( null === $dashboard ) {
-			$context['active']  = 0;
-			$context['classic'] = true;
-
 			return $context;
 		}
 

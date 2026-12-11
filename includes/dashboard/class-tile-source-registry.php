@@ -170,6 +170,8 @@ class Tile_Source_Registry {
 				return __( 'Across platforms', 'specflux-marketing-analytics-chat' );
 			case 'easy-digital-downloads':
 				return __( 'Easy Digital Downloads sales', 'specflux-marketing-analytics-chat' );
+			case 'surecart':
+				return __( 'SureCart sales (Beta)', 'specflux-marketing-analytics-chat' );
 			default:
 				return (string) $group;
 		}

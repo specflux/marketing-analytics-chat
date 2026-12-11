@@ -48,7 +48,8 @@ class Core_Tile_Sources {
 			self::givewp(),
 			self::local_analytics(),
 			self::store( 'woo', 'woocommerce', 'woocommerce' ),
-			self::store( 'edd', 'easy-digital-downloads', 'easy-digital-downloads' )
+			self::store( 'edd', 'easy-digital-downloads', 'easy-digital-downloads' ),
+			self::store( 'surecart', 'surecart', 'surecart' )
 		);
 	}
 
@@ -1813,18 +1814,19 @@ class Core_Tile_Sources {
 	/**
 	 * Store sources for one commerce plugin.
 	 *
-	 * @param string $prefix Id prefix (`woo` or `edd`).
+	 * @param string $prefix Id prefix (`woo`, `edd` or `surecart`).
 	 * @param string $group  Group slug.
 	 * @param string $store  Value of the ability's `store` argument.
 	 * @return array
 	 */
 	private static function store( $prefix, $group, $store ) {
 		$is_edd    = 'edd' === $prefix;
+		$name      = 'edd' === $prefix ? 'Easy Digital Downloads' : ( 'surecart' === $prefix ? 'SureCart' : 'WooCommerce' );
 		$available = $is_edd
 			? static function () {
 				return ( new Edd_Sales_Reader() )->available();
 			}
-			: self::connected( 'woocommerce' );
+			: self::connected( 'surecart' === $prefix ? 'surecart' : 'woocommerce' );
 		$base      = array( 'store' => $store );
 
 		// No paid orders in the period is "no data", never a revenue of 0.
@@ -1835,7 +1837,8 @@ class Core_Tile_Sources {
 		$sources = array(
 			self::entry(
 				$prefix . '_revenue',
-				$is_edd ? __( 'Revenue (Easy Digital Downloads)', 'specflux-marketing-analytics-chat' ) : __( 'Revenue (WooCommerce)', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the store plugin, for example WooCommerce. */
+				sprintf( __( 'Revenue (%s)', 'specflux-marketing-analytics-chat' ), $name ),
 				$group,
 				'get-sales-by-source',
 				array( Tile_Payload::SHAPE_KPI ),
@@ -1867,7 +1870,8 @@ class Core_Tile_Sources {
 			),
 			self::entry(
 				$prefix . '_orders',
-				$is_edd ? __( 'Paid orders (Easy Digital Downloads)', 'specflux-marketing-analytics-chat' ) : __( 'Paid orders (WooCommerce)', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the store plugin, for example WooCommerce. */
+				sprintf( __( 'Paid orders (%s)', 'specflux-marketing-analytics-chat' ), $name ),
 				$group,
 				'get-sales-by-source',
 				array( Tile_Payload::SHAPE_KPI ),
@@ -1893,7 +1897,8 @@ class Core_Tile_Sources {
 			),
 			self::entry(
 				$prefix . '_sales_by_source',
-				$is_edd ? __( 'Sales by source (Easy Digital Downloads)', 'specflux-marketing-analytics-chat' ) : __( 'Sales by source (WooCommerce)', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the store plugin, for example WooCommerce. */
+				sprintf( __( 'Sales by source (%s)', 'specflux-marketing-analytics-chat' ), $name ),
 				$group,
 				'get-sales-by-source',
 				array( Tile_Payload::SHAPE_BAR, Tile_Payload::SHAPE_TABLE ),
@@ -1991,6 +1996,10 @@ class Core_Tile_Sources {
 				)
 			);
 
+			return $sources;
+		}
+
+		if ( 'surecart' === $prefix ) {
 			return $sources;
 		}
 

@@ -148,15 +148,30 @@
 		window.location.href = dashboardUrl( this.value );
 	} );
 
-	$( '#smac-new' ).on( 'click', function() {
+	// "New dashboard" (the bar button, or the one in the empty state): blank or from a template.
+	$( '#smac-new, [data-smac-new]' ).on( 'click', function() {
 		nameMode = 'create';
 		$( '#smac-name-title' ).text( str( 'nameCreateTitle' ) );
-		$( '#smac-name-input' ).val( '' ).attr( 'placeholder', str( 'nameExample' ) );
+		$( '#smac-tpls' ).prop( 'hidden', false ).find( 'input[value=""]' ).prop( 'checked', true );
+		$( '#smac-name-input' ).val( '' ).attr( 'placeholder', str( 'nameExample' ) ).removeData( 'edited' );
 		openDialog( 'smac-name-dialog', '#smac-name-input' );
+	} );
+
+	// Choosing a template fills in its name until the person types their own.
+	$( '#smac-tpls' ).on( 'change', 'input[name="smac-template"]', function() {
+		var $name = $( '#smac-name-input' );
+		if ( ! $name.data( 'edited' ) ) {
+			$name.val( $( this ).data( 'title' ) || '' );
+		}
+	} );
+
+	$( '#smac-name-input' ).on( 'input', function() {
+		$( this ).data( 'edited', '' !== $( this ).val() );
 	} );
 
 	$( '#smac-rename' ).on( 'click', function() {
 		nameMode = 'rename';
+		$( '#smac-tpls' ).prop( 'hidden', true );
 		$( '#smac-name-title' ).text( str( 'nameRenameTitle' ) );
 		$( '#smac-name-input' ).val( B.title ).removeAttr( 'placeholder' );
 		openDialog( 'smac-name-dialog', '#smac-name-input' );
@@ -166,6 +181,7 @@
 	$( '#smac-name-form' ).on( 'submit', function( event ) {
 		event.preventDefault();
 		var name = $.trim( $( '#smac-name-input' ).val() );
+		var template = 'create' === nameMode ? $( 'input[name="smac-template"]:checked' ).val() || '' : '';
 		if ( ! name ) {
 			$( '#smac-name-input' ).attr( 'aria-invalid', 'true' ).trigger( 'focus' );
 			return;
@@ -173,7 +189,7 @@
 		$( '#smac-name-input' ).removeAttr( 'aria-invalid' );
 		var $save = $( '#smac-name-save' ).prop( 'disabled', true );
 
-		var done = 'create' === nameMode ? request( 'create', { title: name } ) : request( 'rename', { id: B.dashboardId, title: name } );
+		var done = 'create' === nameMode ? request( 'create', { title: name, template: template } ) : request( 'rename', { id: B.dashboardId, title: name } );
 		done.then( function( data ) {
 			window.location.href = dashboardUrl( data.id );
 		}, function( error ) {

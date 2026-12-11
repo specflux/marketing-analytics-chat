@@ -9,7 +9,7 @@
  * arguments), so a request cannot make the plugin run an ability the layout does
  * not already hold.
  *
- * Actions: specflux_mac_dashboard_create | _rename | _duplicate | _delete | _save | _tile
+ * Actions: specflux_mac_dashboard_create (blank or from a template) | _rename | _duplicate | _delete | _save | _tile
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -46,14 +46,23 @@ class Dashboard_Ajax {
 	private $loader;
 
 	/**
+	 * Templates.
+	 *
+	 * @var Dashboard_Templates
+	 */
+	private $templates;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Dashboard_Store|null $store  Store.
-	 * @param Tile_Loader|null     $loader Loader.
+	 * @param Dashboard_Store|null     $store     Store.
+	 * @param Tile_Loader|null         $loader    Loader.
+	 * @param Dashboard_Templates|null $templates Templates.
 	 */
-	public function __construct( ?Dashboard_Store $store = null, ?Tile_Loader $loader = null ) {
-		$this->store  = $store ?? new Dashboard_Store();
-		$this->loader = $loader ?? new Tile_Loader();
+	public function __construct( ?Dashboard_Store $store = null, ?Tile_Loader $loader = null, ?Dashboard_Templates $templates = null ) {
+		$this->store     = $store ?? new Dashboard_Store();
+		$this->loader    = $loader ?? new Tile_Loader();
+		$this->templates = $templates ?? new Dashboard_Templates();
 	}
 
 	/**
@@ -68,7 +77,7 @@ class Dashboard_Ajax {
 	}
 
 	/**
-	 * Create a dashboard.
+	 * Create a dashboard: blank, or from a template (`template` names one; the name defaults to the template's).
 	 *
 	 * @return void
 	 */
@@ -77,7 +86,25 @@ class Dashboard_Ajax {
 			return;
 		}
 
-		$id = $this->store->create( $this->post_text( 'title' ) );
+		$title    = $this->post_text( 'title' );
+		$template = isset( $_POST['template'] ) ? sanitize_key( wp_unslash( $_POST['template'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in authorize().
+		$layout   = null;
+
+		if ( '' !== $template ) {
+			// Every tile of the template is validated by Tile_Service inside build().
+			$layout = $this->templates->build( $template );
+			if ( is_wp_error( $layout ) ) {
+				$this->fail( $layout );
+				return;
+			}
+
+			if ( '' === $title ) {
+				$entry = Dashboard_Templates::get( $template );
+				$title = null === $entry ? '' : $entry['title'];
+			}
+		}
+
+		$id = $this->store->create( $title, $layout );
 		if ( is_wp_error( $id ) ) {
 			$this->fail( $id );
 			return;

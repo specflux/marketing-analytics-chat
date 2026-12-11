@@ -10,13 +10,6 @@
 .aui .smac-stack { display: flex; flex-direction: column; gap: 16px; }
 .aui .smac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
-/* Stat cards: label, number, delta stacked. */
-.aui .smac-stat { flex-direction: column; gap: 4px; justify-content: flex-start; }
-.aui .smac-stat .aui-stat-v { color: var(--aui-text); }
-.aui .smac-stat .smac-stat-none { color: var(--aui-text-4); }
-.aui .smac-stat-link { font-weight: 500; }
-.aui .smac-stats-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 0; }
-
 /* Suggestion chips are links into the chat, so they work without JavaScript. */
 .aui .smac-suggest a { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--aui-border-strong); border-radius: var(--aui-r-sm); background: var(--aui-surface); color: var(--aui-text-2); text-decoration: none; }
 .aui .smac-suggest a:hover { background: var(--aui-inset); color: var(--aui-text); }
@@ -103,6 +96,23 @@
 .aui .smac-tile-ph[data-size="S"] { grid-column: span 4; }
 .aui .smac-tile-ph[data-size="L"] { grid-column: span 12; }
 .aui .smac-tile.ui-sortable-helper { box-shadow: var(--aui-pop); }
+
+/* New dashboard: blank or a template, as a grid of small choice cards. */
+.aui .smac-tpls { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.aui .smac-tpls[hidden] { display: none; }
+.aui .smac-tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.aui .smac-tpl { display: block; position: relative; cursor: pointer; }
+.aui .smac-tpl input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.aui .smac-tpl-b { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 8px 12px; border: 1px solid var(--aui-border-strong); border-radius: var(--aui-r-sm); background: var(--aui-surface); }
+.aui .smac-tpl input:checked + .smac-tpl-b { border-color: var(--aui-accent); background: var(--aui-accent-soft); }
+.aui .smac-tpl input:focus-visible + .smac-tpl-b { outline: 2px solid var(--aui-accent); outline-offset: 2px; }
+.aui .smac-tpl-t { font-weight: 600; }
+.aui .smac-tpl-d { font-size: 12px; }
+.aui .smac-tpl-n { font-size: 12px; color: var(--aui-warn); }
+.aui .smac-bar-t { margin: 0; }
+@media (max-width: 480px) {
+	.aui .smac-tpl-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Empty dashboard. */
 .aui .smac-blank { padding: 20px; background: var(--aui-surface); }

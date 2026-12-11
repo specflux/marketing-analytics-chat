@@ -86,12 +86,11 @@ class Dashboard_Strings {
 			'dashboardUrl' => admin_url( 'admin.php?page=specflux-mac' ),
 			'connectUrl'  => Dashboard_Data::connections_url(),
 			'dashboardId' => $ctx['active'],
-			'classic'     => $ctx['classic'],
 			'title'       => $ctx['title'],
 			'layout'      => Dashboard_Layout::for_json( $ctx['layout'] ),
 			'tiles'       => $ctx['tiles'],
 			'state'       => (object) $ctx['state'],
-			'picker'      => $ctx['classic'] ? array() : Tile_Picker::groups(),
+			'picker'      => $ctx['empty'] ? array() : Tile_Picker::groups(),
 			'ranges'      => Dashboard_Range::labels(),
 			'i18n'        => self::builder_i18n(),
 		);

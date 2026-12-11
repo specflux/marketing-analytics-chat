@@ -329,7 +329,7 @@ class Admin {
 			);
 		}
 
-		// Dashboard behaviour: refresh the cached numbers, submit the ask box on Enter.
+		// Dashboard behaviour: submit the ask box on Enter.
 		if ( 'toplevel_page_specflux-mac' === $hook ) {
 			wp_enqueue_script(
 				'specflux-mac-dashboard',
@@ -337,16 +337,6 @@ class Admin {
 				array( 'jquery' ),
 				SPECFLUX_MAC_VERSION,
 				true
-			);
-
-			wp_localize_script(
-				'specflux-mac-dashboard',
-				'specfluxMacDashboard',
-				array(
-					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-					'nonce'   => wp_create_nonce( 'specflux_mac_admin' ),
-					'failed'  => __( 'The numbers could not be refreshed. Try again in a moment.', 'specflux-marketing-analytics-chat' ),
-				)
 			);
 
 			// Tile renderers (no dependencies) and the dashboard builder that drives them.

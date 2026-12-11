@@ -3,8 +3,7 @@
  * Dashboard data
  *
  * Small, side-effect-free helpers that shape what the Dashboard screen shows:
- * setup progress, the platform list, the headline stat cards and the recent
- * questions. Everything here reads state that already exists (credentials,
+ * setup progress, the platform list and the recent questions. Everything here reads state that already exists (credentials,
  * cached headline numbers, stored conversations). Nothing calls a remote API.
  *
  * @package Specflux_Marketing_Analytics
@@ -15,7 +14,6 @@ namespace Specflux_Marketing_Analytics\Admin;
 use Specflux_Marketing_Analytics\Credentials\Credential_Manager;
 use Specflux_Marketing_Analytics\Credentials\Platform_Registry;
 use Specflux_Marketing_Analytics\Dashboard\Tile_Source_Registry;
-use Specflux_Marketing_Analytics\Reports\Weekly_Summary;
 
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
@@ -212,104 +210,6 @@ class Dashboard_Data {
 		$first = is_array( $parts ) ? (string) $parts[0] : '';
 
 		return wp_trim_words( $first, 14, '…' );
-	}
-
-	/**
-	 * Headline stat cards from cached numbers.
-	 *
-	 * The numbers come from the dashboard widget's cached headline (the weekly
-	 * summary collector), so this never reads a remote API. Windows are what that
-	 * collector uses: 7 days for Analytics and Search Console, 3 days for Clarity.
-	 * There is no cached daily series, so the cards show no sparkline.
-	 *
-	 * @param array[]|null $headline  Cached headline items (Widget_Headline::cached()), or null when nothing is cached.
-	 * @param string[]     $connected Slugs of connected platforms.
-	 * @return array[] Each: key, label, state (data|empty|disconnected), value, change, has_change, url, platform.
-	 */
-	public static function stat_cards( $headline, array $connected ) {
-		$by_platform = array();
-
-		foreach ( (array) $headline as $item ) {
-			if ( is_array( $item ) && isset( $item['platform'] ) ) {
-				$by_platform[ (string) $item['platform'] ] = $item;
-			}
-		}
-
-		$specs = array(
-			array(
-				'key'       => 'sessions',
-				'label'     => __( 'Sessions, 7 days', 'specflux-marketing-analytics-chat' ),
-				'platform'  => 'ga4',
-				'fallback'  => Weekly_Summary::LOCAL_PLATFORM,
-				'fallback_label' => __( 'Visitors, 7 days', 'specflux-marketing-analytics-chat' ),
-				'tab'       => 'ga4',
-			),
-			array(
-				'key'      => 'clicks',
-				'label'    => __( 'Search clicks, 7 days', 'specflux-marketing-analytics-chat' ),
-				'platform' => 'gsc',
-				'tab'      => 'gsc',
-			),
-			array(
-				'key'      => 'clarity',
-				'label'    => __( 'Clarity sessions, 3 days', 'specflux-marketing-analytics-chat' ),
-				'platform' => 'clarity',
-				'tab'      => 'clarity',
-			),
-		);
-
-		$cards = array();
-
-		foreach ( $specs as $spec ) {
-			$platform = $spec['platform'];
-			$label    = $spec['label'];
-
-			// A site with no Analytics connection but an on-site stats plugin reports visitors instead.
-			if ( ! empty( $spec['fallback'] ) && ! in_array( $platform, $connected, true ) && isset( $by_platform[ $spec['fallback'] ] ) ) {
-				$platform = $spec['fallback'];
-				$label    = $spec['fallback_label'];
-			}
-
-			$card = array(
-				'key'        => $spec['key'],
-				'label'      => $label,
-				'platform'   => $platform,
-				'state'      => 'disconnected',
-				'value'      => null,
-				'change'     => null,
-				'has_change' => false,
-				'url'        => self::connections_url( $spec['tab'] ),
-			);
-
-			if ( in_array( $platform, $connected, true ) || isset( $by_platform[ $platform ] ) ) {
-				$item = $by_platform[ $platform ] ?? array();
-
-				if ( isset( $item['value'] ) && is_numeric( $item['value'] ) ) {
-					$card['state']      = 'data';
-					$card['value']      = (float) $item['value'];
-					$card['has_change'] = ! empty( $item['has_change'] ) && isset( $item['change'] ) && is_numeric( $item['change'] );
-					$card['change']     = $card['has_change'] ? (float) $item['change'] : null;
-				} else {
-					$card['state'] = 'empty';
-				}
-			}
-
-			$cards[] = $card;
-		}
-
-		return $cards;
-	}
-
-	/**
-	 * Delta text for a stat card, such as "+8.2%".
-	 *
-	 * @param float $change Percent change.
-	 * @return string
-	 */
-	public static function format_delta( $change ) {
-		$sign = $change > 0 ? '+' : ( $change < 0 ? '-' : '' );
-
-		return $sign . number_format_i18n( abs( $change ), 1 ) . '%';
 	}
 
 	/**

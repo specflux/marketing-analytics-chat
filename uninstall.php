@@ -136,6 +136,8 @@ function specflux_mac_uninstall_site() {
 		wp_delete_post( $dashboard_id, true );
 	}
 	delete_metadata( 'user', 0, 'specflux_mac_active_dashboard', '', true );
+	delete_option( 'specflux_mac_dashboards_started' );
+	delete_option( 'specflux_mac_default_dashboard' );
 
 	// Drop chat tables.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Uninstall cleanup.

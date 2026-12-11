@@ -15,26 +15,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use Specflux_Marketing_Analytics\Admin\Ui_Kit;
-use Specflux_Marketing_Analytics\Dashboard\Dashboard_Page;
 use Specflux_Marketing_Analytics\Dashboard\Dashboard_Range;
+use Specflux_Marketing_Analytics\Dashboard\Dashboard_Templates;
 
-$specflux_mac_saved     = ! $specflux_mac_ctx['classic'];
+$specflux_mac_saved     = ! $specflux_mac_ctx['empty'];
 $specflux_mac_range     = $specflux_mac_ctx['layout']['range'];
 $specflux_mac_is_custom = 'custom' === $specflux_mac_range['preset'];
 $specflux_mac_compare   = ! empty( $specflux_mac_ctx['layout']['compare'] );
 $specflux_mac_empty     = $specflux_mac_saved && empty( $specflux_mac_ctx['layout']['tiles'] );
+$specflux_mac_templates = Dashboard_Templates::for_picker();
 ?>
 <section class="aui-card smac-bar" id="smac-builder" aria-label="<?php echo esc_attr__( 'Dashboards', 'specflux-marketing-analytics-chat' ); ?>" data-empty="<?php echo $specflux_mac_empty ? '1' : '0'; ?>">
 	<div class="smac-bar-row">
-		<label class="aui-sr" for="smac-switcher"><?php esc_html_e( 'Dashboard', 'specflux-marketing-analytics-chat' ); ?></label>
-		<select id="smac-switcher" class="aui-select smac-switcher">
-			<option value="<?php echo esc_attr( Dashboard_Page::CLASSIC ); ?>"<?php selected( $specflux_mac_ctx['classic'] ); ?>><?php esc_html_e( 'Classic overview', 'specflux-marketing-analytics-chat' ); ?></option>
-			<?php foreach ( $specflux_mac_ctx['dashboards'] as $specflux_mac_dash ) : ?>
-				<option value="<?php echo esc_attr( $specflux_mac_dash['id'] ); ?>"<?php selected( $specflux_mac_ctx['active'], $specflux_mac_dash['id'] ); ?>><?php echo esc_html( $specflux_mac_dash['title'] ); ?></option>
-			<?php endforeach; ?>
-		</select>
-
 		<?php if ( $specflux_mac_saved ) : ?>
+			<label class="aui-sr" for="smac-switcher"><?php esc_html_e( 'Dashboard', 'specflux-marketing-analytics-chat' ); ?></label>
+			<select id="smac-switcher" class="aui-select smac-switcher">
+				<?php foreach ( $specflux_mac_ctx['dashboards'] as $specflux_mac_dash ) : ?>
+					<option value="<?php echo esc_attr( $specflux_mac_dash['id'] ); ?>"<?php selected( $specflux_mac_ctx['active'], $specflux_mac_dash['id'] ); ?>><?php echo esc_html( $specflux_mac_dash['title'] ); ?></option>
+				<?php endforeach; ?>
+			</select>
+
 			<div class="smac-bar-actions">
 				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-rename"><?php echo Ui_Kit::icon( 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Rename', 'specflux-marketing-analytics-chat' ); ?></button>
 				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-duplicate"><?php echo Ui_Kit::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Duplicate', 'specflux-marketing-analytics-chat' ); ?></button>
@@ -43,7 +43,7 @@ $specflux_mac_empty     = $specflux_mac_saved && empty( $specflux_mac_ctx['layou
 			</div>
 			<button type="button" class="aui-btn aui-btn--primary aui-end smac-add" id="smac-add" data-aui-open="smac-picker"><?php esc_html_e( 'Add tile', 'specflux-marketing-analytics-chat' ); ?></button>
 		<?php else : ?>
-			<button type="button" class="aui-btn aui-btn--primary aui-end" id="smac-new"><?php esc_html_e( 'Create a dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
+			<h2 class="aui-card-t smac-bar-t"><?php esc_html_e( 'Dashboards', 'specflux-marketing-analytics-chat' ); ?></h2>
 		<?php endif; ?>
 	</div>
 
@@ -89,10 +89,43 @@ $specflux_mac_empty     = $specflux_mac_saved && empty( $specflux_mac_ctx['layou
 	</div>
 <?php endif; ?>
 
-<?php // Name dialog: used to create and to rename. ?>
+<?php if ( ! $specflux_mac_saved ) : ?>
+	<div class="aui-empty aui-empty--dashed smac-blank" id="smac-none">
+		<span class="aui-tile"><?php echo Ui_Kit::icon( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></span>
+		<h2 class="aui-card-t"><?php esc_html_e( 'You have no dashboards', 'specflux-marketing-analytics-chat' ); ?></h2>
+		<p><?php esc_html_e( 'Start from a template (Overview, Store, Leads and more) or from a blank dashboard.', 'specflux-marketing-analytics-chat' ); ?></p>
+		<button type="button" class="aui-btn aui-btn--primary" data-smac-new><?php esc_html_e( 'New dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
+	</div>
+<?php endif; ?>
+
+<?php // Name dialog: used to create (blank or from a template) and to rename. ?>
 <div class="aui-backdrop" id="smac-name-dialog" hidden>
 	<form class="aui-dialog" role="dialog" aria-modal="true" aria-labelledby="smac-name-title" id="smac-name-form">
 		<h2 id="smac-name-title"><?php esc_html_e( 'Name this dashboard', 'specflux-marketing-analytics-chat' ); ?></h2>
+		<fieldset class="smac-tpls" id="smac-tpls">
+			<legend class="aui-label"><?php esc_html_e( 'Start from', 'specflux-marketing-analytics-chat' ); ?></legend>
+			<div class="smac-tpl-grid">
+				<label class="smac-tpl">
+					<input type="radio" name="smac-template" value="" checked data-title="">
+					<span class="smac-tpl-b">
+						<span class="smac-tpl-t"><?php esc_html_e( 'Blank', 'specflux-marketing-analytics-chat' ); ?></span>
+						<span class="smac-tpl-d aui-muted"><?php esc_html_e( 'Pick your own tiles.', 'specflux-marketing-analytics-chat' ); ?></span>
+					</span>
+				</label>
+				<?php foreach ( $specflux_mac_templates as $specflux_mac_template ) : ?>
+					<label class="smac-tpl">
+						<input type="radio" name="smac-template" value="<?php echo esc_attr( $specflux_mac_template['id'] ); ?>" data-title="<?php echo esc_attr( $specflux_mac_template['title'] ); ?>">
+						<span class="smac-tpl-b">
+							<span class="smac-tpl-t"><?php echo esc_html( $specflux_mac_template['title'] ); ?></span>
+							<span class="smac-tpl-d aui-muted"><?php echo esc_html( $specflux_mac_template['description'] ); ?></span>
+							<?php if ( ! $specflux_mac_template['ready'] ) : ?>
+								<span class="smac-tpl-n"><?php echo esc_html( $specflux_mac_template['needs'] ); ?></span>
+							<?php endif; ?>
+						</span>
+					</label>
+				<?php endforeach; ?>
+			</div>
+		</fieldset>
 		<div class="aui-field smac-name-field">
 			<label class="aui-label" for="smac-name-input"><?php esc_html_e( 'Name', 'specflux-marketing-analytics-chat' ); ?></label>
 			<input type="text" class="aui-input" id="smac-name-input" maxlength="80" autocomplete="off" required>

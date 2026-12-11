@@ -168,6 +168,31 @@ class CoreTileSourcesTest extends TestCase {
 	}
 
 	/**
+	 * SureCart shares the sales shape; it has revenue, orders and sales by source, and the Woo-only funnel and average order value do not exist for it.
+	 */
+	public function test_surecart_sources(): void {
+		$data          = $this->fixture( 'get-sales-by-source' );
+		$data['store'] = 'surecart';
+
+		$this->assertSame( 2200, $this->normalize( 'surecart_revenue', 'kpi', $data )['value'] );
+		$this->assertSame( 40, $this->normalize( 'surecart_orders', 'kpi', $data )['value'] );
+		$this->assertSame( 'bar', $this->normalize( 'surecart_sales_by_source', 'bar', $data )['shape'] );
+
+		foreach ( array( 'surecart_revenue', 'surecart_orders', 'surecart_sales_by_source' ) as $id ) {
+			$source = Tile_Source_Registry::get( $id );
+			$this->assertSame( 'surecart', $source['group'] );
+			$this->assertSame( 'surecart', $source['default_args']['store'], 'Reads the SureCart store, not the first one active.' );
+			$this->assertSame( 'marketing-analytics/get-sales-by-source', $source['ability'] );
+			$this->assertFalse( Tile_Source_Registry::is_available( $source ), 'Not listed until SureCart is connected, so Not connected without it.' );
+		}
+
+		$this->assertStringContainsString( 'SureCart', Tile_Source_Registry::get( 'surecart_revenue' )['label'] );
+		$this->assertNull( Tile_Source_Registry::get( 'surecart_funnel' ) );
+		$this->assertNull( Tile_Source_Registry::get( 'surecart_average_order_value' ) );
+		$this->assertSame( 'SureCart sales (Beta)', Tile_Source_Registry::group_label( 'surecart' ) );
+	}
+
+	/**
 	 * Average order value is no data when the ability had no orders to average.
 	 */
 	public function test_woo_average_order_value(): void {

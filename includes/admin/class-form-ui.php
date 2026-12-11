@@ -89,6 +89,7 @@ class Form_Ui {
 		'stripe'         => 'sales',
 		'woocommerce'    => 'sales',
 		'easy-digital-downloads' => 'sales',
+		'surecart'       => 'sales',
 		'givewp'         => 'sales',
 	);
 
