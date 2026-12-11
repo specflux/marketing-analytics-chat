@@ -98,6 +98,12 @@
 .aui .smac-check:hover { background: var(--aui-inset); }
 .aui .smac-checklist .smac-check + .smac-check { border-top: 1px solid var(--aui-border); }
 
+/* ---------- Numbered steps ---------- */
+.aui ol.smac-steps { margin: 0; padding-left: 22px; list-style: decimal; }
+.aui ol.smac-steps > li { display: list-item; margin: 0 0 6px; padding-left: 2px; }
+.aui ol.smac-steps > li:last-child { margin-bottom: 0; }
+.aui ol.smac-steps > li::marker { color: var(--aui-text-3); font-weight: 500; }
+
 /* ---------- Disclosure, definition list, code ---------- */
 .aui .smac-details summary { cursor: pointer; font-weight: 500; color: var(--aui-accent); }
 .aui .smac-details summary:focus-visible { outline: 2px solid var(--aui-accent); outline-offset: 2px; }

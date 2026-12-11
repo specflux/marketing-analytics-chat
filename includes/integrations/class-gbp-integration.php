@@ -71,7 +71,7 @@ class GBP_Integration {
 			'hosted'          => self::hosted_enabled(),
 			'incremental'     => true,
 			'cleanup_options' => array( GBP_Client::OPTION_SELECTION ),
-			'description'     => __( 'Beta. See how people find and contact your business on Google Search and Maps: views, website clicks, calls and direction requests, plus the searches that showed you. Needs your own Google Cloud OAuth client and Google\'s approval for the Business Profile APIs.', 'specflux-marketing-analytics-chat' ),
+			'description'     => __( 'See how people find and contact your business on Google Search and Maps: views, website clicks, calls, direction requests and the searches that showed you. Beta: needs your own Google Cloud OAuth client and Google\'s approval for the Business Profile APIs.', 'specflux-marketing-analytics-chat' ),
 			'help_url'        => 'https://developers.google.com/my-business/content/prereqs',
 			'prompt_hint'     => 'Google Business Profile (local listing), Beta: how many times the business was seen on Google Search and Maps (mobile and desktop), website clicks, calls, direction requests and bookings, the search terms that showed it, and review count and average rating. Say it is in Beta. Figures are only about the Business Profile, not the website, and Google publishes them a few days late.',
 			'connection_test' => array( __CLASS__, 'test_connection' ),

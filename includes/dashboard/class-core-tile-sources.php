@@ -851,7 +851,7 @@ class Core_Tile_Sources {
 			return ( empty( $data ) || ! empty( $data['no_data'] ) ) ? Tile_Payload::state( Tile_Payload::STATE_NO_DATA, (string) ( $data['message'] ?? '' ) ) : null;
 		};
 		$note      = static function () {
-			return __( 'Google publishes Business Profile figures a few days late, so the latest days can look low.', 'specflux-marketing-analytics-chat' );
+			return __( 'Google reports a few days late.', 'specflux-marketing-analytics-chat' );
 		};
 
 		foreach ( array(

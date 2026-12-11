@@ -56,7 +56,7 @@ $gbp_settings_url      = admin_url( 'admin.php?page=specflux-mac-settings&tab=go
 				<div>
 					<h3 class="smac-subhead"><?php esc_html_e( 'Before you connect: get Google\'s approval', 'specflux-marketing-analytics-chat' ); ?></h3>
 					<p class="smac-copy"><?php esc_html_e( 'Google gives the Business Profile APIs to approved Google Cloud projects only. It is free and done once.', 'specflux-marketing-analytics-chat' ); ?></p>
-					<ol class="smac-copy">
+					<ol class="smac-copy smac-steps">
 						<li><?php esc_html_e( 'Your Business Profile must be verified for 60 days or more and have a website.', 'specflux-marketing-analytics-chat' ); ?></li>
 						<li>
 							<?php esc_html_e( 'In Google Cloud Console, copy your project number, then send the access form and choose "Application for Basic API Access". Use an email that owns or manages the profile.', 'specflux-marketing-analytics-chat' ); ?>
@@ -87,7 +87,7 @@ $gbp_settings_url      = admin_url( 'admin.php?page=specflux-mac-settings&tab=go
 				<?php if ( '' !== $panel_state['message'] ) : ?>
 					<?php echo Form_Ui::notice( 'error', $panel_state['message'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Form_Ui::notice(). ?>
 				<?php else : ?>
-					<?php echo Form_Ui::notice( 'success', __( 'Connected! Choose the location or locations to read.', 'specflux-marketing-analytics-chat' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Form_Ui::notice(). ?>
+					<?php echo Form_Ui::notice( 'success', array() === $gbp_selection['locations'] ? __( 'Connected! Choose the location or locations to read.', 'specflux-marketing-analytics-chat' ) : __( 'Connected! Your Google Business Profile account is ready to use.', 'specflux-marketing-analytics-chat' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Form_Ui::notice(). ?>
 				<?php endif; ?>
 
 				<div>

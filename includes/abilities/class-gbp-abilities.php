@@ -453,13 +453,16 @@ class GBP_Abilities {
 	}
 
 	/**
-	 * One day row in the same terms as the totals
+	 * One day row: the headline figures only
 	 *
 	 * @param array $row Raw daily row.
 	 * @return array
 	 */
 	public static function summarise_row( array $row ) {
-		return array_merge( array( 'date' => $row['date'] ), self::summarise( $row ) );
+		$all = self::summarise( $row );
+
+		// The Search/Maps and device split is in the totals; a day only needs the headline figures.
+		return array_merge( array( 'date' => $row['date'] ), array_intersect_key( $all, array_flip( array( 'impressions', 'website_clicks', 'call_clicks', 'direction_requests', 'bookings', 'messaging_clicks' ) ) ) );
 	}
 
 	/**
