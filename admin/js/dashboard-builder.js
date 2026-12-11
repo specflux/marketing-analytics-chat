@@ -1,11 +1,14 @@
 /**
  * Dashboard builder: switcher, create / rename / duplicate / delete, the tile grid,
  * the "Add tile" picker, layout editing (drag or keyboard reorder, S/M/L sizes,
- * per-tile range and comparison), and the tile loader.
+ * per-tile range and comparison), targets on KPI tiles, formula tiles, and the tile loader.
  *
  * Page loads draw tiles from the cached answers embedded in specfluxMacBuilder.state;
  * tiles that are stale or missing are fetched afterwards over AJAX, three at a time,
  * with identical requests (same cache key and comparison) shared between tiles.
+ *
+ * Formula tiles are worked out on the server from the other tiles' cached answers, so they
+ * load after every other tile has finished and again whenever other tiles bring new numbers.
  *
  * Rendering of a tile's contents is specfluxMacTiles (admin/js/tiles.js).
  *
@@ -299,6 +302,13 @@
 		compareSelect.appendChild( el( 'option', { value: '0' }, str( 'compareOff' ) ) );
 		bar.appendChild( compareSelect );
 
+		if ( 'kpi' === tile.shape ) {
+			bar.appendChild( el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--secondary aui-btn--sm smac-target-btn', 'aria-label': fmt( str( 'targetAria' ), label ) }, tile.target ? str( 'targetEdit' ) : str( 'target' ) ) );
+		}
+		if ( 'formula' === tile.source ) {
+			bar.appendChild( el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--secondary aui-btn--sm smac-formula-edit', 'aria-label': fmt( str( 'formulaEditAria' ), label ) }, str( 'formulaEdit' ) ) );
+		}
+
 		var remove = el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--danger-outline aui-btn--sm smac-remove', 'aria-label': fmt( str( 'removeAria' ), label ) }, str( 'remove' ) );
 		bar.appendChild( remove );
 
@@ -331,6 +341,7 @@
 			} );
 			$el.find( '.smac-tile-range' ).val( tile.range && tile.range.preset ? tile.range.preset : '' );
 			$el.find( '.smac-tile-compare' ).val( null === tile.compare || undefined === tile.compare ? '' : ( tile.compare ? '1' : '0' ) );
+			$el.find( '.smac-target-btn' ).text( tile.target ? str( 'targetEdit' ) : str( 'target' ) );
 			$el.find( '.smac-up' ).attr( 'aria-disabled', 0 === index ? 'true' : 'false' );
 			$el.find( '.smac-down' ).attr( 'aria-disabled', index === layoutTiles.length - 1 ? 'true' : 'false' );
 			// Move an element only when it is out of place, so focus stays on a tile that did not move.
@@ -374,7 +385,7 @@
 					connectUrl: B.connectUrl,
 					toggleSlot: $el.find( '.smac-tile-tools' )[ 0 ],
 					onRetry: function() {
-						enqueue( [ id ], true );
+						refreshTile( id );
 					}
 				} );
 				view.drawn = view.payloadStamp;
@@ -386,7 +397,7 @@
 			}
 		} else {
 			T.render( body, { state: 'error', message: str( 'notLoaded' ) }, { onRetry: function() {
-				enqueue( [ id ], true );
+				refreshTile( id );
 			} } );
 			view.drawn = 'error';
 		}
@@ -453,6 +464,59 @@
 	var inflight = {};
 	var running = 0;
 	var batch = null;
+	var formulaDirty = false;
+
+	function isFormula( id ) {
+		var tile = tileById( id );
+		return !! tile && 'formula' === tile.source;
+	}
+
+	/**
+	 * Inputs of a formula tile (and of formulas it uses), so refreshing it refreshes the numbers it is worked out from.
+	 *
+	 * @param {string} id Tile id.
+	 * @return {string[]}
+	 */
+	function formulaInputs( id, seen ) {
+		seen = seen || {};
+		var tile = tileById( id );
+		var out = [];
+		if ( ! tile || 'formula' !== tile.source || seen[ id ] ) {
+			return out;
+		}
+		seen[ id ] = true;
+		var inputs = ( tile.args && tile.args.inputs ) || {};
+		Object.keys( inputs ).forEach( function( name ) {
+			var inputId = inputs[ name ];
+			if ( ! tileById( inputId ) || out.indexOf( inputId ) > -1 ) {
+				return;
+			}
+			if ( isFormula( inputId ) ) {
+				formulaInputs( inputId, seen ).forEach( function( nested ) {
+					if ( out.indexOf( nested ) < 0 ) {
+						out.push( nested );
+					}
+				} );
+			} else {
+				out.push( inputId );
+			}
+		} );
+		return out;
+	}
+
+	/**
+	 * Refresh one tile by hand. A formula has nothing of its own to fetch, so its inputs are refreshed first.
+	 *
+	 * @param {string} id Tile id.
+	 */
+	function refreshTile( id ) {
+		if ( isFormula( id ) ) {
+			enqueue( formulaInputs( id ), true );
+			enqueue( [ id ], false );
+			return;
+		}
+		enqueue( [ id ], true );
+	}
 
 	function requestKey( id ) {
 		var view = model.view[ id ];
@@ -477,7 +541,7 @@
 					entry.ids.push( id );
 				}
 			} else {
-				queue.push( { key: key, ids: [ id ], refresh: !! refresh } );
+				queue.push( { key: key, ids: [ id ], refresh: !! refresh, formula: isFormula( id ) } );
 			}
 			drawTile( id );
 		} );
@@ -486,7 +550,21 @@
 
 	function pump() {
 		while ( running < MAX_PARALLEL && queue.length ) {
-			run( queue.shift() );
+			// Formulas wait until every other tile has finished, so they are worked out from the newest numbers.
+			var next = -1;
+			queue.some( function( entry, index ) {
+				if ( ! entry.formula ) {
+					next = index;
+				}
+				return ! entry.formula;
+			} );
+			if ( next < 0 ) {
+				if ( running > 0 ) {
+					return;
+				}
+				next = 0;
+			}
+			run( queue.splice( next, 1 )[ 0 ] );
 		}
 	}
 
@@ -503,6 +581,9 @@
 				view.loading = false;
 				if ( data.payload ) {
 					setPayload( id, data );
+				}
+				if ( ! entry.formula ) {
+					formulaDirty = true;
 				}
 				drawTile( id );
 
@@ -544,6 +625,18 @@
 		function finish() {
 			delete inflight[ entry.key ];
 			running--;
+			// New numbers arrived for other tiles: work every formula out again from them.
+			if ( formulaDirty && 0 === queue.length && 0 === running ) {
+				formulaDirty = false;
+				var formulas = model.layout.tiles.filter( function( tile ) {
+					return 'formula' === tile.source;
+				} ).map( function( tile ) {
+					return tile.id;
+				} );
+				if ( formulas.length ) {
+					enqueue( formulas, false );
+				}
+			}
 			if ( batch && 0 === queue.length && 0 === running ) {
 				var done = batch;
 				batch = null;
@@ -584,6 +677,10 @@
 			view.rangeLabel = info.range_label;
 
 			if ( onlyChanged && ! changed && view.payload ) {
+				// A target is not part of the cache key, so a changed target arrives as a changed goal on the same figures.
+				if ( info.payload && JSON.stringify( info.payload.goal || null ) !== JSON.stringify( view.payload.goal || null ) ) {
+					setPayload( id, info );
+				}
 				drawTile( id );
 				return;
 			}
@@ -753,8 +850,7 @@
 	} );
 
 	$grid.on( 'click', '.smac-refresh', function() {
-		var id = $( this ).closest( '.smac-tile' ).attr( 'data-tile' );
-		enqueue( [ id ], true );
+		refreshTile( $( this ).closest( '.smac-tile' ).attr( 'data-tile' ) );
 	} );
 
 	$( '#smac-edit' ).on( 'click', function() {
@@ -973,6 +1069,253 @@
 	function defaultSize( shape ) {
 		return 'kpi' === shape ? 'S' : ( 'table' === shape ? 'L' : 'M' );
 	}
+
+	/* ------------------------------------------------------------------ targets */
+
+	var targetId = null;
+
+	function parseNumber( text ) {
+		var clean = String( text || '' ).replace( /[,\s]/g, '' );
+		return /^\d+(\.\d+)?$|^\.\d+$/.test( clean ) ? Number( clean ) : NaN;
+	}
+
+	$grid.on( 'click', '.smac-target-btn', function() {
+		targetId = $( this ).closest( '.smac-tile' ).attr( 'data-tile' );
+		var index = layoutIndex( targetId );
+		var tile = model.layout.tiles[ index ];
+		var target = tile && tile.target ? tile.target : null;
+		var payload = model.view[ targetId ] ? model.view[ targetId ].payload : null;
+
+		$( '#smac-target-for' ).text( fmt( str( 'targetFor' ), tileById( targetId ).label ) );
+		$( '#smac-target-value' ).val( target ? String( target.value ) : '' ).removeAttr( 'aria-invalid' );
+		$( '#smac-target-direction' ).val( target ? target.direction : 'higher' );
+		// A percent, rate or average is judged as it is; money and counts are usually totals.
+		$( '#smac-target-basis' ).val( target ? target.basis : ( payload && '%' === payload.unit ? 'rate' : 'total' ) );
+		$( '#smac-target-msg' ).text( '' );
+		$( '#smac-target-remove' ).prop( 'hidden', ! target );
+		openDialog( 'smac-target-dialog', '#smac-target-value' );
+	} );
+
+	function saveTarget( target ) {
+		var index = layoutIndex( targetId );
+		if ( index < 0 ) {
+			closeDialog( 'smac-target-dialog' );
+			return;
+		}
+		var label = tileById( targetId ).label;
+		var next = clone( model.layout );
+		next.tiles[ index ].target = target;
+		$( '#smac-target-save, #smac-target-remove' ).prop( 'disabled', true );
+		commit( next, false, fmt( str( target ? 'targetSaved' : 'targetRemoved' ), label ) ).then( function() {
+			closeDialog( 'smac-target-dialog' );
+		}, function( error ) {
+			$( '#smac-target-msg' ).text( error.message );
+		} ).then( function() {
+			$( '#smac-target-save, #smac-target-remove' ).prop( 'disabled', false );
+		} );
+	}
+
+	$( '#smac-target-form' ).on( 'submit', function( event ) {
+		event.preventDefault();
+		var value = parseNumber( $( '#smac-target-value' ).val() );
+		if ( ! isFinite( value ) || value <= 0 ) {
+			$( '#smac-target-value' ).attr( 'aria-invalid', 'true' ).trigger( 'focus' );
+			$( '#smac-target-msg' ).text( str( 'targetInvalid' ) );
+			return;
+		}
+		$( '#smac-target-value' ).removeAttr( 'aria-invalid' );
+		saveTarget( { value: value, direction: $( '#smac-target-direction' ).val(), basis: $( '#smac-target-basis' ).val() } );
+	} );
+
+	$( '#smac-target-remove' ).on( 'click', function() {
+		saveTarget( null );
+	} );
+
+	/* ------------------------------------------------------------------ formula tiles */
+
+	var LETTERS = 'abcdefghijkl'.split( '' );
+	var formulaEditId = null;
+	var formulaTimer = null;
+	var formulaSeq = 0;
+	var formulaOk = false;
+
+	function kpiChoices( excludeId ) {
+		return model.layout.tiles.filter( function( tile ) {
+			return 'kpi' === tile.shape && tile.id !== excludeId && tileById( tile.id );
+		} ).map( function( tile ) {
+			return { id: tile.id, label: tileById( tile.id ).label };
+		} );
+	}
+
+	function addFormulaRow( letter, selected, choices ) {
+		var rows = document.getElementById( 'smac-formula-rows' );
+		var row = el( 'div', { 'class': 'smac-formula-row', 'data-letter': letter } );
+		var id = 'smac-formula-in-' + letter;
+		row.appendChild( el( 'label', { 'class': 'smac-formula-letter', 'for': id }, letter.toUpperCase() ) );
+		var select = el( 'select', { 'class': 'aui-select', id: id, 'aria-label': fmt( str( 'formulaInputAria' ), letter.toUpperCase() ) } );
+		select.appendChild( el( 'option', { value: '' }, str( 'formulaPick' ) ) );
+		choices.forEach( function( choice ) {
+			var option = el( 'option', { value: choice.id }, choice.label );
+			if ( choice.id === selected ) {
+				option.selected = true;
+			}
+			select.appendChild( option );
+		} );
+		row.appendChild( select );
+		if ( rows.children.length >= 2 ) {
+			row.appendChild( el( 'button', { type: 'button', 'class': 'aui-btn aui-btn--ghost aui-btn--sm smac-formula-drop', 'aria-label': fmt( str( 'formulaDropAria' ), letter.toUpperCase() ) }, str( 'remove' ) ) );
+		}
+		rows.appendChild( row );
+	}
+
+	function formulaForm() {
+		var inputs = {};
+		$( '#smac-formula-rows .smac-formula-row' ).each( function() {
+			var value = $( this ).find( 'select' ).val();
+			if ( value ) {
+				inputs[ this.getAttribute( 'data-letter' ) ] = value;
+			}
+		} );
+		return { expression: $.trim( $( '#smac-formula-expr' ).val() ), unit: $( '#smac-formula-unit' ).val(), inputs: inputs };
+	}
+
+	function openFormula( editId ) {
+		formulaEditId = editId || null;
+		var choices = kpiChoices( formulaEditId );
+		var current = formulaEditId ? model.layout.tiles[ layoutIndex( formulaEditId ) ] : null;
+		var args = current && current.args ? current.args : {};
+		var inputs = args.inputs || {};
+
+		$( '#smac-formula-title' ).text( str( formulaEditId ? 'formulaEditTitle' : 'formulaAddTitle' ) );
+		$( '#smac-formula-name' ).val( current ? tileById( current.id ).label : '' );
+		$( '#smac-formula-expr' ).val( args.expression || '' );
+		$( '#smac-formula-unit' ).val( args.unit || 'auto' );
+		$( '#smac-formula-rows' ).empty();
+		var letters = Object.keys( inputs ).length ? Object.keys( inputs ) : [ 'a', 'b' ];
+		letters.forEach( function( letter ) {
+			addFormulaRow( letter, inputs[ letter ] || '', choices );
+		} );
+		$( '#smac-formula-none' ).prop( 'hidden', choices.length > 0 );
+		$( '#smac-formula-more' ).prop( 'hidden', 0 === choices.length );
+		$( '#smac-formula-msg' ).removeClass( 'is-ok is-bad' ).text( '' );
+		formulaOk = false;
+		openDialog( 'smac-formula-dialog', choices.length ? ( formulaEditId ? '#smac-formula-expr' : '#smac-formula-name' ) : '#smac-formula-name' );
+		if ( formulaEditId ) {
+			checkFormula();
+		}
+	}
+
+	function checkFormula() {
+		window.clearTimeout( formulaTimer );
+		var form = formulaForm();
+		var $msg = $( '#smac-formula-msg' );
+		var seq = ++formulaSeq;
+		formulaOk = false;
+
+		if ( ! form.expression ) {
+			$msg.removeClass( 'is-ok is-bad' ).text( '' );
+			return Promise.resolve( false );
+		}
+
+		$msg.removeClass( 'is-ok is-bad' ).text( str( 'formulaChecking' ) );
+		return request( 'formula_check', { id: B.dashboardId, expression: form.expression, unit: form.unit, inputs: JSON.stringify( form.inputs ), tile: formulaEditId || '' } ).then( function( data ) {
+			if ( seq === formulaSeq ) {
+				formulaOk = true;
+				$msg.removeClass( 'is-bad' ).addClass( 'is-ok' ).text( data.message );
+			}
+			return true;
+		}, function( error ) {
+			if ( seq === formulaSeq ) {
+				$msg.removeClass( 'is-ok' ).addClass( 'is-bad' ).text( error.message );
+			}
+			return false;
+		} );
+	}
+
+	function queueFormulaCheck() {
+		window.clearTimeout( formulaTimer );
+		formulaOk = false;
+		formulaTimer = window.setTimeout( checkFormula, 350 );
+	}
+
+	$( '#smac-add-formula' ).on( 'click', function() {
+		openFormula( null );
+	} );
+
+	$grid.on( 'click', '.smac-formula-edit', function() {
+		openFormula( $( this ).closest( '.smac-tile' ).attr( 'data-tile' ) );
+	} );
+
+	$( '#smac-formula-more' ).on( 'click', function() {
+		var used = {};
+		$( '#smac-formula-rows .smac-formula-row' ).each( function() {
+			used[ this.getAttribute( 'data-letter' ) ] = true;
+		} );
+		var free = LETTERS.filter( function( letter ) {
+			return ! used[ letter ];
+		} )[ 0 ];
+		if ( free ) {
+			addFormulaRow( free, '', kpiChoices( formulaEditId ) );
+			$( '#smac-formula-in-' + free ).trigger( 'focus' );
+		}
+	} );
+
+	$( '#smac-formula-rows' ).on( 'click', '.smac-formula-drop', function() {
+		$( this ).closest( '.smac-formula-row' ).remove();
+		queueFormulaCheck();
+	} );
+
+	$( '#smac-formula-rows' ).on( 'change', 'select', queueFormulaCheck );
+	$( '#smac-formula-expr' ).on( 'input', queueFormulaCheck );
+	$( '#smac-formula-unit' ).on( 'change', queueFormulaCheck );
+
+	// A name made from the formula itself when none is typed, for example "Revenue ÷ Paid orders".
+	function defaultFormulaName( form ) {
+		var labels = {};
+		kpiChoices( formulaEditId ).forEach( function( choice ) {
+			Object.keys( form.inputs ).forEach( function( letter ) {
+				if ( form.inputs[ letter ] === choice.id ) {
+					labels[ letter ] = choice.label;
+				}
+			} );
+		} );
+		var text = form.expression.replace( /[A-Za-z][A-Za-z0-9_]*/g, function( word ) {
+			return labels[ word.toLowerCase() ] || word;
+		} ).replace( /\*/g, '\u00d7' ).replace( /\//g, '\u00f7' ).replace( /\s+/g, ' ' );
+		return text.length > 80 ? text.slice( 0, 79 ) + '\u2026' : text;
+	}
+
+	$( '#smac-formula-form' ).on( 'submit', function( event ) {
+		event.preventDefault();
+		var form = formulaForm();
+		var $save = $( '#smac-formula-save' ).prop( 'disabled', true );
+
+		checkFormula().then( function( ok ) {
+			if ( ! ok ) {
+				$( '#smac-formula-expr' ).trigger( 'focus' );
+				return null;
+			}
+			var name = $.trim( $( '#smac-formula-name' ).val() ) || defaultFormulaName( form );
+			var next = clone( model.layout );
+			var args = { expression: form.expression, unit: form.unit, inputs: form.inputs };
+
+			if ( formulaEditId ) {
+				var index = layoutIndex( formulaEditId );
+				next.tiles[ index ].args = args;
+				next.tiles[ index ].title = name;
+			} else {
+				next.tiles.push( { id: newId(), source: 'formula', shape: 'kpi', args: args, ability: '', title: name, size: 'S', range: null, compare: null, target: null } );
+			}
+
+			return commit( next, false, fmt( str( formulaEditId ? 'formulaUpdated' : 'formulaAdded' ), name ) ).then( function() {
+				closeDialog( 'smac-formula-dialog' );
+			}, function( error ) {
+				$( '#smac-formula-msg' ).removeClass( 'is-ok' ).addClass( 'is-bad' ).text( error.message );
+			} );
+		} ).then( function() {
+			$save.prop( 'disabled', false );
+		} );
+	} );
 
 	/* ------------------------------------------------------------------ start */
 

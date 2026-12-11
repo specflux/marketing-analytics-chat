@@ -59,7 +59,19 @@
 		tableLabelPlain: 'Table (scrolls sideways)',
 		more: 'More',
 		less: 'Less',
-		noteAbout: 'About this figure'
+		noteAbout: 'About this figure',
+		goalOfTarget: '%s of target',
+		goalTarget: 'Target %s',
+		goalLower: 'Lower is better.',
+		goalPace: 'Pace so far: %1$s expected by day %2$s of %3$s (target × %2$s ÷ %3$s).',
+		goalMet: 'Target met',
+		goalAhead: 'Ahead of pace',
+		goalNear: 'Close to target',
+		goalNearPace: 'Just behind pace',
+		goalBehind: 'Behind pace',
+		goalMissed: 'Target missed',
+		goalOver: 'Over target',
+		goalAria: 'Progress toward the target: %s'
 	};
 
 	/**
@@ -171,7 +183,7 @@
 		unit = unit || '';
 		if ( isCurrency( unit ) ) {
 			try {
-				return numberFormat( 'c' + unit + ( compact ? 'k' : '' ), compact ? { style: 'currency', currency: unit, notation: 'compact', maximumFractionDigits: 1 } : { style: 'currency', currency: unit, maximumFractionDigits: Math.abs( value ) >= 1000 ? 0 : 2 } ).format( value );
+				return numberFormat( 'c' + unit + ( compact ? 'k' : ( Math.abs( value ) >= 1000 ? '0' : '2' ) ), compact ? { style: 'currency', currency: unit, notation: 'compact', maximumFractionDigits: 1 } : { style: 'currency', currency: unit, maximumFractionDigits: Math.abs( value ) >= 1000 ? 0 : 2 } ).format( value );
 			} catch ( e ) {
 				return formatNumber( value ) + ' ' + unit;
 			}
@@ -182,6 +194,9 @@
 		}
 		if ( 's' === unit ) {
 			return formatSeconds( value );
+		}
+		if ( 'x' === unit ) {
+			return text + '\u00d7';
 		}
 		if ( '' === unit ) {
 			return text;
@@ -641,7 +656,71 @@
 			}
 			wrap.appendChild( line );
 		}
+		if ( payload.goal && 'object' === typeof payload.goal ) {
+			wrap.appendChild( renderGoal( payload ) );
+		}
 		return wrap;
+	}
+
+	/**
+	 * Progress toward a KPI tile's target: a bar, the share reached, a status in words (never colour alone) and how pace is worked out.
+	 *
+	 * @param {Object} payload Ok KPI payload with a `goal` block.
+	 * @return {Element}
+	 */
+	function renderGoal( payload ) {
+		var goal = payload.goal;
+		var unit = payload.unit;
+		var pct = Number( goal.percent );
+		var pctText = formatNumber( Math.abs( pct ) < 10 ? Math.round( pct * 10 ) / 10 : Math.round( pct ) ) + '%';
+		var lower = 'lower' === goal.direction;
+		var label;
+		switch ( goal.status ) {
+			case 'met':
+				label = t( 'goalMet' );
+				break;
+			case 'ahead':
+				label = t( 'goalAhead' );
+				break;
+			case 'near':
+				label = t( goal.pace ? 'goalNearPace' : 'goalNear' );
+				break;
+			case 'behind':
+				label = t( 'goalBehind' );
+				break;
+			default:
+				label = t( lower ? 'goalOver' : 'goalMissed' );
+		}
+		var tone = ( 'met' === goal.status || 'ahead' === goal.status ) ? 'good' : ( 'near' === goal.status ? 'warn' : 'bad' );
+
+		var box = el( 'div', { 'class': 'smac-goal smac-goal--' + tone } );
+		var bar = el( 'div', {
+			'class': 'smac-goal-bar',
+			role: 'progressbar',
+			'aria-valuemin': '0',
+			'aria-valuemax': '100',
+			'aria-valuenow': String( Math.max( 0, Math.min( 100, Math.round( pct ) ) ) ),
+			'aria-valuetext': t( 'goalOfTarget', pctText ) + ', ' + label,
+			'aria-label': t( 'goalAria', formatValue( goal.target, unit ) )
+		} );
+		bar.appendChild( el( 'span', { 'class': 'smac-goal-fill', style: 'width:' + Math.max( 0, Math.min( 100, pct ) ) + '%' } ) );
+		if ( goal.pace && goal.target > 0 ) {
+			bar.appendChild( el( 'span', { 'class': 'smac-goal-pace', 'aria-hidden': 'true', style: 'left:' + Math.max( 0, Math.min( 100, goal.pace.expected / goal.target * 100 ) ) + '%' } ) );
+		}
+		box.appendChild( bar );
+
+		var line = el( 'div', { 'class': 'smac-goal-line' } );
+		line.appendChild( el( 'span', { 'class': 'smac-goal-pct' }, t( 'goalOfTarget', pctText ) ) );
+		line.appendChild( el( 'span', { 'class': 'smac-goal-status' }, label ) );
+		box.appendChild( line );
+
+		var detail = t( 'goalTarget', formatValue( goal.target, unit ) ) + '.' + ( lower ? ' ' + t( 'goalLower' ) : '' );
+		if ( goal.pace ) {
+			detail += ' ' + t( 'goalPace', formatValue( goal.pace.expected, unit ), goal.pace.day, goal.pace.days );
+		}
+		box.appendChild( el( 'div', { 'class': 'aui-muted smac-goal-detail' }, detail ) );
+
+		return box;
 	}
 
 	/**

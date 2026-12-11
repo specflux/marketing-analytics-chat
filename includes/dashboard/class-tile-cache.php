@@ -103,6 +103,10 @@ class Tile_Cache {
 	 * @return string 32 hex characters.
 	 */
 	public static function key( array $tile ) {
+		if ( Formula_Tile::is_formula( $tile ) ) {
+			return Formula_Tile::key( $tile );
+		}
+
 		$source = Tile_Source_Registry::get( (string) ( $tile['source'] ?? '' ) );
 		$rerun  = null !== $source && 'rerun' === $source['compare'];
 

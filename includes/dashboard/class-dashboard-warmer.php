@@ -192,6 +192,11 @@ class Dashboard_Warmer {
 			wp_set_current_user( $dashboard['viewed_by'] );
 
 			foreach ( $dashboard['layout']['tiles'] as $tile ) {
+				// A formula is worked out from its inputs' cached answers; there is nothing to warm.
+				if ( Formula_Tile::is_formula( $tile ) ) {
+					continue;
+				}
+
 				$definition = $this->loader->definition( $dashboard['layout'], $tile );
 				$key        = Tile_Cache::key( $definition );
 

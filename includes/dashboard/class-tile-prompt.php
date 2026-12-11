@@ -57,7 +57,9 @@ class Tile_Prompt {
 	 */
 	public static function build( array $tile, $label, array $definition, array $peek ) {
 		$source = Tile_Source_Registry::get( (string) ( $tile['source'] ?? '' ) );
-		if ( null !== $source ) {
+		if ( Formula_Tile::SOURCE === ( $tile['source'] ?? '' ) ) {
+			$from = __( 'a formula of other tiles', 'specflux-marketing-analytics-chat' );
+		} elseif ( null !== $source ) {
 			$from = $source['label'];
 		} else {
 			$ability = (string) ( $tile['ability'] ?? '' );

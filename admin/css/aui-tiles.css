@@ -35,6 +35,19 @@
 .aui .smac-kpi-prev { font-size: 12px; }
 .aui .smac-spark { max-width: 40%; }
 
+/* Target progress on a KPI tile: bar, share in words, status in words, how pace is worked out. */
+.aui .smac-goal { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; --smac-goal: var(--aui-accent); }
+.aui .smac-goal--good { --smac-goal: var(--aui-ok); }
+.aui .smac-goal--warn { --smac-goal: var(--aui-warn); }
+.aui .smac-goal--bad { --smac-goal: var(--aui-bad); }
+.aui .smac-goal-bar { position: relative; height: 8px; border-radius: 4px; background: var(--aui-inset-strong); overflow: visible; }
+.aui .smac-goal-fill { display: block; height: 100%; border-radius: 4px; background: var(--smac-goal); }
+.aui .smac-goal-pace { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--aui-text); border-radius: 1px; }
+.aui .smac-goal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.aui .smac-goal-pct { color: var(--aui-text); font-weight: 600; }
+.aui .smac-goal-status { color: var(--smac-goal); font-weight: 600; }
+.aui .smac-goal-detail { font-size: 12px; line-height: 16px; }
+
 /* Tables inside a tile stay compact. A table wider than its card scrolls sideways inside the card (a focusable region), keeps its headers whole, and pins its first column; soft edges show there is more. */
 .aui .smac-table-wrap {
 	max-height: 320px;

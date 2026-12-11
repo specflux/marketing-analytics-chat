@@ -14,6 +14,7 @@
  *         "ability": "",            only for source "generic"
  *         "title": "",              optional; the source label is used when empty
  *         "size": "S",              S, M or L on the 12-column grid (4, 6, 12 columns)
+ *         "target": null,           KPI tiles only: { value, direction: higher|lower, basis: total|rate } (see Tile_Goal)
  *         "range": null,            per-tile override, same spec as the dashboard's
  *         "compare": null,          per-tile override; null inherits
  *         "order": 0 }              position, rewritten from the array order on every save
@@ -22,7 +23,9 @@
  *
  * Every new or changed tile is checked with Tile_Service::validate(), so an unknown
  * source, a shape the source does not offer, a non-readonly ability or arguments the
- * ability's input_schema rejects never reach storage. There is deliberately no limit
+ * ability's input_schema rejects never reach storage. A Formula tile (source `formula`, see
+ * Formula_Tile) runs no ability; its expression, inputs and cycles are checked against the
+ * other tiles of the layout instead. There is deliberately no limit
  * on the number of tiles (WordPress.org guideline 5).
  *
  * @package Specflux_Marketing_Analytics
@@ -139,6 +142,13 @@ class Dashboard_Layout {
 
 			$seen[ $tile['id'] ] = true;
 
+			if ( Formula_Tile::is_formula( $tile ) ) {
+				// Checked against the whole layout below, once every tile is known.
+				$tile['order'] = count( $tiles );
+				$tiles[]       = $tile;
+				continue;
+			}
+
 			if ( ! isset( $known[ $tile['id'] ] ) || self::identity( $tile ) !== $known[ $tile['id'] ] ) {
 				$valid = $service->validate(
 					array(
@@ -155,6 +165,23 @@ class Dashboard_Layout {
 
 			$tile['order'] = count( $tiles );
 			$tiles[]       = $tile;
+		}
+
+		$by_id = array();
+		foreach ( $tiles as $tile ) {
+			$by_id[ $tile['id'] ] = $tile;
+		}
+
+		foreach ( $tiles as $tile ) {
+			// A formula that is unchanged from what is stored is not re-checked, so removing a tile it uses does not block saving; it shows an honest message instead.
+			if ( ! Formula_Tile::is_formula( $tile ) || ( isset( $known[ $tile['id'] ] ) && self::identity( $tile ) === $known[ $tile['id'] ] ) ) {
+				continue;
+			}
+
+			$valid = Formula_Tile::validate( $tile, $by_id );
+			if ( is_wp_error( $valid ) ) {
+				return new WP_Error( $valid->get_error_code(), $valid->get_error_message(), array( 'tile_id' => $tile['id'] ) );
+			}
 		}
 
 		return array(
@@ -254,6 +281,12 @@ class Dashboard_Layout {
 			return new WP_Error( 'tile_invalid_args', __( 'Tile arguments must be an object.', 'specflux-marketing-analytics-chat' ), array( 'tile_id' => $id ) );
 		}
 
+		if ( Formula_Tile::SOURCE === $source ) {
+			// A formula is always one figure; its arguments are an expression, a unit and its input tiles.
+			$shape = 'kpi';
+			$args  = Formula_Tile::clean_args( $args );
+		}
+
 		$ability = '';
 		if ( Tile_Service::GENERIC_SOURCE === $source ) {
 			$ability = isset( $raw['ability'] ) && is_string( $raw['ability'] ) ? $raw['ability'] : '';
@@ -272,16 +305,26 @@ class Dashboard_Layout {
 			$size = self::default_size( $shape );
 		}
 
+		// A target only makes sense on a single figure.
+		$target = null;
+		if ( 'kpi' === $shape ) {
+			$target = Tile_Goal::sanitize( $raw['target'] ?? null );
+			if ( is_wp_error( $target ) ) {
+				return new WP_Error( $target->get_error_code(), $target->get_error_message(), array( 'tile_id' => $id ) );
+			}
+		}
+
 		return array(
 			'id'      => $id,
 			'source'  => $source,
 			'shape'   => $shape,
-			'args'    => map_deep( $args, array( self::class, 'clean_arg' ) ),
+			'args'    => Formula_Tile::SOURCE === $source ? $args : map_deep( $args, array( self::class, 'clean_arg' ) ),
 			'ability' => $ability,
 			'title'   => $title,
 			'size'    => $size,
 			'range'   => Dashboard_Range::sanitize( $raw['range'] ?? null ),
 			'compare' => isset( $raw['compare'] ) ? (bool) $raw['compare'] : null,
+			'target'  => $target,
 			'order'   => 0,
 		);
 	}

@@ -41,7 +41,10 @@ $specflux_mac_templates = Dashboard_Templates::for_picker();
 				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-delete" data-aui-open="smac-delete-dialog"><?php echo Ui_Kit::icon( 'x' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><?php esc_html_e( 'Delete', 'specflux-marketing-analytics-chat' ); ?></button>
 				<button type="button" class="aui-btn aui-btn--secondary aui-btn--sm" id="smac-new"><?php esc_html_e( 'New dashboard', 'specflux-marketing-analytics-chat' ); ?></button>
 			</div>
-			<button type="button" class="aui-btn aui-btn--primary aui-end smac-add" id="smac-add" data-aui-open="smac-picker"><?php esc_html_e( 'Add tile', 'specflux-marketing-analytics-chat' ); ?></button>
+			<span class="smac-add-group aui-end">
+				<button type="button" class="aui-btn aui-btn--secondary" id="smac-add-formula"><?php esc_html_e( 'Add formula tile', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--primary smac-add" id="smac-add" data-aui-open="smac-picker"><?php esc_html_e( 'Add tile', 'specflux-marketing-analytics-chat' ); ?></button>
+			</span>
 		<?php else : ?>
 			<h2 class="aui-card-t smac-bar-t"><?php esc_html_e( 'Dashboards', 'specflux-marketing-analytics-chat' ); ?></h2>
 		<?php endif; ?>
@@ -165,5 +168,76 @@ $specflux_mac_templates = Dashboard_Templates::for_picker();
 				<button type="button" class="aui-btn aui-btn--primary" data-aui-close><?php esc_html_e( 'Done', 'specflux-marketing-analytics-chat' ); ?></button>
 			</div>
 		</div>
+	</div>
+
+	<?php // Target dialog: set or remove the target of a KPI tile. ?>
+	<div class="aui-backdrop" id="smac-target-dialog" hidden>
+		<form class="aui-dialog smac-target-dialog" role="dialog" aria-modal="true" aria-labelledby="smac-target-title" id="smac-target-form" novalidate>
+			<h2 id="smac-target-title"><?php esc_html_e( 'Set a target', 'specflux-marketing-analytics-chat' ); ?></h2>
+			<p class="aui-muted smac-target-for" id="smac-target-for"></p>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-target-value"><?php esc_html_e( 'Target', 'specflux-marketing-analytics-chat' ); ?></label>
+				<input type="text" inputmode="decimal" class="aui-input" id="smac-target-value" autocomplete="off" aria-describedby="smac-target-msg" placeholder="<?php echo esc_attr__( 'For example 1500', 'specflux-marketing-analytics-chat' ); ?>">
+			</div>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-target-direction"><?php esc_html_e( 'Better means', 'specflux-marketing-analytics-chat' ); ?></label>
+				<select class="aui-select" id="smac-target-direction">
+					<option value="higher"><?php esc_html_e( 'Higher is better', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="lower"><?php esc_html_e( 'Lower is better', 'specflux-marketing-analytics-chat' ); ?></option>
+				</select>
+			</div>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-target-basis"><?php esc_html_e( 'This figure is', 'specflux-marketing-analytics-chat' ); ?></label>
+				<select class="aui-select" id="smac-target-basis" aria-describedby="smac-target-basis-help">
+					<option value="total"><?php esc_html_e( 'A total for the period (orders, revenue)', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="rate"><?php esc_html_e( 'An average or rate (conversion rate, order value)', 'specflux-marketing-analytics-chat' ); ?></option>
+				</select>
+				<p class="aui-muted smac-help" id="smac-target-basis-help"><?php esc_html_e( 'For a total, a period that is still going (This month so far, or a custom range that ends later) also shows the pace: target × days passed ÷ days in the period.', 'specflux-marketing-analytics-chat' ); ?></p>
+			</div>
+			<p class="smac-form-msg" id="smac-target-msg" role="alert"></p>
+			<div class="aui-dialog-f">
+				<button type="button" class="aui-btn aui-btn--ghost smac-target-remove" id="smac-target-remove" hidden><?php esc_html_e( 'Remove target', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="button" class="aui-btn aui-btn--secondary" data-aui-close><?php esc_html_e( 'Cancel', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="submit" class="aui-btn aui-btn--primary" id="smac-target-save"><?php esc_html_e( 'Save target', 'specflux-marketing-analytics-chat' ); ?></button>
+			</div>
+		</form>
+	</div>
+
+	<?php // Formula dialog: build or edit a tile worked out from other tiles. ?>
+	<div class="aui-backdrop" id="smac-formula-dialog" hidden>
+		<form class="aui-dialog smac-formula-dialog" role="dialog" aria-modal="true" aria-labelledby="smac-formula-title" id="smac-formula-form" novalidate>
+			<h2 id="smac-formula-title"><?php esc_html_e( 'Add a formula tile', 'specflux-marketing-analytics-chat' ); ?></h2>
+			<p class="aui-muted"><?php esc_html_e( 'Work out one figure from other tiles on this dashboard, using the numbers they already show. For example Revenue ÷ Paid orders.', 'specflux-marketing-analytics-chat' ); ?></p>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-formula-name"><?php esc_html_e( 'Name', 'specflux-marketing-analytics-chat' ); ?></label>
+				<input type="text" class="aui-input" id="smac-formula-name" maxlength="80" autocomplete="off" placeholder="<?php echo esc_attr__( 'For example: Revenue per order', 'specflux-marketing-analytics-chat' ); ?>">
+			</div>
+			<fieldset class="smac-formula-inputs" id="smac-formula-inputs">
+				<legend class="aui-label"><?php esc_html_e( 'Tiles to use', 'specflux-marketing-analytics-chat' ); ?></legend>
+				<div id="smac-formula-rows"></div>
+				<button type="button" class="aui-btn aui-btn--ghost aui-btn--sm" id="smac-formula-more"><?php esc_html_e( 'Add another tile', 'specflux-marketing-analytics-chat' ); ?></button>
+				<p class="aui-muted smac-help" id="smac-formula-none" hidden><?php esc_html_e( 'This dashboard has no single-figure (KPI) tiles yet. Add one first, then build a formula from it.', 'specflux-marketing-analytics-chat' ); ?></p>
+			</fieldset>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-formula-expr"><?php esc_html_e( 'Formula', 'specflux-marketing-analytics-chat' ); ?></label>
+				<input type="text" class="aui-input smac-formula-expr" id="smac-formula-expr" autocomplete="off" spellcheck="false" maxlength="200" placeholder="<?php echo esc_attr__( 'A ÷ B', 'specflux-marketing-analytics-chat' ); ?>" aria-describedby="smac-formula-help smac-formula-msg">
+				<p class="aui-muted smac-help" id="smac-formula-help"><?php esc_html_e( 'Use the letters above, numbers, + − × ÷ and brackets. Percent figures count as fractions (50% is 0.5).', 'specflux-marketing-analytics-chat' ); ?></p>
+				<p class="smac-form-msg" id="smac-formula-msg" role="status" aria-live="polite"></p>
+			</div>
+			<div class="aui-field">
+				<label class="aui-label" for="smac-formula-unit"><?php esc_html_e( 'Show the result as', 'specflux-marketing-analytics-chat' ); ?></label>
+				<select class="aui-select" id="smac-formula-unit">
+					<option value="auto"><?php esc_html_e( 'Automatic (money stays money)', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="number"><?php esc_html_e( 'Number', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="currency"><?php esc_html_e( 'Currency', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="percent"><?php esc_html_e( 'Percent (result × 100)', 'specflux-marketing-analytics-chat' ); ?></option>
+					<option value="ratio"><?php esc_html_e( 'Ratio, such as 3.2×', 'specflux-marketing-analytics-chat' ); ?></option>
+				</select>
+			</div>
+			<div class="aui-dialog-f">
+				<button type="button" class="aui-btn aui-btn--secondary" data-aui-close><?php esc_html_e( 'Cancel', 'specflux-marketing-analytics-chat' ); ?></button>
+				<button type="submit" class="aui-btn aui-btn--primary" id="smac-formula-save"><?php esc_html_e( 'Save formula', 'specflux-marketing-analytics-chat' ); ?></button>
+			</div>
+		</form>
 	</div>
 <?php endif; ?>

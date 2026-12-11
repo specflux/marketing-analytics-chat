@@ -9,7 +9,7 @@
  * arguments), so a request cannot make the plugin run an ability the layout does
  * not already hold.
  *
- * Actions: specflux_mac_dashboard_create (blank or from a template) | _rename | _duplicate | _delete | _save | _tile
+ * Actions: specflux_mac_dashboard_create (blank or from a template) | _rename | _duplicate | _delete | _save | _tile | _formula_check
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -71,7 +71,7 @@ class Dashboard_Ajax {
 	 * @return void
 	 */
 	public function register_hooks() {
-		foreach ( array( 'create', 'rename', 'duplicate', 'delete', 'save', 'tile' ) as $action ) {
+		foreach ( array( 'create', 'rename', 'duplicate', 'delete', 'save', 'tile', 'formula_check' ) as $action ) {
 			add_action( 'wp_ajax_specflux_mac_dashboard_' . $action, array( $this, 'handle_' . $action ) );
 		}
 	}
@@ -252,6 +252,56 @@ class Dashboard_Ajax {
 		$result['tile'] = $tile_id;
 
 		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Check a formula as it is typed (the builder's live message). Nothing is saved and nothing is run.
+	 *
+	 * Takes `id` (the dashboard), `expression`, `unit`, `inputs` (JSON: letter => tile id) and optionally `tile` (the formula being edited).
+	 *
+	 * @return void
+	 */
+	public function handle_formula_check() {
+		if ( ! $this->authorize() ) {
+			return;
+		}
+
+		$dashboard = $this->store->get( $this->post_id() );
+		if ( null === $dashboard ) {
+			$this->fail( new \WP_Error( 'not_found', __( 'That dashboard no longer exists.', 'specflux-marketing-analytics-chat' ) ), 404 );
+			return;
+		}
+
+		$inputs = isset( $_POST['inputs'] ) ? json_decode( wp_unslash( $_POST['inputs'] ), true ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified in authorize(); decoded, then cleaned by Formula_Tile::clean_args().
+		$args   = Formula_Tile::clean_args(
+			array(
+				'expression' => isset( $_POST['expression'] ) ? wp_unslash( $_POST['expression'] ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified in authorize(); cleaned by Formula_Tile::clean_args().
+				'unit'       => isset( $_POST['unit'] ) ? sanitize_key( wp_unslash( $_POST['unit'] ) ) : 'auto', // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in authorize().
+				'inputs'     => is_array( $inputs ) ? $inputs : array(),
+			)
+		);
+
+		$tile_id = isset( $_POST['tile'] ) ? sanitize_key( wp_unslash( $_POST['tile'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in authorize().
+		$tile_id = '' === $tile_id ? 'new_formula' : $tile_id;
+		$tiles   = array();
+		foreach ( $dashboard['layout']['tiles'] as $tile ) {
+			$tiles[ $tile['id'] ] = $tile;
+		}
+
+		$tiles[ $tile_id ] = array(
+			'id'     => $tile_id,
+			'source' => Formula_Tile::SOURCE,
+			'shape'  => 'kpi',
+			'args'   => $args,
+		);
+
+		$valid = Formula_Tile::validate( $tiles[ $tile_id ], $tiles );
+		if ( is_wp_error( $valid ) ) {
+			$this->fail( $valid );
+			return;
+		}
+
+		wp_send_json_success( array( 'message' => __( 'This formula works.', 'specflux-marketing-analytics-chat' ) ) );
 	}
 
 	/**

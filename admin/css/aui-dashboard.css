@@ -27,6 +27,23 @@
 .aui .smac-empty { padding: 8px 0; }
 .aui .smac-recent a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Target and formula dialogs. */
+.aui .smac-add-group { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.aui .smac-target-dialog, .aui .smac-formula-dialog { max-width: 520px; max-height: calc(100vh - 48px); overflow: auto; }
+.aui .smac-target-for { margin: -4px 0 8px; }
+.aui .smac-help { margin: 4px 0 0; font-size: 12px; }
+.aui .smac-form-msg { min-height: 18px; margin: 4px 0 0; font-size: 12px; }
+.aui .smac-form-msg.is-ok { color: var(--aui-ok); }
+.aui .smac-form-msg.is-bad { color: var(--aui-bad); }
+.aui .smac-formula-inputs { margin: 12px 0; padding: 0; border: 0; }
+.aui .smac-formula-inputs legend { margin-bottom: 6px; }
+.aui .smac-formula-dialog .aui-field, .aui .smac-target-dialog .aui-field { margin-top: 10px; }
+.aui .smac-formula-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.aui .smac-formula-letter { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 6px; background: var(--aui-inset-strong); font-weight: 600; font-size: 12px; }
+.aui .smac-formula-row .aui-select { flex: 1 1 auto; min-width: 0; }
+.aui .smac-formula-expr { font-family: var(--aui-mono); }
+.aui .smac-target-remove { margin-right: auto; }
+
 @media (max-width: 782px) {
 	.aui .specflux-marketing-analytics-chat-dashboard { padding: 16px; }
 }

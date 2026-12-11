@@ -72,6 +72,22 @@ class Dashboard_Strings {
 				/* translators: %s: the tile's name. */
 				'tableLabel'   => __( '%s, table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
 				'tableLabelPlain' => __( 'Table (scrolls sideways)', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: share of the target reached, for example "72%". */
+				'goalOfTarget' => __( '%s of target', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the target figure. */
+				'goalTarget'   => __( 'Target %s', 'specflux-marketing-analytics-chat' ),
+				'goalLower'    => __( 'Lower is better.', 'specflux-marketing-analytics-chat' ),
+				/* translators: 1: figure expected by now, 2: days passed, 3: days in the period. Keep the formula in brackets. */
+				'goalPace'     => __( 'Pace so far: %1$s expected by day %2$s of %3$s (target × %2$s ÷ %3$s).', 'specflux-marketing-analytics-chat' ),
+				'goalMet'      => __( 'Target met', 'specflux-marketing-analytics-chat' ),
+				'goalAhead'    => __( 'Ahead of pace', 'specflux-marketing-analytics-chat' ),
+				'goalNear'     => __( 'Close to target', 'specflux-marketing-analytics-chat' ),
+				'goalNearPace' => __( 'Just behind pace', 'specflux-marketing-analytics-chat' ),
+				'goalBehind'   => __( 'Behind pace', 'specflux-marketing-analytics-chat' ),
+				'goalMissed'   => __( 'Target missed', 'specflux-marketing-analytics-chat' ),
+				'goalOver'     => __( 'Over target', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: the target figure. */
+				'goalAria'     => __( 'Progress toward the target: %s', 'specflux-marketing-analytics-chat' ),
 				'more'         => __( 'More', 'specflux-marketing-analytics-chat' ),
 				'less'         => __( 'Less', 'specflux-marketing-analytics-chat' ),
 			),
@@ -144,6 +160,32 @@ class Dashboard_Strings {
 			/* translators: %s: tile name. */
 			'removeAria'      => __( 'Remove %s', 'specflux-marketing-analytics-chat' ),
 			'remove'          => __( 'Remove', 'specflux-marketing-analytics-chat' ),
+			'target'          => __( 'Target', 'specflux-marketing-analytics-chat' ),
+			'targetEdit'      => __( 'Edit target', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'targetAria'      => __( 'Set a target for %s', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'targetFor'       => __( 'For “%s”.', 'specflux-marketing-analytics-chat' ),
+			'targetInvalid'   => __( 'Enter a number above zero.', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'targetSaved'     => __( 'Target saved for %s', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'targetRemoved'   => __( 'Target removed from %s', 'specflux-marketing-analytics-chat' ),
+			'formulaEdit'     => __( 'Edit formula', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'formulaEditAria' => __( 'Edit the formula of %s', 'specflux-marketing-analytics-chat' ),
+			'formulaAddTitle' => __( 'Add a formula tile', 'specflux-marketing-analytics-chat' ),
+			'formulaEditTitle' => __( 'Edit formula tile', 'specflux-marketing-analytics-chat' ),
+			'formulaPick'     => __( 'Choose a tile', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: the letter of a formula input, for example A. */
+			'formulaInputAria' => __( 'Tile for input %s', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: the letter of a formula input, for example A. */
+			'formulaDropAria' => __( 'Remove input %s', 'specflux-marketing-analytics-chat' ),
+			'formulaChecking' => __( 'Checking…', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'formulaAdded'    => __( '%s added', 'specflux-marketing-analytics-chat' ),
+			/* translators: %s: tile name. */
+			'formulaUpdated'  => __( '%s updated', 'specflux-marketing-analytics-chat' ),
 			'loading'         => __( 'Loading…', 'specflux-marketing-analytics-chat' ),
 			'notLoaded'       => __( 'This tile has not loaded yet', 'specflux-marketing-analytics-chat' ),
 			'ownPeriod'       => __( 'Uses its own period', 'specflux-marketing-analytics-chat' ),

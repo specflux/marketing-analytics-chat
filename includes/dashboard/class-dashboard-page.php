@@ -120,7 +120,7 @@ class Dashboard_Page {
 
 		foreach ( $layout['tiles'] as $tile ) {
 			$source = Tile_Source_Registry::get( (string) $tile['source'] );
-			$label  = '' !== (string) ( $tile['title'] ?? '' ) ? $tile['title'] : ( null === $source ? ( Tile_Service::GENERIC_SOURCE === $tile['source'] ? __( 'Pinned answer', 'specflux-marketing-analytics-chat' ) : $tile['source'] ) : $source['label'] );
+			$label  = Formula_Tile::label_for( $tile );
 
 			if ( empty( $tile['args'] ) ) {
 				$tile['args'] = new \stdClass();
