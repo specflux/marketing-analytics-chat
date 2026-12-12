@@ -141,7 +141,7 @@ ability is run from the built-in chat or an external MCP client, when the
 weekly summary email is prepared (once a week, if enabled), and when the
 Posts or Pages list needs fresh per-post numbers (at most every 12 hours). No post
 content, visitor records, or other personal data from your WordPress site is
-sent.
+sent. When you disconnect, the token is revoked at oauth2.googleapis.com.
 
 Terms of service: https://developers.google.com/terms
 Privacy policy: https://policies.google.com/privacy
@@ -265,8 +265,11 @@ It contacts no external service.
 **Agency link (off until you make one)**
 
 Under Settings > Agency link you can let an agency read the saved totals of
-dashboards you choose. Your site sends nothing by itself. Only when the agency's
-own site asks, over HTTPS and with the secret you gave it, your site answers
+dashboards you choose. This is an inbound link only: your site never contacts the
+agency or any other site for it, and it adds no outside host to this list. The
+agency's own site asks your site's read-only REST address
+(/wp-json/specflux-mac/v1/rollup), over HTTPS and with the secret you gave it,
+and your site answers
 with single figures from the chosen dashboards (tile name, value, previous
 value, unit, period and when it was saved). It never returns customer details,
 tables, passwords or API keys, and it runs no report to answer: it reads what is
