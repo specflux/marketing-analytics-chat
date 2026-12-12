@@ -51,6 +51,17 @@ class Dashboard_Strings {
 				/* translators: 1: number of points, 2: first date, 3: last date, 4: latest value, 5: highest value and its date, 6: lowest value and its date. */
 				'trendSummary' => __( 'Line chart, %1$s points from %2$s to %3$s. Latest %4$s, highest %5$s, lowest %6$s.', 'specflux-marketing-analytics-chat' ),
 				'trendCompared' => __( ' A dashed line shows the previous period.', 'specflux-marketing-analytics-chat' ),
+				/* translators: %s: number of marked points on a chart. */
+				'markersSummary' => __( ' %s points on the line are marked.', 'specflux-marketing-analytics-chat' ),
+				'markerKey'    => __( 'Anomaly', 'specflux-marketing-analytics-chat' ),
+				'markerColumn' => __( 'Marker', 'specflux-marketing-analytics-chat' ),
+				/* translators: 1: date, 2: what happened, for example "Drop in sessions", 3: severity (low, medium, high or critical). */
+				'markerTitle'  => __( '%1$s: %2$s (%3$s severity)', 'specflux-marketing-analytics-chat' ),
+				'markersListLabel' => __( 'Marked points', 'specflux-marketing-analytics-chat' ),
+				'severity_low' => __( 'low', 'specflux-marketing-analytics-chat' ),
+				'severity_medium' => __( 'medium', 'specflux-marketing-analytics-chat' ),
+				'severity_high' => __( 'high', 'specflux-marketing-analytics-chat' ),
+				'severity_critical' => __( 'critical', 'specflux-marketing-analytics-chat' ),
 				/* translators: 1: number of bars, 2: the largest bars with their values. */
 				'barSummary'   => __( 'Bar chart with %1$s bars. Largest: %2$s.', 'specflux-marketing-analytics-chat' ),
 				/* translators: 1: number of stages, 2: the stages with their values. */

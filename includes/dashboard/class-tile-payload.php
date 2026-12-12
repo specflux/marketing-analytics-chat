@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * Payload shapes (every one also carries `state` = 'ok', and the service adds `shape`, `source` and `generated_at`):
  *
  * - kpi:    value (int|float), unit (string), previous (int|float|null), delta_pct (float|null), series (list of {date,value}), note.
- * - trend:  series (list of {date,value}, oldest first), comparison (list of {date,value}|null), unit, note.
+ * - trend:  series (list of {date,value}, oldest first), comparison (list of {date,value}|null), unit, note, and optionally markers (list of {date,label,severity}, added by Tile_Markers when read, never cached).
  * - table:  columns (list of {key,label,type}), rows (list of maps keyed by column key, at most 25), total_rows, truncated, note, unit (a currency code for `currency` columns, or empty).
  * - bar:    labels (string[]), values (int|float[]), unit, note.
  * - funnel: stages (list of {label,value,rate_from_previous}), basis (string), note.

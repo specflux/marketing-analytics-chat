@@ -222,6 +222,7 @@ class Core_Tile_Sources {
 						'date_range' => self::DEFAULT_RANGE,
 					),
 					'shape_args'   => array( Tile_Payload::SHAPE_TREND => array( 'dimensions' => array( 'date' ) ) ),
+					'metric'       => $metric,
 					'available'    => $available,
 					'compare'      => 'rerun',
 				)
@@ -732,6 +733,7 @@ class Core_Tile_Sources {
 					)
 				),
 				array(
+					'metric'    => $field,
 					'available' => $available,
 					'compare'   => 'rerun',
 				)
@@ -892,6 +894,7 @@ class Core_Tile_Sources {
 				),
 				array(
 					'default_args' => array( 'include_previous' => false ),
+					'metric'       => $field,
 					'available'    => $available,
 					'compare'      => 'rerun',
 				)
@@ -1906,7 +1909,10 @@ class Core_Tile_Sources {
 						},
 					)
 				),
-				array( 'available' => $available )
+				array(
+					'metric'    => $field,
+					'available' => $available,
+				)
 			);
 		}
 
