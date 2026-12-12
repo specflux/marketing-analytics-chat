@@ -1832,3 +1832,119 @@ if ( ! function_exists( 'delete_metadata' ) ) {
 		return true;
 	}
 }
+
+// Agency link (P5): environment, transport, REST and form mocks.
+if ( ! function_exists( 'wp_get_environment_type' ) ) {
+	/**
+	 * Mock wp_get_environment_type. A test sets $GLOBALS['mock_env_type'].
+	 *
+	 * @return string
+	 */
+	function wp_get_environment_type() {
+		return isset( $GLOBALS['mock_env_type'] ) ? (string) $GLOBALS['mock_env_type'] : 'production';
+	}
+}
+
+if ( ! function_exists( 'is_ssl' ) ) {
+	/**
+	 * Mock is_ssl. A test sets $GLOBALS['mock_is_ssl'].
+	 *
+	 * @return bool
+	 */
+	function is_ssl() {
+		return ! isset( $GLOBALS['mock_is_ssl'] ) || (bool) $GLOBALS['mock_is_ssl'];
+	}
+}
+
+if ( ! function_exists( 'rest_ensure_response' ) ) {
+	/**
+	 * Mock rest_ensure_response: the data itself.
+	 *
+	 * @param mixed $response Data.
+	 * @return mixed
+	 */
+	function rest_ensure_response( $response ) {
+		return $response;
+	}
+}
+
+if ( ! function_exists( 'check_admin_referer' ) ) {
+	/**
+	 * Mock check_admin_referer (honours $mock_nonce_valid like the other nonce mocks).
+	 *
+	 * @param string $action    Action.
+	 * @param string $query_arg Field.
+	 * @return int|false
+	 */
+	function check_admin_referer( $action = -1, $query_arg = '_wpnonce' ) {
+		global $mock_nonce_valid;
+		if ( false === $mock_nonce_valid ) {
+			throw new \RuntimeException( 'nonce_failed' );
+		}
+		return 1;
+	}
+}
+
+if ( ! function_exists( 'wp_nonce_field' ) ) {
+	/**
+	 * Mock wp_nonce_field.
+	 *
+	 * @param string $action Action.
+	 * @param string $name   Field.
+	 * @return void
+	 */
+	function wp_nonce_field( $action = -1, $name = '_wpnonce' ) {
+		echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="nonce" />';
+	}
+}
+
+if ( ! function_exists( 'human_time_diff' ) ) {
+	/**
+	 * Mock human_time_diff.
+	 *
+	 * @param int $from From.
+	 * @param int $to   To.
+	 * @return string
+	 */
+	function human_time_diff( $from, $to = 0 ) {
+		return '1 hour';
+	}
+}
+
+if ( ! function_exists( 'wp_safe_remote_get' ) ) {
+	/**
+	 * Mock wp_safe_remote_get: shares the recorder and handler of wp_remote_get.
+	 *
+	 * @param string $url  URL.
+	 * @param array  $args Arguments.
+	 * @return mixed
+	 */
+	function wp_safe_remote_get( $url, $args = array() ) {
+		return wp_remote_get( $url, $args );
+	}
+}
+
+if ( ! function_exists( 'get_users' ) ) {
+	/**
+	 * Mock get_users: the IDs in $GLOBALS['mock_admin_ids'].
+	 *
+	 * @param array $args Arguments.
+	 * @return array
+	 */
+	function get_users( $args = array() ) {
+		return $GLOBALS['mock_admin_ids'] ?? array();
+	}
+}
+
+if ( ! function_exists( 'esc_attr_e' ) ) {
+	/**
+	 * Mock esc_attr_e.
+	 *
+	 * @param string $text   Text.
+	 * @param string $domain Domain.
+	 * @return void
+	 */
+	function esc_attr_e( $text, $domain = 'default' ) {
+		echo esc_attr( $text );
+	}
+}

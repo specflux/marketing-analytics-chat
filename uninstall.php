@@ -74,6 +74,9 @@ function specflux_mac_uninstall_site() {
 	delete_option( 'specflux_mac_review_dismissed' );
 	delete_option( 'specflux_mac_review_snooze_until' );
 
+	// Agency links (hashes only; the transients that count requests go with the others below).
+	delete_option( 'specflux_mac_site_links' );
+
 	// Delete weekly summary email settings.
 	delete_option( 'specflux_mac_weekly_summary_enabled' );
 	delete_option( 'specflux_mac_weekly_summary_recipients' );

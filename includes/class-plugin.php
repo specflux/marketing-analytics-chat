@@ -137,6 +137,10 @@ class Plugin {
 		( new Dashboard\Dashboard_Ajax( $store ) )->register_hooks();
 		( new Dashboard\Dashboard_Chat_Ajax( $store ) )->register_hooks();
 		( new Dashboard\Dashboard_Proposer( null, null, $store ) )->register_hooks();
+
+		// Agency link: a REST route that serves saved totals to a linked agency, and the warm-up that keeps them filled.
+		( new Rollup\Rollup_Endpoint() )->register_hooks();
+		( new Rollup\Rollup_Warm() )->register_hooks();
 	}
 
 	/**

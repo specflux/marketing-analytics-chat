@@ -143,3 +143,6 @@
 .aui .smac-pro-compare-list { margin: 0; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 20px; color: var(--aui-text-2); }
 .aui .smac-pro-compare-list li { margin: 0 0 4px; }
 .aui .smac-pro-compare-list li:last-child { margin-bottom: 0; }
+
+/* Agency link: the one-time secret wraps instead of overflowing on a phone. */
+.aui .smac-secret { overflow-wrap: anywhere; word-break: break-all; }

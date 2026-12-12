@@ -245,6 +245,18 @@ This source reads your own WordPress database (published posts and pages, and
 the post settings stored by Yoast SEO, Rank Math, All in One SEO or SEOPress).
 It contacts no external service.
 
+**Agency link (off until you make one)**
+
+Under Settings > Agency link you can let an agency read the saved totals of
+dashboards you choose. Your site sends nothing by itself. Only when the agency's
+own site asks, over HTTPS and with the secret you gave it, your site answers
+with single figures from the chosen dashboards (tile name, value, previous
+value, unit, period and when it was saved). It never returns customer details,
+tables, passwords or API keys, and it runs no report to answer: it reads what is
+already saved. Data goes only to the site whose secret you made, and you can
+revoke the link at any time. The secret is shown once and only a fingerprint of
+it is kept.
+
 **AI chat responses**
 
 This plugin does not contact any AI provider directly and stores no AI provider
@@ -367,6 +379,7 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 == Changelog ==
 
 = 0.6.0 =
+* Added: Share totals with an agency (off until you make a link). Under Settings > Agency link, make a link for an agency and choose which dashboards it can see. It gets the saved single-figure totals (revenue, orders, sessions and so on, with the change and when they were saved) and nothing else: no customer details, tables, passwords or API keys, and no report is run to answer. The secret is shown once and only a fingerprint of it is stored. Requests must use HTTPS, are rate limited per link, and you can revoke a link at any time. Reading the totals from an agency's own site is part of Specflux Marketing Analytics Chat Pro
 * Added: Google Business Profile (Beta). See how people find and contact your business on Google Search and Maps: views by Search or Maps and mobile or desktop, website clicks, calls, direction requests, bookings and message clicks where your profile has them, compared with the previous period, plus the searches that showed your business and your review count and average rating (counts only, never reviewer names or text). Ask the chat, or add tiles to a dashboard. Beta: it signs in through your own Google Cloud OAuth client only, needs Google's approval for the Business Profile APIs on that project, and has not yet been checked against a live Business Profile
 * Added: Dashboard builder. On the Dashboard screen you can create as many dashboards as you like, name, duplicate and delete them, and fill them with as many tiles as you need: figures with a sparkline, trend lines (optionally against the previous period), bar charts, funnels and tables from every connected source. Pick a date range and comparison for the whole dashboard, or override either on a single tile. Add tiles from a picker that shows what is connected and why anything else is missing, drag tiles to reorder them (or use Move up and Move down with the keyboard), and set each tile to small, medium or large.
 * Added: Dashboard templates and a first visit. The first time you open the Dashboard on a site with no dashboards, you get an Overview (traffic from Google Analytics, or from your site analytics plugin if Google Analytics is not connected, plus search clicks, Microsoft Clarity sessions and your latest content) and one dashboard for each source your site has: Store (WooCommerce, Easy Digital Downloads or SureCart), Leads (a forms plugin), Donations (GiveWP) and Content & SEO (Search Console connected). This happens once per site, so deleting them leaves the screen empty. "New dashboard" offers a blank dashboard or any template, including ones for sources you have not connected yet, whose tiles show a Connect button. The old fixed overview is gone; the same numbers are tiles in Overview. Cards other plugins add to the Dashboard now show under "More from your plugins"

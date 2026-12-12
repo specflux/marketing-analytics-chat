@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	use Specflux_Marketing_Analytics\Attribution\Source_Capture;
 	use Specflux_Marketing_Analytics\Reports\Weekly_Summary_Preview;
 	use Specflux_Marketing_Analytics\Reports\Weekly_Summary_Scheduler;
+	use Specflux_Marketing_Analytics\Rollup\Site_Link_Settings;
 	use Specflux_Marketing_Analytics\Utils\Permission_Manager;
 	use Specflux_Marketing_Analytics\Admin\Form_Ui;
 	use Specflux_Marketing_Analytics\Admin\Ui_Kit;
@@ -169,6 +170,11 @@ if ( isset( $_POST['save_email_settings'] ) && current_user_can( 'manage_options
 			'slug'  => 'email',
 			'label' => __( 'Email', 'specflux-marketing-analytics-chat' ),
 			'url'   => '?page=specflux-mac-settings&tab=email',
+		),
+		array(
+			'slug'  => 'agency-link',
+			'label' => __( 'Agency link', 'specflux-marketing-analytics-chat' ),
+			'url'   => '?page=specflux-mac-settings&tab=agency-link',
 		),
 	);
 	?>
@@ -1041,6 +1047,10 @@ if ( isset( $_POST['save_email_settings'] ) && current_user_can( 'manage_options
 					<?php Form_Ui::savebar( 'save_email_settings', __( 'Save Email Settings', 'specflux-marketing-analytics-chat' ) ); ?>
 				</form>
 				<?php
+				break;
+
+			case 'agency-link':
+				( new Site_Link_Settings() )->render();
 				break;
 
 			default:
