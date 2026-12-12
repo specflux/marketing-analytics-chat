@@ -94,6 +94,54 @@ class Core_Tile_Sources {
 	}
 
 	/**
+	 * Say how many orders carry a recorded source: all, none or some.
+	 *
+	 * @param int $tracked Orders with a recorded source.
+	 * @param int $total   All paid orders.
+	 * @return string Empty when there are no orders.
+	 */
+	public static function attribution_note( $tracked, $total ) {
+		$total   = max( 0, (int) $total );
+		$tracked = max( 0, min( $total, (int) $tracked ) );
+
+		if ( 0 === $total ) {
+			return '';
+		}
+
+		if ( $tracked === $total ) {
+			if ( 1 === $total ) {
+				return __( 'The only order has a recorded source.', 'specflux-marketing-analytics-chat' );
+			}
+
+			return sprintf(
+				/* translators: %d: number of orders, all of which have a recorded source. */
+				__( 'All %d orders have a recorded source.', 'specflux-marketing-analytics-chat' ),
+				$total
+			);
+		}
+
+		if ( 0 === $tracked ) {
+			if ( 1 === $total ) {
+				return __( 'The only order has no recorded source and shows as Not tracked.', 'specflux-marketing-analytics-chat' );
+			}
+
+			return sprintf(
+				/* translators: %d: number of orders, none of which has a recorded source. */
+				__( 'None of the %d orders has a recorded source; they all show as Not tracked.', 'specflux-marketing-analytics-chat' ),
+				$total
+			);
+		}
+
+		return sprintf(
+			/* translators: 1: orders with a recorded source, 2: all paid orders, 3: orders without one. */
+			__( '%1$d of %2$d orders have a recorded source; the other %3$d show as Not tracked.', 'specflux-marketing-analytics-chat' ),
+			$tracked,
+			$total,
+			$total - $tracked
+		);
+	}
+
+	/**
 	 * A table column.
 	 *
 	 * @param string $key   Row key.
@@ -2140,12 +2188,7 @@ class Core_Tile_Sources {
 						},
 						'note'    => static function ( $data ) {
 							return isset( $data['total_orders'] )
-								? sprintf(
-									/* translators: 1: orders with a recorded source, 2: all paid orders. */
-									__( '%1$d of %2$d orders have a recorded source; the rest show as Not tracked.', 'specflux-marketing-analytics-chat' ),
-									(int) ( $data['tracked_orders'] ?? 0 ),
-									(int) ( $data['total_orders'] ?? 0 )
-								)
+								? self::attribution_note( (int) ( $data['tracked_orders'] ?? 0 ), (int) $data['total_orders'] )
 								: '';
 						},
 					)

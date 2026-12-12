@@ -13,6 +13,7 @@
 namespace Specflux_Marketing_Analytics\Tests\unit;
 
 use PHPUnit\Framework\TestCase;
+use Specflux_Marketing_Analytics\Dashboard\Core_Tile_Sources;
 use Specflux_Marketing_Analytics\Dashboard\Tile_Payload;
 use Specflux_Marketing_Analytics\Dashboard\Tile_Source_Registry;
 
@@ -141,6 +142,24 @@ class CoreTileSourcesTest extends TestCase {
 		$this->assertSame( 6, $table['rows'][0]['orders'] );
 		$this->assertNull( $table['rows'][1]['revenue_change'], 'No previous revenue means no change, not 0%.' );
 		$this->assertStringContainsString( '35 of 40', $table['note'] );
+	}
+
+	/**
+	 * The attribution note reads right when every order, no order or some orders have a recorded source.
+	 */
+	public function test_attribution_note_for_all_none_and_some(): void {
+		$this->assertSame( 'All 40 orders have a recorded source.', Core_Tile_Sources::attribution_note( 40, 40 ) );
+		$this->assertSame( 'None of the 40 orders has a recorded source; they all show as Not tracked.', Core_Tile_Sources::attribution_note( 0, 40 ) );
+		$this->assertSame( '35 of 40 orders have a recorded source; the other 5 show as Not tracked.', Core_Tile_Sources::attribution_note( 35, 40 ) );
+		$this->assertSame( 'The only order has a recorded source.', Core_Tile_Sources::attribution_note( 1, 1 ) );
+		$this->assertSame( '', Core_Tile_Sources::attribution_note( 0, 0 ) );
+
+		// Through the tile, for the shared Woo, Easy Digital Downloads and SureCart source.
+		$data                   = $this->fixture( 'get-sales-by-source' );
+		$data['tracked_orders'] = $data['total_orders'];
+		$this->assertStringNotContainsString( 'Not tracked', $this->normalize( 'woo_sales_by_source', 'table', $data )['note'] );
+		$data['tracked_orders'] = 0;
+		$this->assertStringStartsWith( 'None of the 40 orders', $this->normalize( 'woo_sales_by_source', 'table', $data )['note'] );
 	}
 
 	/**
