@@ -105,7 +105,7 @@ class TileCacheTest extends TestCase {
 		global $mock_user_can, $mock_nonce_valid;
 		$mock_user_can    = true;
 		$mock_nonce_valid = true;
-		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_response'] );
+		unset( $GLOBALS['specflux_mac_test_filters']['specflux_mac_tile_sources'], $GLOBALS['specflux_mac_test_filters']['specflux_mac_warm_skip_groups'], $GLOBALS['specflux_mac_test_response'] );
 		$GLOBALS['specflux_mac_test_abilities'] = array();
 		$GLOBALS['specflux_mac_test_posts']     = array();
 		$GLOBALS['specflux_mac_test_user_id']   = 1;
@@ -499,6 +499,43 @@ class TileCacheTest extends TestCase {
 		$this->assertSame( 0, $second['warmed'] );
 		$this->assertSame( 1, $second['fresh'], 'Already fresh, not run again.' );
 		$this->assertSame( 1, $this->calls );
+	}
+
+	/**
+	 * An add-on can add paid groups to the skip list: the job leaves them alone, but opening the dashboard still loads them.
+	 */
+	public function test_warmer_skip_list_is_filterable_and_skipped_tiles_still_load_on_view(): void {
+		$this->assertSame( array( 'clarity', 'pagespeed' ), Dashboard_Warmer::skip_groups() );
+
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_warm_skip_groups'] = static function ( $groups ) {
+			$groups[] = 'woocommerce';
+			return $groups;
+		};
+		$this->assertSame( array( 'clarity', 'pagespeed', 'woocommerce' ), Dashboard_Warmer::skip_groups() );
+
+		$this->dashboard( array( 'q_woocommerce', 'q_gsc' ) );
+		$summary = ( new Dashboard_Warmer() )->run();
+
+		$this->assertSame( 1, $summary['warmed'], 'Only the Search Console tile was warmed.' );
+		$this->assertSame( 1, $summary['skipped_group'] );
+		$this->assertSame( 1, $this->calls, 'The skipped group made no call.' );
+
+		// Opening the dashboard loads the tile through the loader, which has no skip list.
+		$loader = new Tile_Loader();
+		$layout = array( 'range' => array( 'preset' => '7d' ), 'tiles' => array() );
+		$tile   = array( 'id' => 'v1', 'source' => 'q_woocommerce', 'shape' => 'kpi', 'args' => array( 'n' => 0 ) );
+		$loader->load( $loader->definition( $layout, $tile ), false );
+		$this->assertSame( 2, $this->calls, 'Viewing runs the skipped tile.' );
+	}
+
+	/**
+	 * A filter that returns something other than a list falls back to the built-in groups.
+	 */
+	public function test_warmer_skip_list_ignores_a_bad_filter_value(): void {
+		$GLOBALS['specflux_mac_test_filters']['specflux_mac_warm_skip_groups'] = static function () {
+			return 'ahrefs';
+		};
+		$this->assertSame( array( 'clarity', 'pagespeed' ), Dashboard_Warmer::skip_groups() );
 	}
 
 	/**
