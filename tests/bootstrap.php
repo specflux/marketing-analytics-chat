@@ -1948,3 +1948,75 @@ if ( ! function_exists( 'esc_attr_e' ) ) {
 		echo esc_attr( $text );
 	}
 }
+
+if ( ! function_exists( 'wp_remote_retrieve_header' ) ) {
+	/**
+	 * Mock wp_remote_retrieve_header (case-insensitive, like the real one).
+	 *
+	 * @param mixed  $response Response.
+	 * @param string $header   Header name.
+	 * @return string
+	 */
+	function wp_remote_retrieve_header( $response, $header ) {
+		if ( is_wp_error( $response ) || empty( $response['headers'] ) ) {
+			return '';
+		}
+		foreach ( (array) $response['headers'] as $name => $value ) {
+			if ( strtolower( (string) $name ) === strtolower( (string) $header ) ) {
+				return is_array( $value ) ? (string) reset( $value ) : (string) $value;
+			}
+		}
+		return '';
+	}
+}
+
+if ( ! function_exists( 'remove_action' ) ) {
+	/**
+	 * Mock remove_action: forgets a callback recorded by add_action().
+	 *
+	 * @param string   $hook_name Hook.
+	 * @param callable $callback  Callback.
+	 * @param int      $priority  Priority.
+	 * @return bool
+	 */
+	function remove_action( $hook_name, $callback, $priority = 10 ) {
+		global $mock_actions;
+		foreach ( (array) $mock_actions as $i => $action ) {
+			if ( $action['hook'] === $hook_name && $action['callback'] === $callback ) {
+				unset( $mock_actions[ $i ] );
+			}
+		}
+		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	/**
+	 * Mock remove_filter: forgets a callback recorded by add_filter().
+	 *
+	 * @param string   $hook_name Hook.
+	 * @param callable $callback  Callback.
+	 * @param int      $priority  Priority.
+	 * @return bool
+	 */
+	function remove_filter( $hook_name, $callback, $priority = 10 ) {
+		global $mock_filters;
+		foreach ( (array) $mock_filters as $i => $filter ) {
+			if ( $filter['hook'] === $hook_name && $filter['callback'] === $callback ) {
+				unset( $mock_filters[ $i ] );
+			}
+		}
+		return true;
+	}
+}
+
+if ( ! function_exists( 'is_super_admin' ) ) {
+	/**
+	 * Mock is_super_admin: $GLOBALS['mock_super_admin'] (default false).
+	 *
+	 * @return bool
+	 */
+	function is_super_admin() {
+		return ! empty( $GLOBALS['mock_super_admin'] );
+	}
+}
