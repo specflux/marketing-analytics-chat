@@ -146,3 +146,4 @@
 
 /* Agency link: the one-time secret wraps instead of overflowing on a phone. */
 .aui .smac-secret { overflow-wrap: anywhere; word-break: break-all; }
+.aui .smac-actions > .smac-secret { flex: 1 1 0; min-width: 0; }

@@ -65,6 +65,8 @@ class SiteLinkSettingsTest extends TestCase {
 		$this->assertNotEmpty( $m, 'the secret is shown' );
 		$this->assertSame( 1, substr_count( $html, $m[0] ), 'once' );
 		$this->assertStringContainsString( 'Copy this secret now', $html );
+		// The real check found the secret masked as dots (.smac-secret hides text); it is shown once, so it must be readable.
+		$this->assertMatchesRegularExpression( '/class="[^"]*smac-secret is-revealed[^"]*"[^>]*>smac_/', $html );
 
 		// Planted-secret check: nothing the plugin stored holds it.
 		$this->assertStringNotContainsString( $m[0], serialize( $GLOBALS['mock_options'] ) . serialize( $GLOBALS['mock_transients'] ?? array() ) . serialize( $GLOBALS['mock_post_meta'] ?? array() ) );

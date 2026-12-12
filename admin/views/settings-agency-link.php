@@ -42,7 +42,7 @@ foreach ( $dashboards as $specflux_mac_row ) {
 			<div class="aui-field">
 				<span class="aui-label" id="smac-link-secret-label"><?php esc_html_e( 'Secret', 'specflux-marketing-analytics-chat' ); ?></span>
 				<div class="smac-actions">
-					<code id="smac-link-secret" class="smac-mono smac-secret" aria-labelledby="smac-link-secret-label"><?php echo esc_html( $secret ); ?></code>
+					<code id="smac-link-secret" class="smac-mono smac-secret is-revealed" aria-labelledby="smac-link-secret-label"><?php echo esc_html( $secret ); ?></code>
 					<?php Form_Ui::copy_button( 'smac-link-secret' ); ?>
 				</div>
 			</div>
