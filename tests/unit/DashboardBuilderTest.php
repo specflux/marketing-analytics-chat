@@ -616,6 +616,24 @@ class DashboardBuilderTest extends TestCase {
 	}
 
 	/**
+	 * A title that kses stored as "&amp;" (saved by a user without unfiltered_html) reads back as plain text.
+	 */
+	public function test_titles_saved_through_kses_read_back_decoded(): void {
+		$GLOBALS['specflux_mac_test_posts'][500] = (object) array(
+			'ID'          => 500,
+			'post_type'   => Dashboard_Store::POST_TYPE,
+			'post_status' => 'publish',
+			'post_title'  => 'Content &amp; SEO',
+		);
+
+		$all = $this->store->all();
+		$this->assertSame( 'Content & SEO', $all[0]['title'] );
+		$this->assertSame( 'Content & SEO', $this->store->get( 500 )['title'] );
+		// Printing still escapes exactly once.
+		$this->assertSame( 'Content &amp; SEO', esc_html( $all[0]['title'] ) );
+	}
+
+	/**
 	 * Assert a value is not a WP_Error.
 	 *
 	 * @param mixed $value Value.

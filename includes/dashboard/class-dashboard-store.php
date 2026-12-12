@@ -99,7 +99,7 @@ class Dashboard_Store {
 		foreach ( $posts as $post ) {
 			$list[] = array(
 				'id'    => (int) $post->ID,
-				'title' => (string) $post->post_title,
+				'title' => $this->title_of( $post ),
 			);
 		}
 
@@ -120,7 +120,7 @@ class Dashboard_Store {
 
 		return array(
 			'id'     => (int) $post->ID,
-			'title'  => (string) $post->post_title,
+			'title'  => $this->title_of( $post ),
 			'layout' => $this->read_layout( (int) $post->ID ),
 		);
 	}
@@ -323,6 +323,21 @@ class Dashboard_Store {
 		$post = get_post( $id );
 
 		return ( $post && self::POST_TYPE === $post->post_type && 'publish' === $post->post_status ) ? $post : null;
+	}
+
+	/**
+	 * A dashboard's name as plain text.
+	 *
+	 * WordPress runs post titles through kses when the saving user lacks unfiltered_html (multisite admins,
+	 * DISALLOW_UNFILTERED_HTML), which stores "&" as "&amp;". Names are plain text and are escaped where they
+	 * are printed, so decode here: a name then reads the same whoever saved it, and JavaScript and JSON
+	 * consumers (the Pin panel, the agency link) get "Content & SEO" rather than "Content &amp; SEO".
+	 *
+	 * @param \WP_Post $post Dashboard post.
+	 * @return string
+	 */
+	private function title_of( $post ) {
+		return wp_specialchars_decode( (string) $post->post_title, ENT_QUOTES );
 	}
 
 	/**
