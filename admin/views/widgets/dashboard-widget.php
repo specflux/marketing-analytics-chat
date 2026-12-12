@@ -128,6 +128,8 @@ $needs_autoload   = null === $headline_items || null === $seo_summary || null ==
 		</a>
 	</div>
 
+		<?php echo Widget_Headline::render_dashboard_link(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the renderer. ?>
+
 	<!-- Refresh Button -->
 	<div class="smac-widget-footer">
 		<button type="button" class="button button-small smac-refresh-widget">

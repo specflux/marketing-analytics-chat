@@ -340,4 +340,14 @@ class WidgetHeadlineTest extends TestCase {
 		$this->assertStringNotContainsString( '<b>', $html );
 		$this->assertStringContainsString( '&lt;script&gt;', $html );
 	}
+
+	/**
+	 * The widget links to the plugin's own Dashboard screen, with an escaped URL.
+	 */
+	public function test_dashboard_link_points_at_plugin_dashboard(): void {
+		$html = Widget_Headline::render_dashboard_link();
+		$this->assertStringContainsString( 'href="http://localhost/wp-admin/admin.php?page=specflux-mac"', $html );
+		$this->assertStringContainsString( '>Open dashboard</a>', $html );
+		$this->assertSame( 1, substr_count( $html, '<a ' ) );
+	}
 }

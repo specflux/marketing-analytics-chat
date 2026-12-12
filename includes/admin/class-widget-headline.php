@@ -620,6 +620,21 @@ class Widget_Headline {
 	}
 
 	/**
+	 * Link to the plugin's own Dashboard screen (the dashboard builder).
+	 *
+	 * @return string HTML (escaped).
+	 */
+	public static function render_dashboard_link() {
+		ob_start();
+		?>
+		<p class="smac-widget-dashboard-link">
+			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=specflux-mac' ) ); ?>"><?php esc_html_e( 'Open dashboard', 'specflux-marketing-analytics-chat' ); ?></a>
+		</p>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
 	 * Footer link to the weekly email settings.
 	 *
 	 * @param bool $enabled Whether the weekly email is switched on.
