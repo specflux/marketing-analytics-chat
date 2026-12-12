@@ -385,13 +385,16 @@ WordPress 7.0 and higher is required. The plugin uses the Abilities API and the 
 
 == Screenshots ==
 
-1. Dashboard overview with connected platforms
-2. MCP Abilities Catalog showing available analytics abilities
-3. Google Analytics 4 connection setup
-4. Settings page with API configuration
-5. The weekly email summary: last week against the week before, with top pages, traffic sources, search queries, Bing search and the SEO issues to fix
-6. The Dashboard widget shows this week's sessions, search clicks, and Clarity sessions at a glance, plus how many SEO issues to fix
-7. Views, search clicks, and average position for every post in the Posts list
+1. A Store dashboard built from the Store template: revenue, paid orders, sales by source and the store funnel, with the change against the previous period (demo data)
+2. A Content & SEO dashboard: SEO issues, search clicks and impressions, top queries and pages, Core Web Vitals and top content (demo data)
+3. Pin to dashboard: any tool the AI Assistant used to answer has a Pin button that turns the answer into a tile (the answer shown here is a simulated demo reply)
+4. Dashboard overview with connected platforms
+5. MCP Abilities Catalog showing available analytics abilities
+6. Google Analytics 4 connection setup
+7. Settings page with API configuration
+8. The weekly email summary: last week against the week before, with top pages, traffic sources, search queries, Bing search and the SEO issues to fix
+9. The Dashboard widget shows this week's sessions, search clicks, and Clarity sessions at a glance, plus how many SEO issues to fix
+10. Views, search clicks, and average position for every post in the Posts list
 
 == Changelog ==
 
