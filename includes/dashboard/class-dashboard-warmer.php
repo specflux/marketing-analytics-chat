@@ -78,7 +78,7 @@ class Dashboard_Warmer {
 	const MAX_SECONDS = 45;
 
 	/**
-	 * Groups that are never warmed.
+	 * Groups that are never warmed (the built-in list; add-ons extend it with the specflux_mac_warm_skip_groups filter).
 	 */
 	const SKIP_GROUPS = array( 'clarity', 'pagespeed' );
 
@@ -160,6 +160,27 @@ class Dashboard_Warmer {
 	}
 
 	/**
+	 * Groups the hourly job never re-runs.
+	 *
+	 * Skipped groups are only left out of the background job: a tile still loads when someone opens the dashboard.
+	 *
+	 * @return string[]
+	 */
+	public static function skip_groups() {
+		/**
+		 * Filters the tile source groups the hourly warm-up job skips.
+		 *
+		 * Add the group of any tile source that costs the customer money per call, so a stale tile is
+		 * refreshed only when someone opens the dashboard, never by the background job.
+		 *
+		 * @param string[] $groups Group slugs, `clarity` and `pagespeed` by default.
+		 */
+		$groups = apply_filters( 'specflux_mac_warm_skip_groups', self::SKIP_GROUPS );
+
+		return is_array( $groups ) ? array_values( array_filter( array_map( 'strval', $groups ) ) ) : self::SKIP_GROUPS;
+	}
+
+	/**
 	 * Warm the stale tiles of recently viewed dashboards.
 	 *
 	 * @return array Summary: warmed, fresh, skipped_group, skipped_budget, skipped_user, stopped.
@@ -180,6 +201,7 @@ class Dashboard_Warmer {
 		);
 		$started = microtime( true );
 		$done    = array();
+		$skip    = self::skip_groups();
 
 		// Cron has no signed-in user, and every ability checks the plugin capability: run as the person who opened the dashboard.
 		$previous_user = get_current_user_id();
@@ -207,7 +229,7 @@ class Dashboard_Warmer {
 				$done[ $key ] = true;
 
 				$source = Tile_Source_Registry::get( $definition['source'] );
-				if ( null !== $source && in_array( $source['group'], self::SKIP_GROUPS, true ) ) {
+				if ( null !== $source && in_array( $source['group'], $skip, true ) ) {
 					++$summary['skipped_group'];
 					continue;
 				}
