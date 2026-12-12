@@ -53,6 +53,16 @@ class ProComparisonTest extends TestCase {
 	}
 
 	/**
+	 * The list names the Beta additions and labels them as Beta.
+	 */
+	public function test_lists_youtube_and_hubspot_as_beta(): void {
+		$all = implode( ' ', Pro_Comparison::items() );
+		$this->assertStringContainsString( 'YouTube Analytics (Beta)', $all );
+		$this->assertStringContainsString( 'HubSpot CRM deals (Beta)', $all );
+		$this->assertStringContainsString( 'Ahrefs', $all );
+	}
+
+	/**
 	 * The card prints nothing when the promos filter returns false.
 	 */
 	public function test_hidden_with_pro(): void {

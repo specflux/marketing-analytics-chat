@@ -1,7 +1,7 @@
 === Specflux Marketing Analytics Chat ===
 Contributors: specflux, stephen1204paul
 Donate link: https://www.specflux.com/
-Tags: google analytics, search console, seo, ai chat, microsoft clarity
+Tags: analytics dashboard, google analytics, search console, seo, ai chat
 Requires at least: 7.0
 Tested up to: 7.0
 Stable tag: 0.5.0
@@ -9,13 +9,20 @@ Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Ask AI about your Google Analytics, Search Console, Bing, PageSpeed and SEO plugin data. Weekly email summary and stats on every post.
+Build analytics dashboards and ask AI about Google Analytics, Search Console, Bing and your SEO plugin data. Pin answers as tiles.
 
 == Description ==
 
 Specflux Marketing Analytics Chat lets you ask questions about your marketing data in plain English, right inside WordPress. Connect Google Analytics 4, Google Search Console, and Microsoft Clarity, then chat with an AI assistant — or any MCP-compatible client — to get instant insights and recommendations.
 
 Connecting Google Analytics 4 and Search Console takes one click: sign in with Google through Specflux's hosted OAuth service and there's no need to create your own Google Cloud project or OAuth client. Already have your own OAuth client? It keeps working — the hosted sign-in is just the default. See External Services below for exactly what that involves.
+
+= Dashboards =
+
+* **Dashboard builder** - Create as many analytics dashboards as you like and fill them with figures, trend lines, bar charts, funnels and tables from every connected source. Start from a template (Overview, Store, Leads, Donations, Content & SEO and more) or a blank dashboard
+* **Pin to dashboard** - Every tool the AI Assistant used to answer you has a Pin button, so a good answer becomes a tile that stays up to date
+* **Ask about this tile** - Every tile has an Ask button that opens the AI Assistant with a short question already typed in. Nothing is sent until you press Send
+* **Targets and formulas** - Give a figure a target, or work out one figure from other tiles, such as revenue divided by orders
 
 = Google Analytics 4, Search Console & Microsoft Clarity =
 
@@ -56,6 +63,12 @@ Connecting Google Analytics 4 and Search Console takes one click: sign in with G
 * **Smart Caching** - Reduce API calls with intelligent caching
 * **Cross-Platform Analysis** - Compare data across all connected platforms
 
+= More With the Pro Add-on =
+
+* **YouTube Analytics (Beta)**: views, watch time, subscribers, top videos, traffic sources and countries, using your own Google Cloud client (Pro)
+* **HubSpot CRM (Beta)**: open, won and lost deal value by pipeline, stage and source, using your own HubSpot Service Key (Pro)
+* **Ad platforms and SEO data (Pro)**: Google Ads, Microsoft Advertising, Meta Ads, TikTok Ads (Beta), Pinterest Ads (Beta), LinkedIn Ads (Beta), DataForSEO and Ahrefs. See Free and Pro below
+
 = How It Works =
 
 1. Connect your analytics platforms via OAuth or API keys
@@ -71,7 +84,9 @@ Everything described above is free, with no trial period, usage limit or locked 
 
 **Free (this plugin)**
 
+* Dashboard builder with templates, pin-from-chat tiles and "Ask about this tile"
 * Google Analytics 4, Search Console, Microsoft Clarity, Matomo, Bing Webmaster Tools and PageSpeed Insights
+* Google Business Profile (Beta), through your own Google Cloud client
 * Your SEO plugin, form entries, WooCommerce, Easy Digital Downloads, SureCart (Beta), GiveWP and Jetpack Stats data
 * Built-in AI chat, MCP abilities for other AI assistants, dashboard widget, weekly email summary and per-post stats
 
@@ -79,13 +94,15 @@ Everything described above is free, with no trial period, usage limit or locked 
 
 * Google Ads, Microsoft Advertising and Meta Ads performance, with return on ad spend
 * TikTok Ads (Beta), Pinterest Ads (Beta) and LinkedIn Ads (Beta) spend, clicks, conversions and campaigns, through your own developer app. Beta: not yet checked against a live ad account
+* YouTube Analytics (Beta): views, watch time, subscribers, top videos, traffic sources and countries, using your own Google Cloud client
+* HubSpot CRM (Beta): open, won and lost deal value by pipeline, stage and source, using your own HubSpot Service Key
 * Facebook and Instagram insights
-* DataForSEO keyword, backlink, ranking and competitor data
+* DataForSEO keyword, backlink, ranking and competitor data, and Ahrefs backlink and keyword data
 * Email platforms (Mailchimp, Klaviyo, Brevo, MailerLite, ActiveCampaign), Stripe, AffiliateWP, subscription revenue, and call tracking (CallRail, WhatConverts)
 * WooCommerce revenue by landing page and keyword
 * Traffic and revenue forecasts, alerts for unusual changes, AI insight cards and SEO quick wins on the dashboard, with extra sections in the weekly email
 * Export to Google Sheets
-* On the Agency plan: Slack and WhatsApp alerts, white-label reports and shareable report links
+* On the Agency plan: Slack and WhatsApp alerts, white-label reports, shareable report links and a "Client sites" rollup that reads the saved totals of the sites you manage through their agency link
 
 Plans and prices are on https://specflux.com/pro/pricing/. The Connections screen in this plugin shows one short card about the add-on, and hides it when the add-on is licensed.
 

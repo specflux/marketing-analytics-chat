@@ -51,8 +51,9 @@ class Pro_Comparison {
 	public static function items() {
 		return array(
 			__( 'Google Ads, Microsoft Advertising, Meta Ads, TikTok Ads (Beta), Pinterest Ads (Beta) and LinkedIn Ads (Beta) results, with return on ad spend.', 'specflux-marketing-analytics-chat' ),
+			__( 'YouTube Analytics (Beta) and HubSpot CRM deals (Beta).', 'specflux-marketing-analytics-chat' ),
 			__( 'Facebook and Instagram insights.', 'specflux-marketing-analytics-chat' ),
-			__( 'Keyword, backlink and competitor data from DataForSEO.', 'specflux-marketing-analytics-chat' ),
+			__( 'Keyword, backlink and competitor data from DataForSEO and Ahrefs.', 'specflux-marketing-analytics-chat' ),
 			__( 'Results from Mailchimp, Klaviyo, Stripe, AffiliateWP, CallRail and other revenue and lead tools.', 'specflux-marketing-analytics-chat' ),
 			__( 'Traffic forecasts, alerts for unusual changes and a list of SEO quick wins.', 'specflux-marketing-analytics-chat' ),
 		);
