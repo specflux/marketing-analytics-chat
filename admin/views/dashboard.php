@@ -33,6 +33,7 @@ $specflux_mac_setup               = Dashboard_Data::setup_steps(
 
 // Platforms (a platform that needs no credentials counts as connected while its plugin is active) and recent questions.
 $specflux_mac_platforms = Dashboard_Data::platform_rows( $specflux_mac_credentials );
+$specflux_mac_card      = Dashboard_Data::connection_card_rows( $specflux_mac_platforms );
 $specflux_mac_recent    = Dashboard_Data::recent_questions( $specflux_mac_chat, $specflux_mac_user_id, wp_create_nonce( 'specflux_mac_conversation' ), 5 );
 
 // The first time a site opens this screen with no dashboards, make the starter ones (once per site).
@@ -114,10 +115,9 @@ $specflux_mac_suggestions = array(
 		<section class="aui-card" aria-labelledby="smac-connections-title">
 			<div class="aui-card-h">
 				<h2 class="aui-card-t" id="smac-connections-title"><?php esc_html_e( 'Connections', 'specflux-marketing-analytics-chat' ); ?></h2>
-				<a class="aui-btn aui-btn--ghost aui-btn--sm aui-end" href="<?php echo esc_url( Dashboard_Data::connections_url() ); ?>"><?php esc_html_e( 'Manage', 'specflux-marketing-analytics-chat' ); ?></a>
 			</div>
 			<ul class="aui-groups smac-platforms">
-				<?php foreach ( $specflux_mac_platforms as $specflux_mac_platform ) : ?>
+				<?php foreach ( $specflux_mac_card['rows'] as $specflux_mac_platform ) : ?>
 					<li class="aui-item" data-platform="<?php echo esc_attr( $specflux_mac_platform['slug'] ); ?>">
 						<span class="aui-tile aui-tile--sm"><?php echo Ui_Kit::icon( $specflux_mac_platform['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></span>
 						<div class="aui-grow">
@@ -136,6 +136,9 @@ $specflux_mac_suggestions = array(
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<div class="smac-platforms-more">
+				<a class="aui-btn aui-btn--ghost aui-btn--sm" href="<?php echo esc_url( Dashboard_Data::connections_url() ); ?>"><?php esc_html_e( 'See all connections', 'specflux-marketing-analytics-chat' ); ?></a>
+			</div>
 		</section>
 
 		<?php

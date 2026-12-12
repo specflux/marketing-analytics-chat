@@ -362,6 +362,57 @@ class DashboardDataTest extends TestCase {
 	}
 
 	/**
+	 * The Dashboard page's Connections card keeps every connected platform and at most three suggestions, Google Analytics 4 and Search Console first.
+	 */
+	public function test_connection_card_shows_connected_and_three_suggestions(): void {
+		$row  = static function ( $slug, $connected ) {
+			return array(
+				'slug'      => $slug,
+				'connected' => $connected,
+			);
+		};
+		$rows = array(
+			$row( 'clarity', false ),
+			$row( 'mailchimp', false ),
+			$row( 'gsc', true ),
+			$row( 'zeta', false ),
+			$row( 'ga4', false ),
+			$row( 'woocommerce', true ),
+			$row( 'alpha', false ),
+		);
+
+		$card = Dashboard_Data::connection_card_rows( $rows );
+
+		$this->assertSame( array( 'gsc', 'woocommerce', 'ga4', 'clarity', 'mailchimp' ), array_column( $card['rows'], 'slug' ), 'Connected first in registry order, then ga4, clarity, then the rest in registry order.' );
+		$this->assertSame( 7, $card['total'] );
+		$this->assertSame( 2, $card['hidden'] );
+
+		$none = Dashboard_Data::connection_card_rows( array( $row( 'zeta', false ), $row( 'gsc', false ), $row( 'ga4', false ), $row( 'clarity', false ), $row( 'alpha', false ) ) );
+		$this->assertSame( array( 'ga4', 'gsc', 'clarity' ), array_column( $none['rows'], 'slug' ), 'With nothing connected, Google Analytics 4 and Search Console lead.' );
+
+		$all = Dashboard_Data::connection_card_rows( array( $row( 'ga4', true ), $row( 'gsc', true ) ) );
+		$this->assertCount( 2, $all['rows'] );
+		$this->assertSame( 0, $all['hidden'] );
+	}
+
+	/**
+	 * The card on the real registry is far shorter than the registry and the page links to the Connections page.
+	 */
+	public function test_connection_card_is_short_on_the_real_registry(): void {
+		Platform_Registry::reset();
+		$rows = Dashboard_Data::platform_rows( new Credential_Manager() );
+		$card = Dashboard_Data::connection_card_rows( $rows );
+
+		$suggested = array_filter( $card['rows'], static fn( $r ) => ! $r['connected'] );
+		$this->assertLessThanOrEqual( 3, count( $suggested ) );
+		$this->assertSame( count( $rows ) - count( $card['rows'] ), $card['hidden'] );
+
+		$view = (string) file_get_contents( dirname( __DIR__, 2 ) . '/admin/views/dashboard.php' );
+		$this->assertStringContainsString( 'See all connections', $view );
+		$this->assertStringContainsString( "\$specflux_mac_card['rows']", $view );
+	}
+
+	/**
 	 * A saved key the service last rejected is not shown as connected.
 	 */
 	public function test_platform_rows_do_not_count_a_rejected_key(): void {

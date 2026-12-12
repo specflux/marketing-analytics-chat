@@ -200,6 +200,51 @@ class Dashboard_Data {
 	}
 
 	/**
+	 * Platforms to suggest first on the Dashboard page, most relevant first. Anything else follows in registry order.
+	 */
+	const SUGGESTION_ORDER = array( 'ga4', 'gsc', 'clarity', 'woocommerce', 'bing', 'pagespeed' );
+
+	/**
+	 * Rows for the Dashboard page's Connections card: every connected platform, then at most a few not-connected ones to try.
+	 *
+	 * The Connections page keeps the full list; this keeps the card short on a phone.
+	 *
+	 * @param array[] $rows    Rows from platform_rows().
+	 * @param int     $suggest How many not-connected platforms to suggest at most.
+	 * @return array Keys: rows (connected first, then suggestions), total (all platforms), hidden (platforms left out).
+	 */
+	public static function connection_card_rows( array $rows, $suggest = 3 ) {
+		$connected = array();
+		$pending   = array();
+		foreach ( $rows as $row ) {
+			if ( ! empty( $row['connected'] ) ) {
+				$connected[] = $row;
+			} else {
+				$pending[] = $row;
+			}
+		}
+
+		// usort() is stable, so platforms outside the list keep registry order.
+		$rank = array_flip( self::SUGGESTION_ORDER );
+		usort(
+			$pending,
+			static function ( $a, $b ) use ( $rank ) {
+				$ra = $rank[ $a['slug'] ] ?? PHP_INT_MAX;
+				$rb = $rank[ $b['slug'] ] ?? PHP_INT_MAX;
+				return $ra <=> $rb;
+			}
+		);
+
+		$shown = array_merge( $connected, array_slice( $pending, 0, max( 0, (int) $suggest ) ) );
+
+		return array(
+			'rows'   => $shown,
+			'total'  => count( $rows ),
+			'hidden' => count( $rows ) - count( $shown ),
+		);
+	}
+
+	/**
 	 * First sentence of a platform description, capped at 14 words, so list rows stay one or two lines.
 	 *
 	 * @param string $description Full description from the registry.

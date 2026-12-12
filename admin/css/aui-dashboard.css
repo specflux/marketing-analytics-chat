@@ -17,6 +17,7 @@
 
 /* Platform rows use the kit's list item without the grouped-list indent. */
 .aui .smac-platforms .aui-item { padding-left: 20px; }
+.aui .smac-platforms-more { padding: 10px 20px; border-top: 1px solid var(--aui-border); }
 
 /* Advanced (MCP) card: a collapsed kit group. */
 .aui .smac-advanced .aui-group-b { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
