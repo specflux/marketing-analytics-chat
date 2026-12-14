@@ -72,6 +72,23 @@ class Activator {
 			);
 		}
 
+		// Per-site setup (options, tables, key, capabilities, prompts, cron).
+		// On a multisite network activation this covers only the current site;
+		// every other site is set up lazily by Site_Installer.
+		self::setup_site();
+
+		// Flush rewrite rules.
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Run all per-site setup for the current site.
+	 *
+	 * Everything stored in a site's own options, roles, cron or tables belongs
+	 * here so it can be replayed for each site of a multisite network. Every
+	 * step is idempotent. Callers on another site must switch_to_blog() first.
+	 */
+	public static function setup_site() {
 		// Set default options.
 		self::set_default_options();
 
@@ -87,8 +104,11 @@ class Activator {
 		// Install default smart prompts on first activation.
 		self::install_default_prompts();
 
-		// Flush rewrite rules.
-		flush_rewrite_rules();
+		// Seed and schedule the weekly summary email.
+		Reports\Weekly_Summary_Scheduler::activate();
+
+		// Remember that this site has been set up (multisite lazy setup).
+		update_option( Site_Installer::VERSION_OPTION, Site_Installer::VERSION );
 	}
 
 	/**

@@ -3,7 +3,7 @@
  * Plugin Name: Specflux Marketing Analytics Chat
  * Plugin URI: https://github.com/specflux/marketing-analytics-chat
  * Description: Chat with your marketing analytics data using AI. Connects Google Analytics 4, Search Console, Microsoft Clarity, and more.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 7.0
  * Requires PHP: 8.1
  * Author: Stephen Paul Samynathan
@@ -24,10 +24,31 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 // Plugin version.
-define( 'SPECFLUX_MAC_VERSION', '0.4.0' );
+define( 'SPECFLUX_MAC_VERSION', '0.5.0' );
 define( 'SPECFLUX_MAC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SPECFLUX_MAC_URL', plugin_dir_url( __FILE__ ) );
 define( 'SPECFLUX_MAC_BASENAME', plugin_basename( __FILE__ ) );
+
+// WordPress checks "Requires PHP" only on activation; a later PHP downgrade, or a CLI
+// activation under a different PHP than the web server's, would otherwise fatal the site.
+if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			wp_admin_notice(
+				'<strong>Specflux Marketing Analytics Chat:</strong> ' . esc_html(
+					sprintf(
+						/* translators: %s: the PHP version the site runs. */
+						__( 'This plugin needs PHP 8.1 or newer and this site runs PHP %s, so it is not running. Ask your host to upgrade PHP.', 'specflux-marketing-analytics-chat' ),
+						PHP_VERSION
+					)
+				),
+				array( 'type' => 'error' )
+			);
+		}
+	);
+	return;
+}
 
 // Load Composer autoloader.
 if ( file_exists( SPECFLUX_MAC_PATH . 'vendor/autoload.php' ) ) {
@@ -104,6 +125,30 @@ function deactivate_specflux_mac() {
 	Deactivator::deactivate();
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\deactivate_specflux_mac' );
+
+/**
+ * Add a "Get started" link to the plugin's row on the Plugins screen.
+ *
+ * @param array $links Existing action links.
+ * @return array
+ */
+function add_plugin_action_links( $links ) {
+	if ( ! current_user_can( 'access_specflux_mac' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Custom capability registered on activation.
+		return $links;
+	}
+
+	array_unshift(
+		$links,
+		sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=specflux-mac' ) ),
+			esc_html__( 'Get started', 'specflux-marketing-analytics-chat' )
+		)
+	);
+
+	return $links;
+}
+add_filter( 'plugin_action_links_' . SPECFLUX_MAC_BASENAME, __NAMESPACE__ . '\add_plugin_action_links' );
 
 /**
  * Initialize plugin

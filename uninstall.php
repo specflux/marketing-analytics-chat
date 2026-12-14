@@ -13,7 +13,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 /**
- * Delete all plugin data
+ * Delete all plugin data for the current site
  *
  * This includes:
  * - Plugin options
@@ -21,17 +21,19 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * - All transient caches
  * - API rate limit counters
  */
-function specflux_mac_uninstall() {
+function specflux_mac_uninstall_site() {
 	global $wpdb;
 
 	// Delete main plugin options.
 	delete_option( 'specflux_mac_settings' );
 	delete_option( 'specflux_mac_encryption_key' );
+	delete_option( 'specflux_mac_site_version' );
 
 	// Delete encrypted credentials.
 	delete_option( 'specflux_mac_credentials_clarity' );
 	delete_option( 'specflux_mac_credentials_ga4' );
 	delete_option( 'specflux_mac_credentials_gsc' );
+	delete_option( 'specflux_mac_credentials_gbp' );
 
 	// Left over from pre-release builds that stored AI provider keys directly.
 	// The plugin no longer writes these; removing them keeps uninstall complete.
@@ -57,6 +59,7 @@ function specflux_mac_uninstall() {
 	// Delete connection and access control options.
 	delete_option( 'specflux_mac_ga4_property_id' );
 	delete_option( 'specflux_mac_gsc_site_url' );
+	delete_option( 'specflux_mac_gbp_locations' );
 	delete_option( 'specflux_mac_allowed_roles' );
 
 	// Delete anomaly data.
@@ -70,6 +73,13 @@ function specflux_mac_uninstall() {
 	delete_option( 'specflux_mac_review_first_fetch' );
 	delete_option( 'specflux_mac_review_dismissed' );
 	delete_option( 'specflux_mac_review_snooze_until' );
+
+	// Agency links (hashes only; the transients that count requests go with the others below).
+	delete_option( 'specflux_mac_site_links' );
+
+	// Delete weekly summary email settings.
+	delete_option( 'specflux_mac_weekly_summary_enabled' );
+	delete_option( 'specflux_mac_weekly_summary_recipients' );
 
 	// Delete all transients (properly escape LIKE patterns).
 	$transient_pattern = $wpdb->esc_like( '_transient_specflux_mac_' ) . '%';
@@ -111,11 +121,68 @@ function specflux_mac_uninstall() {
 		}
 	}
 
+	// Weekly summary email.
+	wp_clear_scheduled_hook( 'specflux_mac_weekly_summary' );
+
+	// Hourly dashboard warm-up.
+	wp_clear_scheduled_hook( 'specflux_mac_warm_dashboards' );
+
+	// Saved dashboards (a private post type; deleting a post deletes its layout meta) and the per-user active dashboard.
+	$dashboards = get_posts(
+		array(
+			'post_type'      => 'specflux_mac_dash',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+	foreach ( $dashboards as $dashboard_id ) {
+		wp_delete_post( $dashboard_id, true );
+	}
+	delete_metadata( 'user', 0, 'specflux_mac_active_dashboard', '', true );
+	delete_option( 'specflux_mac_dashboards_started' );
+	delete_option( 'specflux_mac_default_dashboard' );
+
 	// Drop chat tables.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Uninstall cleanup.
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}specflux_mac_messages" );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Uninstall cleanup.
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}specflux_mac_conversations" );
+}
+
+/**
+ * Delete all plugin data, for every site when uninstalled network-wide.
+ */
+function specflux_mac_uninstall() {
+	if ( ! is_multisite() ) {
+		specflux_mac_uninstall_site();
+		return;
+	}
+
+	// Walk the network in pages so memory stays flat on large networks.
+	$offset   = 0;
+	$batch    = 100;
+	$has_more = true;
+
+	while ( $has_more ) {
+		$site_ids = get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => $batch,
+				'offset' => $offset,
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			specflux_mac_uninstall_site();
+			restore_current_blog();
+		}
+
+		$has_more = count( $site_ids ) === $batch;
+		$offset  += $batch;
+	}
 }
 
 specflux_mac_uninstall();

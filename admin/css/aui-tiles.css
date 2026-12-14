@@ -1,0 +1,103 @@
+/*
+ * Dashboard tiles: renderer output (kpi, trend, bar, funnel, table) and the four
+ * empty states, layered on the shared admin UI kit. Every colour and size comes
+ * from kit tokens (--aui-*); nothing is loaded from outside the plugin.
+ */
+
+.aui .smac-view[hidden] { display: none; }
+.aui .smac-chart-box { min-width: 0; }
+.aui .smac-chart { display: block; max-width: 100%; overflow: visible; font-family: var(--aui-font); }
+
+/* Chart ink */
+.aui .smac-grid { stroke: var(--aui-border); stroke-width: 1; }
+.aui .smac-grid--zero { stroke: var(--aui-border-strong); }
+.aui .smac-axis { fill: var(--aui-text-3); font-size: 11px; }
+.aui .smac-label { fill: var(--aui-text-2); font-size: 12px; }
+.aui .smac-value { fill: var(--aui-text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.aui .smac-line { fill: none; stroke: var(--aui-brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.aui .smac-line--prev { stroke: var(--aui-text-4); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.aui .smac-area { fill: var(--aui-brand); fill-opacity: 0.1; stroke: none; }
+.aui .smac-dot { fill: var(--aui-brand); fill-opacity: 0; stroke: none; }
+.aui .smac-dot:hover { fill-opacity: 1; }
+.aui .smac-dot--last { fill-opacity: 1; stroke: var(--aui-surface); stroke-width: 1.5; }
+.aui .smac-bar { fill: var(--aui-brand); }
+.aui .smac-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 12px; }
+.aui .smac-key::before { content: ""; display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--aui-brand); }
+.aui .smac-key--prev::before { border-top: 2px dashed var(--aui-text-4); }
+.aui .smac-basis { margin-top: 6px; font-size: 12px; }
+
+/* Anomaly markers on a trend: a dot on the point, coloured by severity (tokens from admin-styles.css), bigger and outlined when critical. */
+.aui .smac-marker { fill: var(--smac-primary); stroke: var(--smac-surface); stroke-width: 2; cursor: pointer; }
+.aui .smac-marker--low { fill: var(--smac-primary); }
+.aui .smac-marker--medium { fill: var(--smac-warning); }
+.aui .smac-marker--high { fill: var(--smac-error); }
+.aui .smac-marker--critical { fill: var(--smac-error); stroke: var(--smac-text-primary); stroke-width: 2; }
+.aui .smac-key--marker::before { width: 10px; height: 10px; border: 2px solid var(--smac-surface); border-radius: 50%; background: var(--smac-error); box-shadow: 0 0 0 1px var(--smac-border); }
+.aui .smac-marker-note { min-height: 0; margin-top: 4px; font-size: 12px; }
+.aui .smac-marker-note:empty { display: none; }
+
+/* KPI */
+.aui .smac-kpi { display: flex; flex-direction: column; gap: 2px; }
+.aui .smac-kpi-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aui .smac-kpi-v { color: var(--aui-text); overflow-wrap: anywhere; }
+.aui .smac-kpi-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.aui .smac-delta { font-family: var(--aui-mono); font-size: 12px; color: var(--aui-text-2); font-variant-numeric: tabular-nums; }
+.aui .smac-kpi-prev { font-size: 12px; }
+.aui .smac-spark { max-width: 40%; }
+
+/* Target progress on a KPI tile: bar, share in words, status in words, how pace is worked out. */
+.aui .smac-goal { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; --smac-goal: var(--aui-accent); }
+.aui .smac-goal--good { --smac-goal: var(--aui-ok); }
+.aui .smac-goal--warn { --smac-goal: var(--aui-warn); }
+.aui .smac-goal--bad { --smac-goal: var(--aui-bad); }
+.aui .smac-goal-bar { position: relative; height: 8px; border-radius: 4px; background: var(--aui-inset-strong); overflow: visible; }
+.aui .smac-goal-fill { display: block; height: 100%; border-radius: 4px; background: var(--smac-goal); }
+.aui .smac-goal-pace { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--aui-text); border-radius: 1px; }
+.aui .smac-goal-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.aui .smac-goal-pct { color: var(--aui-text); font-weight: 600; }
+.aui .smac-goal-status { color: var(--smac-goal); font-weight: 600; }
+.aui .smac-goal-detail { font-size: 12px; line-height: 16px; }
+
+/* Tables inside a tile stay compact. A table wider than its card scrolls sideways inside the card (a focusable region), keeps its headers whole, and pins its first column; soft edges show there is more. */
+.aui .smac-table-wrap {
+	max-height: 320px;
+	overflow: auto;
+	scrollbar-width: thin;
+	background:
+		linear-gradient(to right, var(--aui-surface) 30%, rgba(255, 255, 255, 0)) 0 0 / 28px 100% no-repeat local,
+		linear-gradient(to left, var(--aui-surface) 30%, rgba(255, 255, 255, 0)) 100% 0 / 28px 100% no-repeat local,
+		radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.16), rgba(16, 24, 40, 0)) 0 0 / 10px 100% no-repeat scroll,
+		radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.16), rgba(16, 24, 40, 0)) 100% 0 / 10px 100% no-repeat scroll;
+}
+.aui .smac-table-wrap:focus-visible { outline: 2px solid var(--aui-accent); outline-offset: -2px; }
+.aui .smac-table { min-width: max-content; }
+.aui .smac-table th { padding: 6px 10px; }
+.aui .smac-table td { padding: 6px 10px; font-size: 13px; }
+.aui .smac-table th:first-child,
+.aui .smac-table td:first-child { position: sticky; left: 0; background: var(--aui-surface); box-shadow: 1px 0 0 var(--aui-border); }
+.aui .smac-table th:first-child { z-index: 2; background: #FAFBFC; }
+.aui .smac-table tbody tr:hover td:first-child { background: #FAFBFC; }
+.aui .smac-table td:first-child { z-index: 1; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aui .smac-null { color: var(--aui-text-4); }
+.aui .smac-note { margin: 6px 0 0; font-size: 12px; }
+.aui .smac-note-wrap { display: flex; align-items: baseline; gap: 4px; margin-top: 6px; }
+.aui .smac-note-wrap .smac-note { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.aui .smac-note.is-clamped { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.aui .smac-more { flex: none; height: 22px; padding: 0 6px; font-size: 12px; }
+.aui .smac-more[hidden] { display: none; }
+.aui .smac-toggle { margin-top: 6px; margin-left: -8px; }
+
+/* States */
+.aui .smac-state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 4px 0; color: var(--aui-text-2); }
+.aui .smac-state .aui-i { flex: none; color: var(--aui-text-3); }
+.aui .smac-state--error .aui-i { color: var(--aui-bad); }
+.aui .smac-state--not_connected .aui-i { color: var(--aui-warn); }
+.aui .smac-state-copy { flex: 1 1 140px; min-width: 0; }
+.aui .smac-state-msg { margin: 0; overflow-wrap: anywhere; }
+
+/* Loading skeleton */
+.aui .smac-loading { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.aui .smac-skel { display: block; height: 12px; width: 60%; border-radius: 4px; background: var(--aui-inset-strong); animation: smac-pulse 1.2s ease-in-out infinite; }
+.aui .smac-skel--lg { height: 28px; width: 40%; }
+@keyframes smac-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .aui .smac-skel { animation: none; } }

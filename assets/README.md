@@ -7,10 +7,18 @@ This folder contains assets for the WordPress.org plugin directory.
 ### Screenshots (for readme.txt)
 Screenshots should be named `screenshot-N.png` where N is the screenshot number.
 
-- `screenshot-1.png` - Dashboard overview with connected platforms
-- `screenshot-2.png` - AI Assistant chat interface
-- `screenshot-3.png` - Google Analytics 4 connection setup
-- `screenshot-4.png` - Settings page with API configuration
+- `screenshot-1.png` - Store dashboard (Live Preview blueprint, sample WooCommerce orders)
+- `screenshot-2.png` - Content & SEO dashboard (Live Preview blueprint, demo data)
+- `screenshot-3.png` - Pin to dashboard from an AI answer (simulated demo reply)
+- `screenshot-4.png` - Dashboard overview with connected platforms
+- `screenshot-5.png` - MCP Abilities Catalog
+- `screenshot-6.png` - Google Analytics 4 connection setup
+- `screenshot-7.png` - Settings page with API configuration
+- `screenshot-8.png` - Weekly email summary (demo data, rendered from the plugin's email template)
+- `screenshot-9.png` - Dashboard widget (Live Preview demo data)
+- `screenshot-10.png` - Posts list Analytics (28d) column (Live Preview demo data)
+
+Screenshots 1-3 come from the Live Preview blueprint in `blueprints/blueprint.json`, which builds a Store dashboard from sample WooCommerce orders, fills the Google-sourced tiles from saved demo answers and blocks outbound API calls.
 
 Recommended size: 1200x900 pixels (or similar 4:3 ratio)
 

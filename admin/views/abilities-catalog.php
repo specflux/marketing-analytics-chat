@@ -2,7 +2,7 @@
 /**
  * Abilities Catalog Page Template
  *
- * Showcases all available MCP abilities for AI assistants.
+ * Showcases all available MCP abilities for AI assistants, grouped by category.
  *
  * @package Specflux_Marketing_Analytics
  */
@@ -12,193 +12,114 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Build the abilities list.
- *
- * Uses wp_get_registered_abilities() if available (WordPress 7.0+),
- * otherwise falls back to a static list of known abilities.
- */
-$mac_abilities = array();
+use Specflux_Marketing_Analytics\Admin\Abilities_Catalog;
+use Specflux_Marketing_Analytics\Admin\Ui_Kit;
 
-if ( function_exists( 'wp_get_registered_abilities' ) ) {
-	$registered = wp_get_registered_abilities();
-	if ( is_array( $registered ) ) {
-		foreach ( $registered as $ability ) {
-			$mac_abilities[] = array(
-				'name'        => isset( $ability['name'] ) ? $ability['name'] : '',
-				'slug'        => isset( $ability['slug'] ) ? $ability['slug'] : '',
-				'description' => isset( $ability['description'] ) ? $ability['description'] : '',
-				'category'    => isset( $ability['category'] ) ? $ability['category'] : 'other',
-				'tier'        => isset( $ability['tier'] ) ? $ability['tier'] : 'free',
-			);
-		}
-	}
-}
-
-// Fallback: static list if Abilities API not available or returned nothing.
-if ( empty( $mac_abilities ) ) {
-	$mac_abilities = array(
-		// GA4 abilities.
-		array(
-			'name'        => __( 'Get GA4 Metrics', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-ga4-metrics',
-			'description' => __( 'Retrieve traffic, user, and conversion metrics from Google Analytics 4.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'ga4',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-chart-line',
-		),
-		array(
-			'name'        => __( 'Get GA4 Realtime', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-ga4-realtime',
-			'description' => __( 'Get real-time active users and pageviews from Google Analytics 4.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'ga4',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-chart-line',
-		),
-		array(
-			'name'        => __( 'Get GA4 Audience', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-ga4-audience',
-			'description' => __( 'Analyze audience demographics, devices, and geographic distribution.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'ga4',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-chart-line',
-		),
-
-		// GSC abilities.
-		array(
-			'name'        => __( 'Get Search Performance', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-search-performance',
-			'description' => __( 'Query search analytics for clicks, impressions, CTR, and average position.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'gsc',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-search',
-		),
-		array(
-			'name'        => __( 'Get Top Queries', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-top-queries',
-			'description' => __( 'Retrieve top-performing search queries by clicks or impressions.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'gsc',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-search',
-		),
-		array(
-			'name'        => __( 'Get Page Performance', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-page-performance',
-			'description' => __( 'Analyze individual page search performance and keyword rankings.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'gsc',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-search',
-		),
-
-		// Clarity abilities.
-		array(
-			'name'        => __( 'Get Clarity Insights', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-clarity-insights',
-			'description' => __( 'Retrieve session recordings, heatmap data, and user behavior insights.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'clarity',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-chart-area',
-		),
-		array(
-			'name'        => __( 'Get Clarity Metrics', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/get-clarity-metrics',
-			'description' => __( 'Get dead clicks, rage clicks, scroll depth, and engagement metrics.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'clarity',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-chart-area',
-		),
-
-		// Cross-platform abilities.
-		array(
-			'name'        => __( 'Cross-Platform Summary', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/cross-platform-summary',
-			'description' => __( 'Get a unified summary combining data from all connected platforms.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'cross-platform',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-networking',
-		),
-		array(
-			'name'        => __( 'Compare Platforms', 'specflux-marketing-analytics-chat' ),
-			'slug'        => 'marketing-analytics/compare-platforms',
-			'description' => __( 'Compare metrics across platforms to identify correlations and discrepancies.', 'specflux-marketing-analytics-chat' ),
-			'category'    => 'cross-platform',
-			'tier'        => 'free',
-			'icon'        => 'dashicons-networking',
-		),
-
-	);
-}
-
-$mac_mcp_endpoint = rest_url( 'mcp/mcp-adapter-default-server' );
+$mac_abilities     = Abilities_Catalog::items();
+$mac_groups        = Abilities_Catalog::group( $mac_abilities );
+$mac_tier_totals   = Abilities_Catalog::tier_counts( $mac_abilities );
+$mac_show_tiers    = $mac_tier_totals['free'] > 0 && $mac_tier_totals['pro'] > 0;
+$mac_total         = count( $mac_abilities );
+$mac_mcp_endpoint  = rest_url( 'mcp/mcp-adapter-default-server' );
+$mac_open_by_start = 3;
 ?>
 
-<div class="wrap smac-abilities-catalog">
-	<h1><?php esc_html_e( 'MCP Abilities Catalog', 'specflux-marketing-analytics-chat' ); ?></h1>
-	<p class="description">
-		<?php esc_html_e( 'All the analytics abilities available to your AI assistants via the Model Context Protocol. No competitor has MCP-native architecture.', 'specflux-marketing-analytics-chat' ); ?>
-	</p>
+<div class="aui" data-brand="specflux">
+<?php Ui_Kit::render_header( 'specflux-mac-abilities' ); ?>
 
-	<!-- Category filter -->
-	<div class="smac-abilities-filter">
-		<button type="button" class="smac-abilities-filter-btn active" data-filter="all">
-			<?php esc_html_e( 'All', 'specflux-marketing-analytics-chat' ); ?>
-		</button>
-		<button type="button" class="smac-abilities-filter-btn" data-filter="ga4">
-			<?php esc_html_e( 'Google Analytics', 'specflux-marketing-analytics-chat' ); ?>
-		</button>
-		<button type="button" class="smac-abilities-filter-btn" data-filter="gsc">
-			<?php esc_html_e( 'Search Console', 'specflux-marketing-analytics-chat' ); ?>
-		</button>
-		<button type="button" class="smac-abilities-filter-btn" data-filter="clarity">
-			<?php esc_html_e( 'Clarity', 'specflux-marketing-analytics-chat' ); ?>
-		</button>
-		<button type="button" class="smac-abilities-filter-btn" data-filter="cross-platform">
-			<?php esc_html_e( 'Cross-Platform', 'specflux-marketing-analytics-chat' ); ?>
-		</button>
-	</div>
-
-	<!-- Abilities grid -->
-	<div class="smac-abilities-grid">
-		<?php foreach ( $mac_abilities as $mac_ability ) : ?>
-			<?php
-			$mac_category = isset( $mac_ability['category'] ) ? $mac_ability['category'] : 'other';
-			$mac_tier     = isset( $mac_ability['tier'] ) ? $mac_ability['tier'] : 'free';
-			$mac_icon     = isset( $mac_ability['icon'] ) ? $mac_ability['icon'] : 'dashicons-admin-generic';
-			?>
-			<div class="smac-ability-card" data-category="<?php echo esc_attr( $mac_category ); ?>">
-				<div class="smac-ability-icon">
-					<span class="dashicons <?php echo esc_attr( $mac_icon ); ?>"></span>
-				</div>
-				<h3><?php echo esc_html( $mac_ability['name'] ); ?></h3>
-				<p><?php echo esc_html( $mac_ability['description'] ); ?></p>
-				<div class="smac-ability-meta">
-					<span class="smac-ability-status free">
-						<?php esc_html_e( 'Free', 'specflux-marketing-analytics-chat' ); ?>
-					</span>
-					<code><?php echo esc_html( $mac_ability['slug'] ); ?></code>
-				</div>
-			</div>
-		<?php endforeach; ?>
-	</div>
-
-	<!-- MCP endpoint info -->
-	<div class="smac-abilities-mcp-info">
-		<h3><?php esc_html_e( 'Connect Your AI Assistant', 'specflux-marketing-analytics-chat' ); ?></h3>
-		<p><?php esc_html_e( 'Any MCP-compatible AI assistant can use these abilities. Add this endpoint to your assistant configuration:', 'specflux-marketing-analytics-chat' ); ?></p>
-		<div class="mcp-endpoint-box">
-			<code class="mcp-endpoint"><?php echo esc_url( $mac_mcp_endpoint ); ?></code>
-			<button type="button" class="button button-secondary copy-endpoint">
-				<?php esc_html_e( 'Copy URL', 'specflux-marketing-analytics-chat' ); ?>
-			</button>
-		</div>
-		<p class="description">
-			<?php
-			printf(
-				/* translators: %s: link to documentation */
-				esc_html__( 'Works with Claude Desktop, ChatGPT, Cursor, and any MCP-compatible client. See our %s for setup guides.', 'specflux-marketing-analytics-chat' ),
-				'<a href="https://github.com/specflux/marketing-analytics-chat#configuration" target="_blank" rel="noopener noreferrer">' . esc_html__( 'documentation', 'specflux-marketing-analytics-chat' ) . '</a>'
-			);
-			?>
+<div class="wrap smac-catalog smac-abilities-catalog">
+<div class="aui-layout">
+	<div class="aui-stack">
+		<p class="aui-muted smac-lead">
+			<?php esc_html_e( 'All the analytics abilities available to your AI assistants via the Model Context Protocol. No competitor has MCP-native architecture.', 'specflux-marketing-analytics-chat' ); ?>
 		</p>
+
+		<section class="aui-card" data-aui-filterbox aria-label="<?php echo esc_attr__( 'Abilities', 'specflux-marketing-analytics-chat' ); ?>">
+			<div class="aui-toolbar">
+				<div class="aui-search">
+					<?php echo Ui_Kit::icon( 'magnifying-glass' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?>
+					<input type="search" class="aui-input" id="smac-ability-search" data-aui-search autocomplete="off" aria-label="<?php echo esc_attr__( 'Search abilities', 'specflux-marketing-analytics-chat' ); ?>" placeholder="<?php echo esc_attr__( 'Search abilities', 'specflux-marketing-analytics-chat' ); ?>">
+				</div>
+				<?php if ( $mac_show_tiers ) : ?>
+					<div class="aui-seg" role="group" aria-label="<?php echo esc_attr__( 'Filter by plan', 'specflux-marketing-analytics-chat' ); ?>" data-aui-filter>
+						<button type="button" data-value="all" aria-pressed="true"><?php esc_html_e( 'All', 'specflux-marketing-analytics-chat' ); ?></button>
+						<button type="button" data-value="free" aria-pressed="false"><?php esc_html_e( 'Free', 'specflux-marketing-analytics-chat' ); ?></button>
+						<button type="button" data-value="pro" aria-pressed="false"><?php esc_html_e( 'Pro', 'specflux-marketing-analytics-chat' ); ?></button>
+					</div>
+				<?php endif; ?>
+				<button type="button" class="aui-switch aui-end" aria-pressed="true" data-aui-ui data-aui-target="#smac-ability-list" data-aui-class="aui-show-desc">
+					<span class="aui-switch-track"></span><?php esc_html_e( 'Show descriptions', 'specflux-marketing-analytics-chat' ); ?>
+					<span class="aui-switch-state" data-on="<?php echo esc_attr__( 'On', 'specflux-marketing-analytics-chat' ); ?>" data-off="<?php echo esc_attr__( 'Off', 'specflux-marketing-analytics-chat' ); ?>"><?php esc_html_e( 'On', 'specflux-marketing-analytics-chat' ); ?></span>
+				</button>
+			</div>
+			<p class="aui-sr" role="status" id="smac-ability-status"></p>
+
+			<div class="aui-groups aui-show-desc" id="smac-ability-list" data-total="<?php echo esc_attr( (string) $mac_total ); ?>" data-show-tiers="<?php echo $mac_show_tiers ? '1' : '0'; ?>">
+				<?php foreach ( $mac_groups as $mac_index => $mac_group ) : ?>
+					<?php
+					$mac_group_id = 'smac-ab-' . $mac_group['slug'];
+					$mac_is_open  = $mac_index < $mac_open_by_start;
+					?>
+					<div class="aui-group" data-group-slug="<?php echo esc_attr( $mac_group['slug'] ); ?>">
+						<div class="aui-group-h">
+							<span class="aui-tile aui-tile--sm"><?php echo Ui_Kit::icon( Abilities_Catalog::category_icon( $mac_group['slug'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></span>
+							<button type="button" class="aui-group-toggle" aria-expanded="<?php echo $mac_is_open ? 'true' : 'false'; ?>" aria-controls="<?php echo esc_attr( $mac_group_id ); ?>">
+								<span class="aui-group-name"><?php echo esc_html( $mac_group['label'] ); ?></span>
+								<span class="aui-leader"></span>
+								<span class="aui-group-meta" data-meta><?php echo esc_html( Abilities_Catalog::group_meta( count( $mac_group['items'] ), $mac_group['free'], $mac_group['pro'], $mac_show_tiers ) ); ?></span>
+								<?php echo Ui_Kit::icon( 'caret-down' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?>
+							</button>
+						</div>
+						<div class="aui-group-b" id="<?php echo esc_attr( $mac_group_id ); ?>"<?php echo $mac_is_open ? '' : ' hidden'; ?>>
+							<?php foreach ( $mac_group['items'] as $mac_ability ) : ?>
+								<div class="aui-item smac-ability" data-kind="<?php echo esc_attr( $mac_ability['tier'] ); ?>" data-category="<?php echo esc_attr( $mac_ability['category'] ); ?>">
+									<div class="aui-grow">
+										<div class="aui-item-name"><?php echo esc_html( $mac_ability['name'] ); ?> <code><?php echo esc_html( $mac_ability['slug'] ); ?></code></div>
+										<div class="aui-item-d"><?php echo esc_html( $mac_ability['description'] ); ?></div>
+									</div>
+									<?php if ( 'pro' === $mac_ability['tier'] ) : ?>
+										<span class="aui-badge aui-badge--info"><?php esc_html_e( 'Pro', 'specflux-marketing-analytics-chat' ); ?></span>
+									<?php else : ?>
+										<span class="aui-badge"><?php esc_html_e( 'Free', 'specflux-marketing-analytics-chat' ); ?></span>
+									<?php endif; ?>
+								</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<div class="aui-empty" id="smac-ability-none" hidden>
+				<span class="aui-tile"><?php echo Ui_Kit::icon( 'magnifying-glass' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?></span>
+				<h2 class="aui-card-t"><?php esc_html_e( 'No abilities match', 'specflux-marketing-analytics-chat' ); ?></h2>
+				<p><?php esc_html_e( 'Try a different word, or clear the search.', 'specflux-marketing-analytics-chat' ); ?></p>
+				<button type="button" class="aui-btn aui-btn--secondary" id="smac-ability-clear"><?php esc_html_e( 'Clear search', 'specflux-marketing-analytics-chat' ); ?></button>
+			</div>
+		</section>
 	</div>
+
+	<aside class="aui-rail" aria-label="<?php echo esc_attr__( 'Sidebar', 'specflux-marketing-analytics-chat' ); ?>">
+		<section class="aui-card" aria-labelledby="smac-connect-title">
+			<div class="aui-card-h"><h2 class="aui-card-t" id="smac-connect-title"><?php esc_html_e( 'Connect Your AI Assistant', 'specflux-marketing-analytics-chat' ); ?></h2></div>
+			<div class="aui-card-b smac-stack">
+				<p><?php esc_html_e( 'Any MCP-compatible AI assistant can use these abilities. Add this endpoint to your assistant configuration:', 'specflux-marketing-analytics-chat' ); ?></p>
+				<div class="aui-copy">
+					<label class="aui-sr" for="smac-mcp-url"><?php esc_html_e( 'MCP endpoint URL', 'specflux-marketing-analytics-chat' ); ?></label>
+					<input type="text" class="aui-input" id="smac-mcp-url" readonly value="<?php echo esc_url( $mac_mcp_endpoint ); ?>">
+					<button type="button" class="aui-btn aui-btn--secondary" data-aui-copy data-aui-target="#smac-mcp-url" data-copied-label="<?php echo esc_attr__( 'Copied', 'specflux-marketing-analytics-chat' ); ?>"><?php echo Ui_Kit::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside Ui_Kit::icon(). ?><span data-aui-copy-label><?php esc_html_e( 'Copy URL', 'specflux-marketing-analytics-chat' ); ?></span></button>
+				</div>
+				<p class="aui-muted">
+					<?php
+					printf(
+						/* translators: %s: link to documentation */
+						esc_html__( 'Works with Claude Desktop, ChatGPT, Cursor, and any MCP-compatible client. See our %s for setup guides.', 'specflux-marketing-analytics-chat' ),
+						'<a href="https://github.com/specflux/marketing-analytics-chat#configuration" target="_blank" rel="noopener noreferrer">' . esc_html__( 'documentation', 'specflux-marketing-analytics-chat' ) . '<span class="aui-sr"> ' . esc_html__( '(opens in a new tab)', 'specflux-marketing-analytics-chat' ) . '</span></a>'
+					);
+					?>
+				</p>
+			</div>
+		</section>
+	</aside>
+</div>
+</div>
 </div>

@@ -1,0 +1,64 @@
+{
+    "source": {
+        "plugin": "Koko Analytics",
+        "slug": "koko-analytics",
+        "note": "First-party numbers recorded on this site by the Koko Analytics plugin (no personal data). They are not GA4 numbers and usually differ from them."
+    },
+    "period": "2026-11-13 to 2026-12-10",
+    "previous_period": "2026-10-16 to 2026-11-12",
+    "totals": {
+        "visitors": 1032,
+        "pageviews": 2064,
+        "sessions": null,
+        "visitors_basis": "sum_of_daily_visitors"
+    },
+    "previous_totals": {
+        "visitors": 760,
+        "pageviews": 1520,
+        "sessions": null,
+        "visitors_basis": "sum_of_daily_visitors"
+    },
+    "change_percent": {
+        "visitors": 35.8,
+        "pageviews": 35.8,
+        "sessions": null
+    },
+    "daily": [
+        {
+            "date": "2026-11-13",
+            "visitors": 21,
+            "pageviews": 42,
+            "sessions": null
+        },
+        {
+            "date": "2026-11-14",
+            "visitors": 39,
+            "pageviews": 78,
+            "sessions": null
+        },
+        {
+            "date": "2026-11-15",
+            "visitors": 32,
+            "pageviews": 64,
+            "sessions": null
+        },
+        {
+            "date": "2026-11-16",
+            "visitors": 40,
+            "pageviews": 80,
+            "sessions": null
+        },
+        {
+            "date": "2026-11-17",
+            "visitors": 33,
+            "pageviews": 66,
+            "sessions": null
+        },
+        {
+            "date": "2026-11-18",
+            "visitors": 41,
+            "pageviews": 82,
+            "sessions": null
+        }
+    ]
+}

@@ -63,6 +63,16 @@ class OAuth_Handler {
 	);
 
 	/**
+	 * OAuth scope for Google Business Profile
+	 *
+	 * Requested only through the site's own Google Cloud OAuth client, never the
+	 * hosted client: adding it there would change the verified consent screen.
+	 */
+	const SCOPES_GBP = array(
+		'https://www.googleapis.com/auth/business.manage',
+	);
+
+	/**
 	 * Credential Manager instance
 	 *
 	 * @var Credential_Manager
@@ -110,6 +120,22 @@ class OAuth_Handler {
 	}
 
 	/**
+	 * Message from the hosted sign-in service when it refused the last start request
+	 *
+	 * @var string
+	 */
+	private $last_error = '';
+
+	/**
+	 * Why the last hosted sign-in start was refused, if the service said
+	 *
+	 * @return string Message, or '' when there is none.
+	 */
+	public function get_last_error() {
+		return $this->last_error;
+	}
+
+	/**
 	 * Get OAuth authorization URL
 	 *
 	 * @param string $service Service identifier ('ga4' or 'gsc').
@@ -122,7 +148,15 @@ class OAuth_Handler {
 			return null;
 		}
 
+		$definition = Platform_Registry::get( $service );
+
 		if ( $this->uses_hosted_auth() ) {
+			// A platform the hosted client does not cover never reaches the hosted service.
+			if ( empty( $definition['hosted'] ) ) {
+				$this->last_error = $this->own_client_required_message( $definition );
+				return null;
+			}
+
 			return $this->get_hosted_auth_url( $service );
 		}
 
@@ -130,6 +164,11 @@ class OAuth_Handler {
 
 		if ( null === $client ) {
 			return null;
+		}
+
+		// Add the scope to what the site's own client already granted, rather than replacing it.
+		if ( ! empty( $definition['incremental'] ) ) {
+			$client->setIncludeGrantedScopes( true );
 		}
 
 		// Generate and store state parameter for CSRF protection.
@@ -284,21 +323,47 @@ class OAuth_Handler {
 			false
 		);
 
-		$response = $this->proxy_request(
-			'/oauth/google/start',
-			array(
-				'service'    => $service,
-				'return_url' => $this->get_redirect_uri(),
-				'nonce'      => $nonce,
-			)
+		$body = array(
+			'service'    => $service,
+			'return_url' => $this->get_redirect_uri(),
+			'nonce'      => $nonce,
 		);
+
+		/**
+		 * Filters the body sent to the hosted sign-in service when a connection starts.
+		 *
+		 * Lets an add-on attach what the service needs for a gated service, such as
+		 * a licence key and domain for Google Ads.
+		 *
+		 * @param array  $body    Request body: service, return_url, nonce.
+		 * @param string $service Service being connected.
+		 */
+		$body = apply_filters( 'specflux_mac_oauth_start_body', $body, $service );
+
+		$response = $this->proxy_request( '/oauth/google/start', is_array( $body ) ? $body : array() );
 
 		if ( is_wp_error( $response ) || empty( $response['auth_url'] ) ) {
 			Logger::debug( 'Hosted OAuth start failed: ' . ( is_wp_error( $response ) ? $response->get_error_message() : wp_json_encode( $response ) ) );
+			// The service's own refusal (e.g. "licence required") is worth showing; transport failures are not.
+			$this->last_error = ( is_wp_error( $response ) && 'proxy_error' === $response->get_error_code() ) ? $response->get_error_message() : '';
 			return null;
 		}
 
 		return esc_url_raw( $response['auth_url'] );
+	}
+
+	/**
+	 * Why a platform cannot use the hosted Google client
+	 *
+	 * @param array|null $definition Platform definition.
+	 * @return string Message.
+	 */
+	private function own_client_required_message( $definition ) {
+		return sprintf(
+			/* translators: %s: platform name, for example Google Business Profile. */
+			__( '%s needs your own Google Cloud OAuth client for now. Add one under Settings > Google API (Advanced), then connect again.', 'specflux-marketing-analytics-chat' ),
+			is_array( $definition ) && ! empty( $definition['label'] ) ? $definition['label'] : __( 'This service', 'specflux-marketing-analytics-chat' )
+		);
 	}
 
 	/**
@@ -327,6 +392,14 @@ class OAuth_Handler {
 			return array(
 				'success' => false,
 				'message' => __( 'Invalid service identifier.', 'specflux-marketing-analytics-chat' ),
+			);
+		}
+
+		$definition = Platform_Registry::get( $service );
+		if ( empty( $definition['hosted'] ) ) {
+			return array(
+				'success' => false,
+				'message' => $this->own_client_required_message( $definition ),
 			);
 		}
 
@@ -607,14 +680,13 @@ class OAuth_Handler {
 	 * @return array OAuth scopes.
 	 */
 	private function get_scopes_for_service( $service ) {
-		switch ( $service ) {
-			case 'ga4':
-				return self::SCOPES_GA4;
-			case 'gsc':
-				return self::SCOPES_GSC;
-			default:
-				return array();
+		$definition = Platform_Registry::get( $service );
+
+		if ( null === $definition || 'google_oauth' !== $definition['auth'] ) {
+			return array();
 		}
+
+		return (array) $definition['scopes'];
 	}
 
 	/**
@@ -659,6 +731,49 @@ class OAuth_Handler {
 		$client_secret = get_option( self::OPTION_CLIENT_SECRET );
 
 		return ! empty( $client_id ) && ! empty( $client_secret );
+	}
+
+	/**
+	 * Remove the site's own Google OAuth client and switch to hosted sign-in
+	 *
+	 * Connections made through the removed client cannot refresh without it,
+	 * so they are revoked and deleted; hosted connections are kept.
+	 *
+	 * @return string[] Services that were disconnected and need reconnecting.
+	 */
+	public function clear_oauth_credentials() {
+		$disconnected = array();
+
+		foreach ( Platform_Registry::all() as $slug => $definition ) {
+			if ( 'google_oauth' !== $definition['auth'] || ! $this->credential_manager->has_credentials( $slug ) ) {
+				continue;
+			}
+
+			$credentials = $this->credential_manager->get_credentials( $slug );
+			if ( 'hosted' === ( $credentials['auth_mode'] ?? '' ) ) {
+				continue;
+			}
+
+			$token = $credentials['refresh_token'] ?? ( $credentials['access_token'] ?? '' );
+			if ( '' !== $token ) {
+				wp_remote_post(
+					self::GOOGLE_REVOKE_URL,
+					array(
+						'timeout' => 10,
+						'body'    => array( 'token' => $token ),
+					)
+				);
+			}
+
+			$this->credential_manager->delete_credentials( $slug );
+			$disconnected[] = $slug;
+		}
+
+		delete_option( self::OPTION_CLIENT_ID );
+		delete_option( self::OPTION_CLIENT_SECRET );
+		delete_option( self::OPTION_OAUTH_STATE );
+
+		return $disconnected;
 	}
 
 	/**

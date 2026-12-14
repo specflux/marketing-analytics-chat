@@ -1,0 +1,189 @@
+/*
+ * Dashboard screen, layered on the shared admin UI kit.
+ * Only layout glue and the few states the kit does not cover; every colour,
+ * size and radius comes from kit tokens (--aui-*).
+ */
+
+/* The plugin's own .wrap supplies the page gutter; the kit grid sits inside it. */
+.aui .specflux-marketing-analytics-chat-dashboard { max-width: none; margin: 0; padding: 24px; }
+
+.aui .smac-stack { display: flex; flex-direction: column; gap: 16px; }
+.aui .smac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Suggestion chips are links into the chat, so they work without JavaScript. */
+.aui .smac-suggest a { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--aui-border-strong); border-radius: var(--aui-r-sm); background: var(--aui-surface); color: var(--aui-text-2); text-decoration: none; }
+.aui .smac-suggest a:hover { background: var(--aui-inset); color: var(--aui-text); }
+.aui .smac-quick .aui-muted { margin-right: 4px; }
+
+/* Platform rows use the kit's list item without the grouped-list indent. */
+.aui .smac-platforms .aui-item { padding-left: 20px; }
+.aui .smac-platforms-more { padding: 10px 20px; border-top: 1px solid var(--aui-border); }
+
+/* Advanced (MCP) card: a collapsed kit group. */
+.aui .smac-advanced .aui-group-b { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.aui .smac-advanced .aui-group-b[hidden] { display: none; }
+.aui .smac-advanced .aui-group-b p { margin: 0; }
+
+/* Rail */
+.aui .smac-empty { padding: 8px 0; }
+.aui .smac-recent a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Target and formula dialogs. */
+.aui .smac-add-group { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.aui .smac-target-dialog, .aui .smac-formula-dialog { max-width: 520px; max-height: calc(100vh - 48px); overflow: auto; }
+.aui .smac-target-for { margin: -4px 0 8px; }
+.aui .smac-help { margin: 4px 0 0; font-size: 12px; }
+.aui .smac-form-msg { min-height: 18px; margin: 4px 0 0; font-size: 12px; }
+.aui .smac-form-msg.is-ok { color: var(--aui-ok); }
+.aui .smac-form-msg.is-bad { color: var(--aui-bad); }
+.aui .smac-formula-inputs { margin: 12px 0; padding: 0; border: 0; }
+.aui .smac-formula-inputs legend { margin-bottom: 6px; }
+.aui .smac-formula-dialog .aui-field, .aui .smac-target-dialog .aui-field { margin-top: 10px; }
+.aui .smac-formula-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.aui .smac-formula-letter { flex: none; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 6px; background: var(--aui-inset-strong); font-weight: 600; font-size: 12px; }
+.aui .smac-formula-row .aui-select { flex: 1 1 auto; min-width: 0; }
+.aui .smac-formula-expr { font-family: var(--aui-mono); }
+.aui .smac-target-remove { margin-right: auto; }
+
+@media (max-width: 782px) {
+	.aui .specflux-marketing-analytics-chat-dashboard { padding: 16px; }
+}
+
+/* Narrow screens: the name and description take a full line, badge and button sit below it. */
+@media (max-width: 600px) {
+	.aui .smac-platforms .aui-item { flex-wrap: wrap; row-gap: 8px; }
+	.aui .smac-platforms .aui-grow { flex: 1 1 calc(100% - 52px); min-width: 0; }
+	.aui .smac-platforms .aui-badge { margin-left: 44px; }
+}
+
+/* ------------------------------------------------------------------ Dashboard builder */
+
+.aui .smac-section-t { margin: 4px 0 -4px; font-size: 14px; font-weight: 600; }
+
+/* Switcher and controls: one dense card, two rows. */
+.aui .smac-bar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
+.aui .smac-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.aui .smac-bar-row--controls { padding-top: 8px; border-top: 1px solid var(--aui-border); }
+.aui .smac-switcher { width: auto; min-width: 180px; max-width: 100%; font-weight: 600; }
+.aui .smac-bar-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+.aui .smac-range { width: auto; }
+.aui .smac-custom-range { display: inline-flex; align-items: center; gap: 6px; }
+.aui .smac-custom-range[hidden] { display: none; }
+.aui .smac-date { width: auto; }
+.aui .smac-bar-end { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.aui .smac-bar[data-empty="1"] .smac-add,
+.aui .smac-bar[data-empty="1"] #smac-edit { display: none; }
+.aui .smac-notice[hidden] { display: none; }
+
+/* 12-column tile grid: S = 4 columns, M = 6, L = 12. */
+.aui .smac-tiles { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.aui .smac-tile { display: flex; flex-direction: column; grid-column: span 6; min-width: 0; container: smac-tile / inline-size; }
+.aui .smac-tile[data-size="S"] { grid-column: span 4; }
+.aui .smac-tile[data-size="M"] { grid-column: span 6; }
+.aui .smac-tile[data-size="L"] { grid-column: span 12; }
+.aui .smac-tile-h { display: flex; align-items: center; gap: 8px; padding: 8px 8px 0 16px; min-height: 36px; }
+.aui .smac-tile-t { flex: 0 1 auto; min-width: 0; margin: 0; padding: 0; overflow: hidden; font-size: 13px; line-height: 20px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* The period label is never cut to a fragment: the title gives way first, and a tile too narrow for both moves the label to the footer line. */
+.aui .smac-tile-meta { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
+.aui .smac-foot-range { display: none; }
+.aui .smac-refresh { margin-left: auto; flex: none; }
+.aui .smac-ask { margin-left: auto; flex: none; }
+.aui .smac-ask + .smac-refresh { margin-left: 0; }
+.aui .smac-tile-b { flex: 1 1 auto; min-width: 0; padding: 4px 16px 8px; }
+.aui .smac-tile-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 6px 16px; font-size: 12px; line-height: 16px; min-height: 22px; }
+.aui .smac-tile-tools { display: inline-flex; }
+.aui .smac-tile-tools .smac-toggle { margin: 0; height: 22px; }
+.aui .smac-tile[data-size="S"] .smac-tile-t { flex: 1 1 auto; }
+@container smac-tile (max-width: 319px) {
+	.aui .smac-tile-t { flex: 1 1 auto; }
+	.aui .smac-tile-meta { display: none; }
+	.aui .smac-foot-range:not(:empty) { display: inline; }
+}
+.aui .smac-tile.is-loading .smac-refresh .aui-i { animation: smac-spin 0.9s linear infinite; }
+@keyframes smac-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .aui .smac-tile.is-loading .smac-refresh .aui-i { animation: none; } }
+
+/* Edit mode: handles and per-tile controls appear. */
+.aui .smac-handle { display: none; flex: none; align-items: center; color: var(--aui-text-3); cursor: grab; }
+.aui .smac-edit .smac-handle { display: inline-flex; }
+.aui .smac-tile-edit { display: none; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px dashed var(--aui-border-strong); background: var(--aui-inset); border-radius: 0 0 var(--aui-r-lg) var(--aui-r-lg); }
+.aui .smac-edit .smac-tile-edit { display: flex; }
+.aui .smac-edit-group { display: inline-flex; gap: 4px; }
+.aui .smac-tile-edit .aui-select { width: auto; max-width: 100%; height: 28px; font-size: 12px; }
+.aui .smac-flip { transform: rotate(180deg); }
+.aui .smac-tile-edit [aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.aui .smac-tile-ph { grid-column: span 6; border: 1px dashed var(--aui-accent); border-radius: var(--aui-r-lg); background: var(--aui-accent-soft); min-height: 80px; }
+.aui .smac-tile-ph[data-size="S"] { grid-column: span 4; }
+.aui .smac-tile-ph[data-size="L"] { grid-column: span 12; }
+.aui .smac-tile.ui-sortable-helper { box-shadow: var(--aui-pop); }
+
+/* New dashboard: blank or a template, as a grid of small choice cards. */
+.aui .smac-tpls { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.aui .smac-tpls[hidden] { display: none; }
+.aui .smac-tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.aui .smac-tpl { display: block; position: relative; cursor: pointer; }
+.aui .smac-tpl input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.aui .smac-tpl-b { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 8px 12px; border: 1px solid var(--aui-border-strong); border-radius: var(--aui-r-sm); background: var(--aui-surface); }
+.aui .smac-tpl input:checked + .smac-tpl-b { border-color: var(--aui-accent); background: var(--aui-accent-soft); }
+.aui .smac-tpl input:focus-visible + .smac-tpl-b { outline: 2px solid var(--aui-accent); outline-offset: 2px; }
+.aui .smac-tpl-t { font-weight: 600; }
+.aui .smac-tpl-d { font-size: 12px; }
+.aui .smac-tpl-n { font-size: 12px; color: var(--aui-warn); }
+.aui .smac-bar-t { margin: 0; }
+@media (max-width: 480px) {
+	.aui .smac-tpl-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Empty dashboard. */
+.aui .smac-blank { padding: 20px; background: var(--aui-surface); }
+.aui .smac-blank .aui-card-t { margin: 0; }
+
+/* Add tile picker. */
+.aui .smac-picker { display: flex; flex-direction: column; gap: 10px; max-width: 680px; max-height: calc(100vh - 48px); padding: 16px 20px; }
+.aui .smac-picker-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aui .smac-picker-h h2 { margin: 0; }
+.aui .smac-picker-list { flex: 1 1 auto; min-height: 160px; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+.aui .smac-picker-live { min-height: 18px; margin: 0; font-size: 12px; }
+.aui .smac-picker-live:empty { display: none; }
+.aui .smac-picker .aui-dialog-f { margin-top: 0; }
+.aui .smac-pick-group { padding: 8px 0; border-bottom: 1px solid var(--aui-border); }
+.aui .smac-pick-group[hidden], .aui .smac-pick-row[hidden], .aui .smac-pick-none[hidden] { display: none; }
+.aui .smac-pick-h { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.aui .smac-pick-t { margin: 0; font-size: 13px; font-weight: 600; }
+.aui .smac-pick-why, .aui .smac-pick-missing { margin: 2px 0 0; font-size: 12px; }
+.aui .smac-pick-rows { margin: 0; padding: 0; list-style: none; }
+.aui .smac-pick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 5px 0; }
+.aui .smac-pick-row + .smac-pick-row { border-top: 1px solid var(--aui-border); }
+.aui .smac-pick-copy { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
+.aui .smac-pick-name { font-weight: 500; }
+.aui .smac-pick-desc { font-size: 12px; }
+.aui .smac-pick-shapes { display: flex; flex-wrap: wrap; gap: 4px; }
+
+@media (max-width: 782px) {
+	.aui .smac-tile[data-size="S"], .aui .smac-tile-ph[data-size="S"] { grid-column: span 6; }
+	.aui .smac-tile[data-size="M"], .aui .smac-tile[data-size="L"], .aui .smac-tile-ph { grid-column: span 12; }
+	.aui .smac-bar-end { margin-left: 0; }
+
+	/* A small tile with no small partner would sit alone at half width: let it fill the row.
+	   Small tiles pair up from the start of a run, so the last tile of an odd-length run (1, 3 or 5) is the lone one. */
+	.aui .smac-tile[data-size="S"]:first-child:not(:has(+ .smac-tile[data-size="S"])),
+	.aui .smac-tile:not([data-size="S"]) + .smac-tile[data-size="S"]:not(:has(+ .smac-tile[data-size="S"])),
+	.aui .smac-tile[data-size="S"]:first-child + .smac-tile[data-size="S"] + .smac-tile[data-size="S"]:not(:has(+ .smac-tile[data-size="S"])),
+	.aui .smac-tile:not([data-size="S"]) + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"]:not(:has(+ .smac-tile[data-size="S"])),
+	.aui .smac-tile[data-size="S"]:first-child + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"]:not(:has(+ .smac-tile[data-size="S"])),
+	.aui .smac-tile:not([data-size="S"]) + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"] + .smac-tile[data-size="S"]:not(:has(+ .smac-tile[data-size="S"])) { grid-column: span 12; }
+}
+
+@media (max-width: 480px) {
+	.aui .smac-switcher { flex: 1 1 100%; }
+	.aui .smac-tile-b { padding: 4px 12px 8px; }
+	.aui .smac-tile-h { padding-left: 12px; }
+	.aui .smac-tile-f { padding: 0 12px 8px; }
+}
+
+/* Narrow tiles: edit controls wrap instead of clipping. */
+.aui .smac-edit-group { flex-wrap: wrap; }
+.aui .smac-tile-edit > * { min-width: 0; }
+.aui .smac-tile[data-size="S"] .smac-tile-edit .aui-select { width: 100%; }
+.aui .smac-tile[data-size="S"] .smac-tile-edit .smac-edit-group { width: 100%; }
+.aui .smac-tile[data-size="S"] .smac-tile-edit .smac-edit-group > .aui-btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }

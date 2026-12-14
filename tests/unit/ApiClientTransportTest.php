@@ -151,6 +151,20 @@ class ApiClientTransportTest extends TestCase {
 	}
 
 	/**
+	 * Requested metric aggregations are sent as `metricAggregations`, which is the only way GA4 returns totals.
+	 */
+	public function test_ga4_sends_metric_aggregations_when_requested(): void {
+		update_option( 'specflux_mac_ga4_property_id', '123456' );
+
+		$service = $this->ga4_service_returning( array(), array( 'sessions' ), array( array( array(), array( '42' ) ) ) );
+		$client  = new GA4_Client( $service );
+
+		$client->run_report( array( 'sessions' ), array(), '7daysAgo', array( 'metric_aggregations' => array( 'TOTAL' ) ) );
+
+		$this->assertSame( array( 'TOTAL' ), $service->properties->last_request->getMetricAggregations() );
+	}
+
+	/**
 	 * A GA4 report is cached, so a repeat call does not re-enter the service.
 	 */
 	public function test_ga4_report_is_cached(): void {

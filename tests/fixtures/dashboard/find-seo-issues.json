@@ -1,0 +1,19 @@
+{
+    "period": "Analytics: GA4 views for the last 28 days; Search Console clicks/impressions for 2026-11-11 to 2026-12-08 (28 days, ending 3 days ago). Content filtered by all publish dates.",
+    "seo_plugin": null,
+    "note": "No supported SEO plugin is active; only analytics-based checks (CTR) ran. SEO titles and descriptions were not checked; installing one of Yoast SEO, Rank Math, All in One SEO or SEOPress enables those checks.",
+    "pages_scanned": 24,
+    "pages_available": 24,
+    "data_status": {
+        "ga4": "not_connected",
+        "gsc": "not_connected"
+    },
+    "queries_check": "Focus keyword vs top search queries check was skipped: Search Console is not connected.",
+    "site_average_ctr": null,
+    "total_issues": 0,
+    "listed_issues": 0,
+    "truncated": false,
+    "counts_by_type": [],
+    "template_note": "Titles and descriptions containing template variables are not length-checked.",
+    "issues": []
+}

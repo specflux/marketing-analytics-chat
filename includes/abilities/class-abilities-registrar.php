@@ -151,9 +151,49 @@ class Abilities_Registrar {
 		$gsc_abilities = new GSC_Abilities();
 		$gsc_abilities->register();
 
+		// Register Bing Webmaster Tools abilities.
+		$bing_abilities = new Bing_Abilities();
+		$bing_abilities->register();
+
+		// Register Google Business Profile abilities (Beta).
+		$gbp_abilities = new GBP_Abilities();
+		$gbp_abilities->register();
+
+		// Register Matomo abilities.
+		$matomo_abilities = new Matomo_Abilities();
+		$matomo_abilities->register();
+
+		// Register PageSpeed Insights abilities.
+		$pagespeed_abilities = new PageSpeed_Abilities();
+		$pagespeed_abilities->register();
+
 		// Register cross-platform abilities.
 		$cross_platform_abilities = new Cross_Platform_Abilities();
 		$cross_platform_abilities->register();
+
+		// Register the dashboard proposal ability (always: it works from whatever is connected).
+		$dashboard_abilities = new Dashboard_Abilities();
+		$dashboard_abilities->register();
+
+		// Register WordPress content and SEO abilities.
+		$content_abilities = new Content_Abilities();
+		$content_abilities->register();
+
+		// Register form entry abilities (only when a supported form plugin is active).
+		$form_abilities = new Form_Abilities();
+		$form_abilities->register();
+
+		// Register WooCommerce sales abilities (only when WooCommerce is active).
+		$woo_abilities = new Woo_Abilities();
+		$woo_abilities->register();
+
+		// Register GiveWP donation abilities (only when GiveWP is active).
+		$givewp_abilities = new Givewp_Abilities();
+		$givewp_abilities->register();
+
+		// Register site analytics plugin abilities (only when Burst, Independent Analytics, Koko or a connected Jetpack Stats has data).
+		$local_analytics_abilities = new Local_Analytics_Abilities();
+		$local_analytics_abilities->register();
 
 		// Register prompts.
 		$prompts = new Prompts();
